@@ -1,0 +1,98 @@
+# Dialog 对话框
+
+需要用户确认或处理一件事时,在页面上方弹出的模态窗口。Figma Dialog `2125:2019`。
+
+## 1 · 引入
+
+```tsx
+import { Dialog } from '@molar/design-system';
+```
+
+## 2 · 用法
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<Button onClick={() => setOpen(true)}>离开</Button>
+
+<Dialog
+  open={open}
+  onClose={() => setOpen(false)}
+  status="warning"
+  title="确认离开当前页面？"
+  cancelText="留在此页"
+  okText="离开"
+  onOk={leave}
+>
+  当前页面有未保存的修改，直接离开将丢失这些更改。
+</Dialog>
+```
+
+内容面板型(`size="large"`),内容放在 #17191A 面板里:
+
+```tsx
+<Dialog open={open} onClose={close} size="large" showDividers title="分配团队" subtitle="仅显示当前任务可用团队" onOk={save}>
+  <TeamList />
+</Dialog>
+```
+
+自定义底部按钮,或传 `footer={null}` 不要底部:
+
+```tsx
+<Dialog open={open} onClose={close} size="large" title="分享此任务" footer={<Button variant="primary" onClick={copy}>复制链接</Button>}>
+  …
+</Dialog>
+```
+
+## 3 · 选哪种
+
+| `size` | Figma | 宽 | 内容区 | 用在哪里 |
+|---|---|---|---|---|
+| `small`(默认) | Dialog Small | 560 | 14px 文字,上下内边距 32 | 二次确认、提示 |
+| `large` | Dialog Large | 480 | #17191A 圆角面板,最小高 220 | 选择团队、成员列表等需要放内容的场景 |
+
+`status` 在标题前加 20×20 状态图标(Figma Status 组件):`warning` #FFA314、`error` #D44D64、`success` #51A2FF。危险操作(删除、移出)用 `error`,离开未保存页面用 `warning`。
+
+分隔线默认隐藏。只有内容面板需要和标题、按钮区分开时才加 `showDividers`(1px #323638,左右各缩进 20)。
+
+## 4 · 关闭方式
+
+| 操作 | 是否关闭 | 控制 |
+|---|---|---|
+| 点右上角 ✕ | 关闭 | 触发 `onClose` |
+| 点默认底部的取消按钮 | 关闭 | 触发 `onClose` |
+| 按 Esc | 关闭 | `closeOnEsc`,默认 `true` |
+| 点遮罩 | **不关闭** | `maskClosable`,默认 `false`,防止误触丢失内容 |
+
+打开后页面不能滚动,键盘焦点移进弹窗,Tab 只在弹窗内循环;关闭后焦点回到打开它的按钮。
+
+## 5 · API
+
+| Prop | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `open` | `boolean` | — | 是否显示 |
+| `onClose` | `() => void` | — | ✕ / 取消 / Esc 时触发,在这里把 `open` 设为 `false` |
+| `title` | `ReactNode` | — | 标题 16/600 |
+| `subtitle` | `ReactNode` | — | 标题下方 12px 灰色说明 |
+| `status` | `'warning' \| 'error' \| 'success'` | — | 标题前的状态图标 |
+| `size` | `'small' \| 'large'` | `'small'` | 见第 3 节 |
+| `showDividers` | `boolean` | `false` | 显示标题下、按钮上的分隔线 |
+| `footer` | `ReactNode \| null` | 取消 + 确定 | 自定义底部;`null` 不显示底部 |
+| `okText` | `ReactNode` | `'确定'` | 默认底部主按钮文字 |
+| `cancelText` | `ReactNode` | `'取消'` | 默认底部次按钮文字 |
+| `onOk` | `() => void` | — | 默认底部主按钮点击 |
+| `closeOnEsc` | `boolean` | `true` | |
+| `maskClosable` | `boolean` | `false` | |
+| `children` | `ReactNode` | — | 内容 |
+| `className` / `style` | | | 作用在弹窗卡片上 |
+
+## 6 · 尺寸规格
+
+卡片底色 #242628 · 圆角 8 · 阴影 0 8 8.3 rgba(16,17,18,.22) · 遮罩 rgba(0,0,0,.5)。
+标题区内边距 20/20/12/20,图标与标题间距 12,✕ 16×16 #F2F2F2。底部内边距 12/20/20,按钮右对齐,间距 12。Small 总高 204(标题 56 + 内容 84 + 底部 64)。
+
+## 7 · 不要这样用
+
+- 不要用 Dialog 展示操作结果("保存成功"),用 [toast](../toast/index.md)。
+- 不要在弹窗里再弹弹窗。
+- 底部最多两个按钮,主按钮放右边。

@@ -5,11 +5,16 @@ Molar 深色主题 React 组件库,样式 1:1 还原自 Figma 组件库「🔹 M
 ## 安装与引入
 
 ```tsx
-import { Button, PlusIcon } from '@molar/design-system';
+import { Button, PlusIcon, Toaster, toast } from '@molar/design-system';
 import '@molar/design-system/style.css'; // 字体 + token + 全部组件样式,只需引一次
 
-export function Toolbar() {
-  return <Button variant="primary" icon={<PlusIcon />}>新建任务</Button>;
+export function App() {
+  return (
+    <>
+      <Button variant="primary" icon={<PlusIcon />} onClick={() => toast.success('已创建')}>新建任务</Button>
+      <Toaster /> {/* 放一次,toast() 才能显示 */}
+    </>
+  );
 }
 ```
 
@@ -25,7 +30,7 @@ src/
 │   ├── fonts.css             # Inter 字体
 │   └── base.css              # reset + 通用布局类
 ├── icons/index.tsx           # 全部图标组件(SVG,currentColor 着色)
-├── utils/                    # cx(拼类名)、useSlideIndicator(滑动指示器)
+├── utils/                    # cx(拼类名)、useSlideIndicator(滑动指示器)、usePresence(关闭动画)
 └── components/
     └── button/
         ├── Button.tsx        # 组件
@@ -48,6 +53,11 @@ reference/                    # 迁移前的 HTML 版验收页,作为样式基�
 | Toggle | 开关 | [toggle/index.md](src/components/toggle/index.md) |
 | Switcher | 分段切换(也是 Figma Tab 的 Fill 类型) | [switcher/index.md](src/components/switcher/index.md) |
 | Tabs | 下划线标签页(Figma Tab 的 Outline 类型) | [tabs/index.md](src/components/tabs/index.md) |
+| Toast / toast() | 顶部轻提示,函数调用,需在根部放一次 `<Toaster />` | [toast/index.md](src/components/toast/index.md) |
+| Tooltip | 悬停文字提示 | [tooltip/index.md](src/components/tooltip/index.md) |
+| Dialog | 模态对话框 | [dialog/index.md](src/components/dialog/index.md) |
+| ActionBar | 表格多选后的批量操作栏 | [actionbar/index.md](src/components/actionbar/index.md) |
+| Pagination | 分页(表格分页 / 工具内帧数条) | [pagination/index.md](src/components/pagination/index.md) |
 
 其余组件正在从 `reference/` 迁移。
 

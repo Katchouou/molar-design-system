@@ -8,6 +8,10 @@ import { FieldDemo } from './demos/FieldDemo';
 import { CheckboxDemo } from './demos/CheckboxDemo';
 import { SwitcherToggleDemo } from './demos/SwitcherToggleDemo';
 import { TabsDemo } from './demos/TabsDemo';
+import { ToastDemo } from './demos/ToastDemo';
+import { TooltipDemo } from './demos/TooltipDemo';
+import { DialogDemo } from './demos/DialogDemo';
+import { Toaster } from '../src';
 
 const DEMOS: Array<{ key: string; label: string; Comp: ComponentType }> = [
   { key: 'button', label: 'Button', Comp: ButtonDemo },
@@ -16,6 +20,9 @@ const DEMOS: Array<{ key: string; label: string; Comp: ComponentType }> = [
   { key: 'checkbox', label: 'Checkbox', Comp: CheckboxDemo },
   { key: 'switcher-toggle', label: 'Switcher & Toggle', Comp: SwitcherToggleDemo },
   { key: 'tabs', label: 'Tabs', Comp: TabsDemo },
+  { key: 'toast', label: 'Toast · ActionBar · Pagination', Comp: ToastDemo },
+  { key: 'tooltip', label: 'Tooltip', Comp: TooltipDemo },
+  { key: 'dialog', label: 'Dialog', Comp: DialogDemo },
 ];
 
 function App() {
@@ -37,6 +44,7 @@ function App() {
         ))}
       </nav>
       <Demo />
+      <Toaster />
     </>
   );
 }

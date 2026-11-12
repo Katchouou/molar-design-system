@@ -64,3 +64,32 @@
 .demo-tabs .row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;}
 .demo-tabs .col{display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
 .demo-tabs .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
+
+/* ---- Toast · Action bar · Pagination (from _accept-toast.html) ---- */
+.demo-toast .wrap{padding:40px;}.demo-toast h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+.demo-toast h2{font-size:16px;font-weight:600;margin:40px 0 4px;padding-top:28px;border-top:1px solid var(--molar-system-neutral-stroke-1);}
+.demo-toast .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;max-width:900px;line-height:1.6;}
+.demo-toast .sub2{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:24px 0 12px;}
+.demo-toast .stack{display:flex;flex-direction:column;gap:20px;align-items:flex-start;}
+.demo-toast .row{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.demo-toast .m-row{display:flex;gap:28px;align-items:flex-start;}
+.demo-toast .st{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.demo-toast .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
+
+/* ---- Tooltip (from _accept-tooltip.html) ---- */
+.demo-tooltip .wrap{padding:40px;}.demo-tooltip h1{font-size:18px;font-weight:600;margin:0 0 4px;color:#fff;}
+.demo-tooltip .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 20px;max-width:980px;line-height:1.7;}
+.demo-tooltip h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:36px 0 18px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:18px;}
+.demo-tooltip .stack{display:flex;gap:40px;align-items:flex-start;}
+.demo-tooltip .matrix{display:flex;flex-direction:column;gap:40px;}
+.demo-tooltip .mrow{display:flex;flex-direction:column;gap:16px;}
+.demo-tooltip .rowlabel{font-size:12px;color:var(--molar-system-neutral-foreground-2);font-weight:500;}
+.demo-tooltip .cells{display:flex;gap:56px;align-items:flex-start;}
+.demo-tooltip .mcell{display:flex;flex-direction:column;gap:10px;}
+.demo-tooltip .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
+.demo-tooltip .hover-grid{display:flex;gap:24px;flex-wrap:wrap;padding:140px 280px 200px;}
+
+/* ---- Dialog (from _accept-dialog.html) ---- */
+.demo-dialog .wrap{padding:40px;}.demo-dialog h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+.demo-dialog .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;max-width:1040px;}
+.demo-dialog h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:28px 0 16px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:18px;}
