@@ -54,7 +54,7 @@ Tabs 只负责标签栏,切换后显示哪块内容由你根据 `activeKey` 渲�
 | `activeKey` | `string` | — | 受控选中项 |
 | `defaultActiveKey` | `string` | 第一个可用项 | 非受控初始值 |
 | `onChange` | `(key: string) => void` | — | 点击其他标签时触发 |
-| `animated` | `boolean` | `true` | 下划线滑动动画;`false` 时每个标签用自己的下边框 |
+| `animated` | `boolean` | `true` | 下划线滑动动画;`false` 时直接切换,下划线外观不变 |
 | `className` / `style` | | | 作用在外层容器 |
 
 外层带 `role="tablist"`,每个标签带 `role="tab"` 和 `aria-selected`。
