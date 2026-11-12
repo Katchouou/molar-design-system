@@ -25,7 +25,7 @@ src/
 │   ├── fonts.css             # Inter 字体
 │   └── base.css              # reset + 通用布局类
 ├── icons/index.tsx           # 全部图标组件(SVG,currentColor 着色)
-├── utils/cx.ts
+├── utils/                    # cx(拼类名)、useSlideIndicator(滑动指示器)
 └── components/
     └── button/
         ├── Button.tsx        # 组件
@@ -39,9 +39,15 @@ reference/                    # 迁移前的 HTML 版验收页,作为样式基�
 
 ## 组件
 
-| 组件 | 文档 | 状态 |
+| 组件 | 用途 | 文档 |
 |---|---|---|
-| Button | [src/components/button/index.md](src/components/button/index.md) | ✅ |
+| Button | 按钮 | [button/index.md](src/components/button/index.md) |
+| Input / Textarea | 单行 / 多行输入 | [input/index.md](src/components/input/index.md) |
+| Field | 表单项:标签、必填、提示、报错、说明 | [field/index.md](src/components/field/index.md) |
+| Checkbox / Radio | 多选 / 单选 | [checkbox/index.md](src/components/checkbox/index.md) |
+| Toggle | 开关 | [toggle/index.md](src/components/toggle/index.md) |
+| Switcher | 分段切换(也是 Figma Tab 的 Fill 类型) | [switcher/index.md](src/components/switcher/index.md) |
+| Tabs | 下划线标签页(Figma Tab 的 Outline 类型) | [tabs/index.md](src/components/tabs/index.md) |
 
 其余组件正在从 `reference/` 迁移。
 

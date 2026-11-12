@@ -1,0 +1,35 @@
+/* ---------- Tab (2102:8488) — 2 types. FILL = identical to .m-switcher (segmented pill,
+   container #101112 r8 pad4 gap4; item rest #8894AE / hover #2D3036 / select #242628 / disable
+   #F2F2F2@60%) → reuse .m-switcher + .m-switcher__item. OUTLINE = underline tab below. */
+/* OUTLINE tab row: horizontal, gap16, no container bg */
+.m-tabs { display: inline-flex; align-items: flex-start; gap: 16px; }
+.m-tab {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 0;
+  background: transparent; padding: 0 0 4px; cursor: pointer;
+  border: none; border-bottom: 2px solid transparent; /* reserve space so active doesn't shift */
+  font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-4); /* #8894AE rest */
+}
+.m-tab:hover, .m-tab.is-hover { color: var(--molar-system-neutral-foreground-1); } /* #FFFFFF */
+.m-tab.is-active { color: var(--molar-system-neutral-foreground-1); } /* #FFFFFF */
+.m-tab.is-disabled { color: var(--system-neutral-foreground-disabled); pointer-events: none; } /* #F2F2F2@60% */
+/* active: button's own 2px bottom border, same vertical gradient as the old span (rgba(44,135,255,.8)→#006CFF) */
+.m-tab.is-active {
+  border-bottom: 2px solid #006CFF;
+  border-image: linear-gradient(180deg, rgba(44,135,255,0.8) 0%, #006CFF 100%) 1;
+}
+/* legacy span underline kept for any standalone use */
+.m-tab__underline {
+  width: 24px; height: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(44,135,255,0.8) 0%, #006CFF 100%);
+}
+
+/* sliding variant: a single shared underline slides under the active tab (smooth) —
+   the active tab's own border-bottom is suppressed so only the sliding indicator shows */
+.m-tabs--slide { position: relative; padding-bottom: 6px; }
+.m-tabs--slide .m-tab { padding-bottom: 0; border-bottom: none; }
+.m-tabs--slide .m-tab.is-active { border-bottom: none; border-image: none; }
+.m-tabs--slide .m-tabs__ind {
+  position: absolute; left: 0; bottom: 0; width: 24px; height: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(44,135,255,0.8) 0%, #006CFF 100%);
+  transition: transform .22s cubic-bezier(.4,0,.2,1);
+}

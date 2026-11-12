@@ -25,7 +25,7 @@ const iconOnly = (p: ButtonProps): ButtonProps => ({ iconOnly: true, icon: <Bell
 
 export function ButtonDemo() {
   return (
-    <div className="wrap">
+    <div className="demo-button"><div className="wrap">
       <h1>Button 按钮 · React 组件（对照 reference/examples/_accept-button.html）</h1>
       <p className="sub">icon↔文字 gap=8 · icon 按钮 rest 图标 #AAAAAA · Disable=opacity 0.4 · 按钮 hug 内容</p>
       <div className="states-head">
@@ -81,6 +81,6 @@ export function ButtonDemo() {
           </div>
         </div>
       </div>
-    </div>
+    </div></div>
   );
 }

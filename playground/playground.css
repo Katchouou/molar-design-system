@@ -1,10 +1,66 @@
-/* Page layout copied from reference/examples/_accept-button.html so renders are comparable. */
-.wrap{padding:40px;}h1{font-size:18px;font-weight:600;margin:0 0 4px;}
-.sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;}
-.states-head{display:grid;grid-template-columns:repeat(4,160px);margin-left:80px;margin-bottom:8px;}
-.states-head span{font-size:12px;color:var(--molar-system-neutral-foreground-4);}
-.grp{display:grid;grid-template-columns:80px 1fr;border-top:1px solid var(--molar-system-neutral-stroke-1);padding:20px 0;}
-.gcol-label{font-size:16px;font-weight:600;}
-.gcol-body{display:flex;flex-direction:column;gap:4px;}
-.sz-label{font-size:13px;color:var(--molar-system-neutral-foreground-3);margin:16px 0 8px;}
-.srow{display:grid;grid-template-columns:repeat(4,160px);align-items:center;justify-items:start;margin-bottom:8px;}
+/* Playground chrome. Each demo is scoped under its own class so the per-page layout
+   copied from reference/examples/_accept-*.html cannot leak between demos. */
+.pg-nav{display:flex;gap:16px;padding:12px 40px;border-bottom:1px solid var(--molar-system-neutral-stroke-1);position:sticky;top:0;background:var(--molar-system-neutral-background-1);z-index:10;}
+.pg-nav a{font-size:12px;color:var(--molar-system-neutral-foreground-4);text-decoration:none;}
+.pg-nav a.is-active{color:var(--molar-system-neutral-foreground-1);}
+
+/* ---- Button (from _accept-button.html) ---- */
+.demo-button .wrap{padding:40px;}.demo-button h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+.demo-button .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;}
+.demo-button .states-head{display:grid;grid-template-columns:repeat(4,160px);margin-left:80px;margin-bottom:8px;}
+.demo-button .states-head span{font-size:12px;color:var(--molar-system-neutral-foreground-4);}
+.demo-button .grp{display:grid;grid-template-columns:80px 1fr;border-top:1px solid var(--molar-system-neutral-stroke-1);padding:20px 0;}
+.demo-button .gcol-label{font-size:16px;font-weight:600;}
+.demo-button .gcol-body{display:flex;flex-direction:column;gap:4px;}
+.demo-button .sz-label{font-size:13px;color:var(--molar-system-neutral-foreground-3);margin:16px 0 8px;}
+.demo-button .srow{display:grid;grid-template-columns:repeat(4,160px);align-items:center;justify-items:start;margin-bottom:8px;}
+
+/* ---- Input (from _accept-input.html) ---- */
+.demo-input .wrap{padding:40px;}.demo-input h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+.demo-input .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;max-width:980px;}
+.demo-input .hint{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin-top:24px;}
+.demo-input .grp{display:grid;grid-template-columns:90px 1fr;border-top:1px solid var(--molar-system-neutral-stroke-1);padding:20px 0;}
+.demo-input .gcol-label{font-size:16px;font-weight:600;}
+.demo-input .gcol-body{display:flex;flex-direction:column;gap:4px;}
+.demo-input .tnote{font-size:11px;color:var(--molar-system-neutral-foreground-4);margin-bottom:8px;}
+.demo-input .sz-label{font-size:13px;color:var(--molar-system-neutral-foreground-3);margin:16px 0 10px;}
+.demo-input .srow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 20px;}
+.demo-input .scell{display:flex;flex-direction:column;gap:6px;}
+.demo-input .stlabel{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
+
+/* ---- Field (from _accept-form.html) ---- */
+.demo-field .wrap{padding:40px;}.demo-field h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+.demo-field .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;max-width:1100px;}
+.demo-field .hint{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin-top:20px;}
+.demo-field h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:28px 0 16px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:18px;}
+.demo-field .grid2{display:grid;grid-template-columns:repeat(2,460px);gap:40px;}
+.demo-field .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);margin-bottom:10px;}
+
+/* ---- Checkbox (from _accept-checkbox.html) ---- */
+.demo-checkbox .wrap{padding:40px;}.demo-checkbox h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+.demo-checkbox .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;max-width:1000px;}
+.demo-checkbox h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:28px 0 16px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:20px;}
+.demo-checkbox .mwrap{display:flex;gap:60px;flex-wrap:wrap;}
+.demo-checkbox .vtable{border-collapse:separate;border-spacing:20px 14px;}
+.demo-checkbox .vtable th{font-size:12px;color:var(--molar-system-neutral-foreground-4);font-weight:400;text-align:left;}
+.demo-checkbox .vtable td.rl{font-size:12px;color:var(--molar-system-neutral-foreground-3);white-space:nowrap;}
+
+/* ---- Switcher & Toggle (from _accept-switcher-toggle.html) ---- */
+.demo-st .wrap{padding:40px;}.demo-st h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+.demo-st .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;max-width:1000px;}
+.demo-st h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:28px 0 14px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:18px;}
+.demo-st .row{display:flex;align-items:center;flex-wrap:wrap;}
+.demo-st .cell{display:flex;flex-direction:column;gap:8px;}
+.demo-st .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
+.demo-st .vt{border-collapse:separate;border-spacing:24px 14px;}
+.demo-st .vt th{font-size:12px;color:var(--molar-system-neutral-foreground-4);font-weight:400;}
+.demo-st .vt td.rl{font-size:12px;color:var(--molar-system-neutral-foreground-3);}
+
+/* ---- Tabs (from _accept-tab.html) ---- */
+.demo-tabs .wrap{padding:40px;}.demo-tabs h1{font-size:18px;font-weight:600;margin:0 0 8px;color:#fff;}
+.demo-tabs .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 8px;max-width:960px;line-height:1.7;}
+.demo-tabs .sub2{font-size:12px;color:var(--molar-system-neutral-foreground-3);margin:16px 0 10px;}
+.demo-tabs h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:32px 0 16px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:18px;}
+.demo-tabs .row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;}
+.demo-tabs .col{display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
+.demo-tabs .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
