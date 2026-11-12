@@ -1,0 +1,49 @@
+import { useId, type SVGProps } from 'react';
+
+/*
+ * Icons are real SVGs exported from the Molar Figma library.
+ * They paint with currentColor, so the parent's CSS `color` drives them.
+ * Icons that use <mask> get a per-instance id via useId() so several
+ * instances on one page never collide.
+ */
+export type IconProps = SVGProps<SVGSVGElement>;
+
+/** Plus (+), 16×16. Used as the default leading icon in Button samples. */
+export function PlusIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" {...props}>
+      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Bell, 16×16. Figma node 2002:2683 (icon-only button sample). */
+export function BellIcon(props: IconProps) {
+  const maskId = useId();
+  return (
+    <svg viewBox="0 0 16 16" fill="none" {...props}>
+      <mask id={maskId} fill="white">
+        <path d="M12.4994 6.47302V6.00329C12.4994 3.42413 10.485 1.33331 8 1.33331C5.51504 1.33331 3.50058 3.42413 3.50058 6.00329V6.47302C3.50058 7.03675 3.33981 7.58786 3.03853 8.05691L2.30024 9.20633C1.62588 10.2562 2.1407 11.6833 3.31357 12.0153C6.38183 12.8838 9.61817 12.8838 12.6864 12.0153C13.8593 11.6833 14.3741 10.2562 13.6998 9.20633L12.9615 8.05691C12.6602 7.58786 12.4994 7.03675 12.4994 6.47302Z" />
+      </mask>
+      <path
+        d="M12.4994 6.00329V6.47302C12.4994 7.03675 12.6602 7.58786 12.9615 8.05691L13.6998 9.20633C14.3741 10.2562 13.8593 11.6833 12.6864 12.0153C9.61817 12.8838 6.38183 12.8838 3.31357 12.0153C2.1407 11.6833 1.62588 10.2562 2.30024 9.20633L3.03853 8.05691C3.33981 7.58786 3.50058 7.03675 3.50058 6.47302V6.00329C3.50058 3.42413 5.51504 1.33331 8 1.33331C10.485 1.33331 12.4994 3.42413 12.4994 6.00329Z"
+        strokeWidth="2"
+        stroke="currentColor"
+        mask={`url(#${maskId})`}
+      />
+      <path d="M5 12.6667C5.43668 13.8319 6.61497 14.6667 8 14.6667C9.38503 14.6667 10.5633 13.8319 11 12.6667" strokeLinecap="round" stroke="currentColor" />
+    </svg>
+  );
+}
+
+/** Down chevron, 14-unit viewBox. Figma "navigation-downward-linear" (component 3:519). */
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 14 14" fill="none" {...props}>
+      <path
+        d="M10.3504 5.21922C10.5285 5.05605 10.8052 5.06797 10.9685 5.246C11.1316 5.42411 11.1197 5.70084 10.9417 5.86408L7.29643 9.20401C7.12921 9.35716 6.87235 9.35716 6.70512 9.20401L3.05872 5.86408C2.88071 5.70086 2.86881 5.42412 3.03194 5.246C3.19516 5.068 3.4719 5.05609 3.65002 5.21922L7.0002 8.28742L10.3504 5.21922Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}

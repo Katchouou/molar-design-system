@@ -1,65 +1,66 @@
 # Molar Design System
 
-A dark-theme, information-dense **B2B workflow / data-platform** component library, replicated **1:1 from the Molar Figma source**. Pure **HTML + external CSS** with a `.m-` class prefix — no build step, no framework. Designed to be consumed by developers directly and by large models generating high-fidelity prototypes.
+Molar 深色主题 React 组件库,样式 1:1 还原自 Figma 组件库「🔹 Molar重构组件库」。
 
-## What's here
+## 安装与引入
 
-```
-molar-design/
-├── assets/css/
-│   ├── fonts.css           # Inter webfont (@import) — load FIRST
-│   ├── tokens.css          # design tokens → CSS variables (the only source of colors/sizes)
-│   └── design-system.css   # every .m-* component
-├── assets/icons/           # real SVG icons exported from Figma (currentColor)
-├── examples/               # _accept-<component>.html — standalone page per component, every variant + state
-├── references/
-│   ├── components.md       # authoritative markup catalog (copy these templates)
-│   ├── patterns.md         # how to compose components into full screens
-│   ├── tokens.md           # every token and when to use it
-│   └── checklist.md        # quality bar to self-verify against
-├── manifest.json           # machine-readable component catalog (for MCP / LLM queries)
-└── SKILL.md                # instructions for an LLM generating Molar pages
+```tsx
+import { Button, PlusIcon } from '@molar/design-system';
+import '@molar/design-system/style.css'; // 字体 + token + 全部组件样式,只需引一次
+
+export function Toolbar() {
+  return <Button variant="primary" icon={<PlusIcon />}>新建任务</Button>;
+}
 ```
 
-## Quick start
+依赖:React 18+。
 
-Link the three stylesheets in order, then use the `.m-` classes:
+## 目录结构
 
-```html
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/tokens.css">
-  <link rel="stylesheet" href="assets/css/design-system.css">
-</head>
-<body>
-  <button class="m-btn m-btn--primary"><span>新建任务</span></button>
-</body>
-</html>
+```
+src/
+├── index.ts                  # 统一导出
+├── styles/                   # 全局样式
+│   ├── tokens.css            # 颜色 token(来自 Figma Dark.tokens.json,不要手改)
+│   ├── fonts.css             # Inter 字体
+│   └── base.css              # reset + 通用布局类
+├── icons/index.tsx           # 全部图标组件(SVG,currentColor 着色)
+├── utils/cx.ts
+└── components/
+    └── button/
+        ├── Button.tsx        # 组件
+        ├── button.css        # 样式
+        ├── interface.ts      # Props 类型
+        ├── index.ts          # 导出
+        └── index.md          # 用法 + API 表(前端和大模型都读这一份)
+playground/                   # 本地预览页,展示每个组件的全部变体和状态
+reference/                    # 迁移前的 HTML 版验收页,作为样式基准
 ```
 
-Icons: inline the SVG from `assets/icons/<name>.svg`. They use `fill`/`stroke="currentColor"`, so the parent's CSS `color` drives them.
+## 组件
 
-## Rules for consumers (developers and LLMs)
+| 组件 | 文档 | 状态 |
+|---|---|---|
+| Button | [src/components/button/index.md](src/components/button/index.md) | ✅ |
 
-1. **Dark theme only.** Base background `#0B0D0E`; surfaces step up `#101112` → `#17191A` → `#242628`. Light colors are text/icons.
-2. **Never hardcode values.** Every color, radius, spacing comes from `tokens.css` variables. Pull from them.
-3. **Reuse, don't reinvent.** If a `.m-` component exists, use it. Compose components; don't write new primitives. Larger components (Side Panel, Tool Container) are compositions of smaller ones.
-4. **Copy markup verbatim** from `references/components.md`, swap in real content, keep the classes.
-5. **Body text 12px / weight 400**; 14px for emphasis. `8px` radius, `1px` borders, subtle shadows. `#006AFF` is the single accent.
-6. **Complete states.** Use the provided `:hover` / `.is-*` classes; show realistic states.
+其余组件正在从 `reference/` 迁移。
 
-## For large models
+## 本地开发
 
-- `manifest.json` is the machine-readable index: 25 components with their classes, variants, states, icons, and a markup template each.
-- `SKILL.md` is the generation playbook (archetypes, rules, workflow).
-- The `examples/_accept-*.html` pages are the ground-truth render of every variant — when in doubt, match them.
+```bash
+npm install
+npm run dev        # 打开 http://localhost:5180 预览
+npm run typecheck
+npm run build      # 输出 dist/index.js、dist/index.d.ts、dist/style.css
+```
 
-## Coverage
+## 给大模型的约定
 
-25 components, all pixel-replicated from Figma: Button, Input, Checkbox/Radio, Switcher, Toggle, Table, Dropdown/Menu, Dialog, Node Card, Search/Filter, Navigation+Header, Toast, Action bar, Pagination, Date picker, Tooltip, Tab, and the Tool suite (type icons, operating-panel item, toolbar, container, questionnaire, audio/video player, header toolbar) + Side Panel (workflow / in-tool / tool-config).
+1. 生成页面时只用本库导出的组件,props 取值以各组件 `index.md` 的 API 表为准。
+2. 不要硬编码颜色、尺寸、圆角;需要自定义布局时用 `tokens.css` 里的 CSS 变量。
+3. 每个组件的 `index.md` 里有"选哪个 variant"和"不要这样用",生成前先读。
+4. 深色主题:页面底色 `--molar-system-neutral-background-1`(#0B0D0E),正文 12px。
 
-## License / source
+## 新增组件的规范
 
-Internal Molar design system. Generated from the Figma library `🔹 Molar重构组件库`.
+每个组件一个文件夹,固定 5 个文件:`Component.tsx`、`component.css`、`interface.ts`、`index.ts`、`index.md`。CSS 类名沿用 `.m-` 前缀,数值必须来自 Figma,迁移时与 `reference/` 中对应页面逐项对比计算样式。
