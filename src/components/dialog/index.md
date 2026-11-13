@@ -31,7 +31,7 @@ const [open, setOpen] = useState(false);
 内容面板型(`size="large"`),内容放在 #17191A 面板里:
 
 ```tsx
-<Dialog open={open} onClose={close} size="large" showDividers title="分配团队" subtitle="仅显示当前任务可用团队" onOk={save}>
+<Dialog open={open} onClose={close} size="large" title="分配团队" subtitle="仅显示当前任务可用团队" onOk={save}>
   <TeamList />
 </Dialog>
 ```
@@ -53,7 +53,9 @@ const [open, setOpen] = useState(false);
 
 `status` 在标题前加 20×20 状态图标(Figma Status 组件):`warning` #FFA314、`error` #D44D64、`success` #51A2FF。危险操作(删除、移出)用 `error`,离开未保存页面用 `warning`。
 
-分隔线默认隐藏。只有内容面板需要和标题、按钮区分开时才加 `showDividers`(1px #323638,左右各缩进 20)。
+**分隔线默认隐藏。** 在屏幕中间弹出的对话框,`small` 和 `large`(包括带内容面板的)都**不显示**标题下、按钮上的两条分隔线,不要因为内容是面板就加 `showDividers`。
+
+只有个别特殊情况才打开 `showDividers`:对话框尺寸改变、作为点按钮 / 下拉打开的面板使用时,例如"分享此任务"面板(Figma `2991:58405`)。分隔线 1px #323638,左右各缩进 20。
 
 ## 4 · 关闭方式
 
@@ -76,7 +78,7 @@ const [open, setOpen] = useState(false);
 | `subtitle` | `ReactNode` | — | 标题下方 12px 灰色说明 |
 | `status` | `'warning' \| 'error' \| 'success'` | — | 标题前的状态图标 |
 | `size` | `'small' \| 'large'` | `'small'` | 见第 3 节 |
-| `showDividers` | `boolean` | `false` | 显示标题下、按钮上的分隔线 |
+| `showDividers` | `boolean` | `false` | 显示标题下、按钮上的分隔线。居中对话框不要用,仅限点按钮 / 下拉打开的特殊尺寸面板 |
 | `footer` | `ReactNode \| null` | 取消 + 确定 | 自定义底部;`null` 不显示底部 |
 | `okText` | `ReactNode` | `'确定'` | 默认底部主按钮文字 |
 | `cancelText` | `ReactNode` | `'取消'` | 默认底部次按钮文字 |
@@ -95,4 +97,5 @@ const [open, setOpen] = useState(false);
 
 - 不要用 Dialog 展示操作结果("保存成功"),用 [toast](../toast/index.md)。
 - 不要在弹窗里再弹弹窗。
+- 居中对话框不要加 `showDividers`,`size="large"` 也一样。
 - 底部最多两个按钮,主按钮放右边。

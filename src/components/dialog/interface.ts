@@ -22,7 +22,11 @@ export interface DialogProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   status?: DialogStatus;
   /** Width and body style. Default `'small'`. */
   size?: DialogSize;
-  /** Show the dividers under the header and above the footer. Default `false` (hidden). */
+  /**
+   * Show the dividers under the header and above the footer. Default `false` (hidden).
+   * Centered dialogs (small and large) never show them. Only for special resized panels
+   * opened from a button / dropdown, e.g. the share panel (Figma 2991:58405).
+   */
   showDividers?: boolean;
   /**
    * Footer content. Defaults to [cancelText (Secondary)] [okText (Primary)].

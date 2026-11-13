@@ -20,9 +20,9 @@
 .m-dialog__subtitle { font-size: 12px; line-height: 18px; color: var(--molar-system-neutral-foreground-3); } /* #AAAAAA */
 .m-dialog__close { width: 16px; height: 16px; flex: none; border: none; background: none; cursor: pointer; color: var(--molar-system-neutral-foreground-2); display: inline-flex; padding: 0; }
 .m-dialog__close svg { width: 100%; height: 100%; display: block; }
-/* Divider: DEFAULT HIDDEN. Only shown in special cases (add .is-shown) —
-   e.g. when body is a scrollable/content panel that needs separating from header/footer.
-   Most simple dialogs (plain text body) show NO dividers. Color #323638. */
+/* Divider: DEFAULT HIDDEN. Centered dialogs (Small 560 and Large 480 content panel) show NO dividers.
+   Only special cases add .is-shown — a resized dialog used as a panel opened from a button /
+   dropdown, e.g. the share panel (2991:58405). Color #323638. */
 .m-dialog__divider { height: 1px; background: var(--molar-system-neutral-stroke-2); margin: 0 20px; display: none; }
 .m-dialog__divider.is-shown { display: block; }
 .m-dialog__body { padding: 32px 20px; font-size: 14px; line-height: 20px; color: var(--molar-system-neutral-foreground-2); } /* 32 top/bottom → 84 section */

@@ -11,13 +11,13 @@ export function DialogDemo() {
     <div className="demo-dialog">
       <div className="wrap" id="ref-specimens">
         <h1>Dialog 对话框 · 验收（2125:2019 / 2991:58405）</h1>
-        <p className="sub">bg #242628 · r8 · 阴影 y8 blur8.3 · 标题16/600 · Small总高204(header56+body84+footer64) · <b>divider 默认隐藏</b>,仅内容面板型等个别情况显示(#323638)</p>
+        <p className="sub">bg #242628 · r8 · 阴影 y8 blur8.3 · 标题16/600 · Small总高204(header56+body84+footer64) · <b>divider 默认隐藏</b>:居中对话框(Small / Large)都不显示,仅点按钮 / 下拉打开的特殊尺寸面板才显示(#323638)</p>
         <h2>Dialog · Title small（560，纯文字，无分隔线）</h2>
         <DialogBox status="warning" title="确认离开当前页面？" cancelText="留在此页" okText="离开">
           当前页面有未保存的修改，直接离开将丢失这些更改。
         </DialogBox>
-        <h2>Dialog · Title Large（480，内容面板，显示上下分隔线）</h2>
-        <DialogBox size="large" showDividers title="确认离开当前页面？" subtitle="仅显示当前任务可用团队" cancelText="留在此页" />
+        <h2>Dialog · Title Large（480，内容面板，默认无分隔线）</h2>
+        <DialogBox size="large" title="确认离开当前页面？" subtitle="仅显示当前任务可用团队" cancelText="留在此页" />
       </div>
 
       <div className="wrap">
@@ -60,7 +60,6 @@ export function DialogDemo() {
         open={open === 'team'}
         onClose={close}
         size="large"
-        showDividers
         title="分配团队"
         subtitle="仅显示当前任务可用团队"
         onOk={close}
