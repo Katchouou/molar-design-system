@@ -58,6 +58,13 @@ reference/                    # 迁移前的 HTML 版验收页,作为样式基�
 | Dialog | 模态对话框 | [dialog/index.md](src/components/dialog/index.md) |
 | ActionBar | 表格多选后的批量操作栏 | [actionbar/index.md](src/components/actionbar/index.md) |
 | Pagination | 分页(表格分页 / 工具内帧数条) | [pagination/index.md](src/components/pagination/index.md) |
+| Table | 表格,表头排序 / 筛选 | [table/index.md](src/components/table/index.md) |
+| Label | 状态、节点、工具类型标签 | [label/index.md](src/components/label/index.md) |
+| IconButton | 纯图标按钮(表格操作列、工具栏) | [iconbutton/index.md](src/components/iconbutton/index.md) |
+| Search | 工具栏搜索框 | [search/index.md](src/components/search/index.md) |
+| Filter / FilterGroup / FilterPanel | 筛选按钮、按钮组、多条件筛选面板 | [filter/index.md](src/components/filter/index.md) |
+| Select / Dropdown / Menu | 选择器、下拉菜单 | [dropdown/index.md](src/components/dropdown/index.md) |
+| DatePicker / DateRangePicker | 日历卡片、日期区间输入框 | [datepicker/index.md](src/components/datepicker/index.md) |
 
 其余组件正在从 `reference/` 迁移。
 

@@ -1,0 +1,165 @@
+# Dropdown 下拉菜单 / Select 选择器
+
+点击触发器后在下方弹出菜单。Figma Dropdown Items `2102:7633`,应用示例 `2099:18794`。
+
+本目录导出三个组件:
+
+| 组件 | 是什么 | 什么时候用 |
+|---|---|---|
+| `Select` | 输入框样式的选择器 + 菜单 | 表单里选一个或多个值 |
+| `Dropdown` | 给任意触发器(Button、Filter…)挂一个弹层 | 操作菜单、筛选菜单、自定义面板 |
+| `Menu` | 菜单本身,不带弹层 | 需要把菜单直接画在页面上时;一般不直接用 |
+
+弹层通用行为:点外部、按 Esc 关闭;打开后焦点进入菜单(有搜索行时进入搜索框),↑↓ 移动高亮,回车选中;关闭后焦点回到触发器。弹层距触发器 4px,下方放不下时翻到上方。
+
+## 1 · 引入
+
+```tsx
+import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-system';
+```
+
+## 2 · 用法
+
+单选:
+
+```tsx
+<Select
+  style={{ width: 240 }}
+  placeholder="请选择状态"
+  options={[
+    { value: 'active', label: '进行中' },
+    { value: 'paused', label: '已暂停' },
+    { value: 'ended', label: '已结束', disabled: true },
+  ]}
+  value={status}
+  onChange={(v) => setStatus(v)}
+/>
+```
+
+多选(菜单不会因选择而关闭,触发器用"、"连接已选项):
+
+```tsx
+<Select multiple options={STATUS} value={statuses} onChange={setStatuses} />
+```
+
+带搜索和分组(组标题可点击折叠):
+
+```tsx
+<Select
+  search
+  options={[
+    { label: '标注组', options: [{ value: 'u1', label: '帕梅拉' }, { value: 'u2', label: '张三' }] },
+    { label: '审核组', options: [{ value: 'u3', label: '李四' }] },
+  ]}
+/>
+```
+
+操作菜单:
+
+```tsx
+<Dropdown
+  menu={{
+    items: [
+      { key: 'edit', label: '编辑' },
+      { key: 'copy', label: '复制' },
+      { type: 'divider' },
+      { key: 'delete', label: '删除', disabled: true },
+    ],
+    onItemClick: (key) => handle(key),
+  }}
+>
+  <Button chevron>更多操作</Button>
+</Dropdown>
+```
+
+自定义面板(`panel` 传函数可拿到 `close`):
+
+```tsx
+<Dropdown panel={({ close }) => <FilterPanel {...props} onApply={(rows) => { apply(rows); close(); }} />}>
+  <Filter type="multi" />
+</Dropdown>
+```
+
+## 3 · 菜单项类型和模式
+
+`items` 里可以放四种项:
+
+| 项 | 写法 | 样式 |
+|---|---|---|
+| 选项 | `{ key, label, icon?, indent?, disabled? }` | 高 32,静止 #AAAAAA,悬停底色 rgba(136,148,174,.1) + #F2F2F2,禁用 #5C5C63 |
+| 分组 | `{ type: 'group', key, label, children: [...] }` | 组标题高 24,#8894AE,点击折叠 / 展开 |
+| 分隔线 | `{ type: 'divider' }` | 1px #242628,上下 4px |
+| 文字按钮 | `{ type: 'action', key, label, onClick }` | 高 28,#51A2FF,默认带加号图标,如"+ 新建任务";不参与选择 |
+
+`mode` 决定选中怎么显示:
+
+| `mode` | Figma | 选中显示 | 选择后 |
+|---|---|---|---|
+| `none`(Dropdown 默认) | Regular | 无 | 关闭 |
+| `single` | Single | 右侧对勾 | 关闭 |
+| `multiple` | Multi | 左侧复选框 | 不关闭 |
+
+`search`:`true` 或 `'outline'` 为 #17191A 底的搜索行,`'fill'` 为 #0B0D0E 下沉底。搜不到时显示"无匹配结果"。
+
+## 4 · API
+
+### Select
+
+| Prop | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `options` | `Array<SelectOption \| SelectOptionGroup>` | 必填 | 选项或分组 |
+| `multiple` | `boolean` | `false` | 多选 |
+| `value` | 单选 `string \| number \| null`;多选 `Array<string \| number>` | — | 受控值 |
+| `defaultValue` | 同上 | — | 非受控初始值 |
+| `onChange` | 单选 `(value, option) => void`;多选 `(values, options) => void` | — | 选择变化 |
+| `placeholder` | `ReactNode` | `'请选择'` | 占位文字 |
+| `search` | `boolean \| 'outline' \| 'fill'` | `false` | 菜单顶部搜索行 |
+| `searchPlaceholder` | `string` | `'搜索任务 ID、名称或创建人'` | 搜索占位 |
+| `maxHeight` | `number` | `320` | 菜单超过此高度时滚动 |
+| `disabled` | `boolean` | `false` | 禁用 |
+| `open` / `defaultOpen` / `onOpenChange` | | | 控制菜单开关 |
+| `className` / `style` | | | 作用在触发器;宽度默认 100%,用 `style={{ width }}` 设置。菜单与触发器同宽 |
+
+`SelectOption` = `{ value: string | number; label: ReactNode; searchText?: string; disabled?: boolean }`。`label` 不是字符串时,用 `searchText` 提供搜索文本。
+`SelectOptionGroup` = `{ label: ReactNode; options: SelectOption[] }`。
+
+### Dropdown
+
+| Prop | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `children` | `ReactElement` | 必填 | 触发器,打开时会收到 `aria-expanded` |
+| `menu` | `MenuProps` | — | 菜单内容,见下表 |
+| `panel` | `ReactNode \| ({ close }) => ReactNode` | — | 自定义弹层内容,代替 `menu` |
+| `open` / `defaultOpen` / `onOpenChange` | | | 控制开关 |
+| `align` | `'start' \| 'end'` | `'start'` | 弹层左对齐或右对齐触发器 |
+| `matchWidth` | `boolean` | `false` | 弹层与触发器同宽 |
+| `closeOnSelect` | `boolean` | `multiple` 模式为 `false`,其余 `true` | 点击选项后是否关闭 |
+| `disabled` | `boolean` | `false` | 不打开 |
+| `panelClassName` / `panelStyle` | | | 作用在弹层 |
+
+### Menu
+
+| Prop | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `items` | `MenuItem[]` | 必填 | 见第 3 节 |
+| `mode` | `'none' \| 'single' \| 'multiple'` | `'none'` | 见第 3 节 |
+| `selectedKeys` / `defaultSelectedKeys` | `Key[]` | — | 已选项;单选取第一个 |
+| `onSelectionChange` | `(keys: Key[]) => void` | — | 选中变化(single / multiple) |
+| `onItemClick` | `(key, item) => void` | — | 每次点击选项都触发,任何模式 |
+| `search` | `boolean \| 'outline' \| 'fill'` | `false` | 搜索行 |
+| `searchPlaceholder` | `string` | `'搜索任务 ID、名称或创建人'` | 搜索占位 |
+| `emptyText` | `ReactNode` | `'无匹配结果'` | 搜索无结果时显示 |
+| `maxHeight` | `number` | — | 超过此高度时滚动 |
+
+## 5 · 尺寸规格
+
+**Select 触发器**:高 32 · 内边距 6×12 · 底色 #101112 · 边框 #242628 · 圆角 8 · 字号 12。悬停边框 #51A2FF 50%,打开时 #006AFF 80%,箭头 16×16 #8894AE 旋转 180°。占位 #5C5C63。
+
+**菜单**:内边距 4 · 项间距 2 · 圆角 8 · 阴影 0 4 8.3 rgba(85,90,102,.08) · 最小宽 180。普通菜单底色 #101112;带搜索的面板底色 #242628。选项高 32 · 内边距 8×12 · 圆角 8 · 图标与文字间距 10;二级缩进左内边距 32。搜索行高 32,放大镜 14×14。
+
+## 6 · 不要这样用
+
+- 表单里选值用 Select,不要用 Dropdown + Button 自己拼。
+- 操作菜单(编辑、删除)用 Dropdown 的 `none` 模式,不要显示对勾。
+- 菜单里的"+ 新建"用 `action` 项,不要用普通选项。
+- 同一个菜单里不要混用 `single` 和 `multiple`。

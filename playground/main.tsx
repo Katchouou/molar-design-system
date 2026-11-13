@@ -11,6 +11,10 @@ import { TabsDemo } from './demos/TabsDemo';
 import { ToastDemo } from './demos/ToastDemo';
 import { TooltipDemo } from './demos/TooltipDemo';
 import { DialogDemo } from './demos/DialogDemo';
+import { TableDemo } from './demos/TableDemo';
+import { SearchFilterDemo } from './demos/SearchFilterDemo';
+import { DropdownDemo } from './demos/DropdownDemo';
+import { DatePickerDemo } from './demos/DatePickerDemo';
 import { Toaster } from '../src';
 
 const DEMOS: Array<{ key: string; label: string; Comp: ComponentType }> = [
@@ -23,6 +27,10 @@ const DEMOS: Array<{ key: string; label: string; Comp: ComponentType }> = [
   { key: 'toast', label: 'Toast · ActionBar · Pagination', Comp: ToastDemo },
   { key: 'tooltip', label: 'Tooltip', Comp: TooltipDemo },
   { key: 'dialog', label: 'Dialog', Comp: DialogDemo },
+  { key: 'table', label: 'Table · Label', Comp: TableDemo },
+  { key: 'search-filter', label: 'Search · Filter', Comp: SearchFilterDemo },
+  { key: 'dropdown', label: 'Dropdown · Select', Comp: DropdownDemo },
+  { key: 'datepicker', label: 'Date picker', Comp: DatePickerDemo },
 ];
 
 function App() {

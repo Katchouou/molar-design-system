@@ -1,0 +1,4 @@
+/* ---------- React additions: floating panel for Select / Dropdown / Filter / DateRangePicker (not in Figma) ----------
+   Fixed to the viewport, above dialogs (400), below toasts (500) and tooltips (600). */
+.m-floating { position: fixed; z-index: 450; animation: m-floating-in .12s ease; }
+@keyframes m-floating-in { from { opacity: 0; transform: translateY(-4px); } }
