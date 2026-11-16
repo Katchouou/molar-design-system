@@ -127,7 +127,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 
 | Prop | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `children` | `ReactElement` | 必填 | 触发器,打开时会收到 `aria-expanded` |
+| `children` | `ReactElement` | 必填 | 触发器,打开时会收到 `aria-expanded`。可以是 `Input`(根是 `<label>`),点框内图标、空白处和点文字一样只切换一次 |
 | `menu` | `MenuProps` | — | 菜单内容,见下表 |
 | `panel` | `ReactNode \| ({ close }) => ReactNode` | — | 自定义弹层内容,代替 `menu` |
 | `open` / `defaultOpen` / `onOpenChange` | | | 控制开关 |

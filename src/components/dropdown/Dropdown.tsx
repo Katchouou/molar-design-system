@@ -43,7 +43,17 @@ export function Dropdown({
         ref={triggerRef}
         className="m-dropdown-trigger"
         onPointerDown={markInside}
-        onClick={() => !disabled && setOpen(!open)}
+        onClick={(e) => {
+          // A <label> trigger (e.g. Input) forwards a click on its icon / padding to its <input>,
+          // which would toggle twice; cancel that forwarded click
+          const target = e.target as HTMLElement;
+          const label = target.closest('label');
+          if (label && e.currentTarget.contains(label) && !target.closest('input, textarea, select')) {
+            e.preventDefault();
+            (label.control as HTMLElement | null)?.focus();
+          }
+          if (!disabled) setOpen(!open);
+        }}
       >
         {cloneElement(children, { 'aria-haspopup': true, 'aria-expanded': open })}
       </span>

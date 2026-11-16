@@ -168,7 +168,7 @@ import {
 
 - `SidePanelExpand` 点标题行(或 Tab 聚焦后按 Enter / 空格)展开 / 收起,默认展开。悬停标题行时出现删除按钮,点删除不会触发展开收起。
 - 卡片里的 `Input variant="fill"` 底色会自动跟卡片配好(问题卡片 #17191A、选项卡片 #242628),不用自己改。
-- 问题类型:只读的 fill Input 套一层 `Dropdown matchWidth`,菜单用默认的 Regular(`mode` 不传,无勾选标记),宽度和输入框一样。点开时右侧箭头朝上,整个框都能点。输入框只读,键盘 Enter / 空格打开需要自己加 `onKeyDown`(playground 的写法可参考)。
+- 问题类型:只读的 fill Input 套一层 `Dropdown matchWidth`,菜单用默认的 Regular(`mode` 不传,无勾选标记),宽度和输入框一样。点开时右侧箭头朝上。点框里任何位置(文字、空白、右侧箭头)都能打开,再点一次收起;点外面、按 Esc、选中一项也会收起。输入框只读,键盘 Enter / 空格打开需要自己加 `onKeyDown`(playground 的写法可参考)。
 - 选项卡片的 × 是小号 Subtle Grey 图标按钮:默认 #AAAAAA 无底色,悬停灰底 + #F2F2F2。
 
 ## 4 · 状态
