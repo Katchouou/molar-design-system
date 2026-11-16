@@ -1,6 +1,7 @@
-import { cloneElement, useRef, type Key } from 'react';
+import { cloneElement, useContext, useRef, type Key } from 'react';
 import { cx } from '../../utils/cx';
 import { FloatingPanel, useDismiss, useOpenState } from '../../utils/floating';
+import { DarkMenuContext } from './context';
 import { Menu } from './Menu';
 import type { DropdownProps, MenuOptionItem } from './interface';
 import './dropdown.css';
@@ -22,6 +23,7 @@ export function Dropdown({
 }: DropdownProps) {
   const triggerRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const darkByDefault = useContext(DarkMenuContext);
 
   const close = () => {
     // give focus back to the trigger if it was inside the panel (Esc / select)
@@ -68,7 +70,7 @@ export function Dropdown({
         onPointerDown={markInside}
       >
         {menu ? (
-          <Menu {...menu} autoFocus onItemClick={handleItemClick} />
+          <Menu {...menu} dark={menu.dark ?? darkByDefault} autoFocus onItemClick={handleItemClick} />
         ) : typeof panel === 'function' ? (
           panel({ close })
         ) : (

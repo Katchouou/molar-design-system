@@ -110,12 +110,20 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | Regular(默认) | `2940:57995` | #242628 | 触发器在页面上(工具栏、表单、列表) |
 | 深色 Regular(`dark`) | `3143:6997` | #0B0D0E | 触发器在一个浮层面板里,例如弹窗、Filter Group 面板。这些面板本身就是 #242628 左右的颜色,普通 Regular 会和面板融在一起分不清 |
 
-判断方法:菜单弹出后,它背后紧挨着的是不是一个 #242628 一类的面板?是就用 `dark`。FilterPanel 里的两个下拉已经默认用深色 Regular。
+判断方法:菜单弹出后,它背后紧挨着的是不是一个 #242628 一类的面板?是就用 `dark`。
+
+已经默认是深色的地方,不用手动加:
+
+- `Dialog` 里的所有 Select / Dropdown 菜单。不想要深色时传 `dark={false}`。
+- FilterPanel 里的两个下拉。
+
+侧边面板(SidePanel)里的下拉,例如「问题类型」,保持普通 Regular。
+
+其他面板里需要时手动加:
 
 ```tsx
-<Dialog …>
-  <Select dark options={STATUS} />
-</Dialog>
+<Select dark options={STATUS} />
+<Dropdown menu={{ items, dark: true }}>…</Dropdown>
 ```
 
 `dark` 只作用于没有搜索行的菜单;带搜索行时用 `search="outline"`(本身就是 #0B0D0E)。
@@ -140,7 +148,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | `search` | `boolean \| 'outline' \| 'fill'` | `false` | 菜单顶部搜索行 |
 | `searchPlaceholder` | `string` | `'搜索任务 ID、名称或创建人'` | 搜索占位 |
 | `maxHeight` | `number` | `320` | 菜单超过此高度时滚动 |
-| `dark` | `boolean` | `false` | 深色 Regular 菜单(#0B0D0E),Select 放在弹窗等面板里时用,见第 3 节 |
+| `dark` | `boolean` | Dialog 内 `true`,其余 `false` | 深色 Regular 菜单(#0B0D0E),见第 3 节 |
 | `disabled` | `boolean` | `false` | 禁用 |
 | `open` / `defaultOpen` / `onOpenChange` | | | 控制菜单开关 |
 | `className` / `style` | | | 作用在触发器;宽度默认 100%,用 `style={{ width }}` 设置。菜单与触发器同宽 |
@@ -175,7 +183,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | `searchPlaceholder` | `string` | `'搜索任务 ID、名称或创建人'` | 搜索占位 |
 | `emptyText` | `ReactNode` | `'无匹配结果'` | 搜索无结果时显示 |
 | `maxHeight` | `number` | — | 超过此高度时滚动 |
-| `dark` | `boolean` | `false` | 深色 Regular(#0B0D0E),只对无搜索行的菜单生效 |
+| `dark` | `boolean` | Dialog 内 `true`,其余 `false` | 深色 Regular(#0B0D0E),只对无搜索行的菜单生效 |
 
 ## 5 · 尺寸规格
 
@@ -191,5 +199,5 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 - 操作菜单(编辑、删除)用 Dropdown 的 `none` 模式,不要显示对勾。
 - 菜单里的"+ 新建"用 `action` 项,不要用普通选项。
 - 同一个菜单里不要混用 `single` 和 `multiple`。
-- 弹窗、Filter Group 这类面板里的下拉不要用默认 Regular,会和面板颜色混在一起,用 `dark`。页面上的下拉也不要用 `dark`。
+- 弹窗、Filter Group 这类面板里的下拉不要用默认 Regular,会和面板颜色混在一起,用 `dark`(Dialog 和 FilterPanel 已自动处理)。页面上和侧边面板里的下拉不要用 `dark`。
 - 框触发的菜单不要用固定宽度,用 `matchWidth` 跟框同宽;按钮触发的菜单不要用 `matchWidth`。

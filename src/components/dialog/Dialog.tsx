@@ -4,6 +4,7 @@ import { CloseLinearIcon, StatusErrorIcon, StatusSuccessIcon, StatusWarningIcon 
 import { cx } from '../../utils/cx';
 import { usePresence } from '../../utils/usePresence';
 import { Button } from '../button';
+import { DarkMenuContext } from '../dropdown/context';
 import type { DialogProps, DialogStatus } from './interface';
 import './dialog.css';
 
@@ -52,39 +53,42 @@ export const DialogBox = forwardRef<HTMLDivElement, DialogBoxProps>(function Dia
       footer
     );
 
+  // dropdowns opened from inside the dialog default to dark Regular (#0B0D0E), apart from the #242628 card
   return (
-    <div
-      ref={ref}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      tabIndex={-1}
-      className={cx('m-dialog', size === 'small' && 'm-dialog--small', className)}
-      {...rest}
-    >
-      <div className="m-dialog__header">
-        {status && <span className="m-dialog__status">{STATUS_ICON[status]}</span>}
-        <div className="m-dialog__htext">
-          <span id={titleId} className="m-dialog__title">
-            {title}
-          </span>
-          {subtitle != null && <span className="m-dialog__subtitle">{subtitle}</span>}
+    <DarkMenuContext.Provider value>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={cx('m-dialog', size === 'small' && 'm-dialog--small', className)}
+        {...rest}
+      >
+        <div className="m-dialog__header">
+          {status && <span className="m-dialog__status">{STATUS_ICON[status]}</span>}
+          <div className="m-dialog__htext">
+            <span id={titleId} className="m-dialog__title">
+              {title}
+            </span>
+            {subtitle != null && <span className="m-dialog__subtitle">{subtitle}</span>}
+          </div>
+          <button type="button" className="m-dialog__close" aria-label="关闭" onClick={onClose}>
+            <CloseLinearIcon />
+          </button>
         </div>
-        <button type="button" className="m-dialog__close" aria-label="关闭" onClick={onClose}>
-          <CloseLinearIcon />
-        </button>
+        <div className={cx('m-dialog__divider', showDividers && 'is-shown')} />
+        {size === 'large' ? (
+          <div className="m-dialog__body--panel">
+            <div className="m-dialog__panel">{children}</div>
+          </div>
+        ) : (
+          <div className="m-dialog__body">{children}</div>
+        )}
+        <div className={cx('m-dialog__divider', showDividers && 'is-shown')} />
+        {footerContent != null && <div className="m-dialog__footer">{footerContent}</div>}
       </div>
-      <div className={cx('m-dialog__divider', showDividers && 'is-shown')} />
-      {size === 'large' ? (
-        <div className="m-dialog__body--panel">
-          <div className="m-dialog__panel">{children}</div>
-        </div>
-      ) : (
-        <div className="m-dialog__body">{children}</div>
-      )}
-      <div className={cx('m-dialog__divider', showDividers && 'is-shown')} />
-      {footerContent != null && <div className="m-dialog__footer">{footerContent}</div>}
-    </div>
+    </DarkMenuContext.Provider>
   );
 });
 

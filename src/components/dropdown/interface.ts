@@ -82,7 +82,7 @@ export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelec
   /**
    * Dark Regular (Figma 3143:6997): container #0B0D0E instead of #242628, rows unchanged.
    * For menus opened from inside a panel (dialog, Filter Group…) whose color would merge with #242628.
-   * Only affects menus without a search row.
+   * Only affects menus without a search row. A Dropdown / Select inside a Dialog defaults to `true`.
    */
   dark?: boolean;
 }
@@ -140,7 +140,7 @@ interface SelectBaseProps
   searchPlaceholder?: string;
   /** Menu rows scroll above this height (px). Default 320. */
   maxHeight?: number;
-  /** Dark Regular menu (#0B0D0E), for a Select inside a dialog or another panel. See `MenuProps.dark`. */
+  /** Dark Regular menu (#0B0D0E), for a Select inside a panel. Default `true` inside a Dialog, else `false`. */
   dark?: boolean;
   open?: boolean;
   defaultOpen?: boolean;

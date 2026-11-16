@@ -1,10 +1,17 @@
 import { useState } from 'react';
-import { Button, Dialog, toast } from '../../src';
+import { Button, Dialog, Select, toast, type SelectOption } from '../../src';
 import { DialogBox } from '../../src/components/dialog/Dialog';
+
+const STATUS: SelectOption[] = [
+  { value: 'active', label: '进行中' },
+  { value: 'paused', label: '已暂停' },
+  { value: 'completed', label: '已完成' },
+];
 
 // Same sections as reference/examples/_accept-dialog.html, followed by live dialogs.
 export function DialogDemo() {
-  const [open, setOpen] = useState<null | 'leave' | 'remove' | 'team' | 'share'>(null);
+  const [open, setOpen] = useState<null | 'leave' | 'remove' | 'team' | 'share' | 'status'>(null);
+  const [status, setStatus] = useState<string | number | null>('active');
   const close = () => setOpen(null);
 
   return (
@@ -27,8 +34,21 @@ export function DialogDemo() {
           <Button onClick={() => setOpen('remove')}>Small · error</Button>
           <Button onClick={() => setOpen('team')}>Large · 内容面板</Button>
           <Button onClick={() => setOpen('share')}>Large · 自定义 footer</Button>
+          <Button onClick={() => setOpen('status')}>Small · 内含 Select(深色菜单)</Button>
         </div>
       </div>
+
+      <Dialog
+        open={open === 'status'}
+        onClose={close}
+        title="修改任务状态"
+        onOk={() => {
+          close();
+          toast.success('状态已更新');
+        }}
+      >
+        <Select style={{ width: 240 }} options={STATUS} value={status} onChange={(v) => setStatus(v)} />
+      </Dialog>
 
       <Dialog
         open={open === 'leave'}

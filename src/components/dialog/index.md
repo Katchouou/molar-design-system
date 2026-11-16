@@ -57,6 +57,8 @@ const [open, setOpen] = useState(false);
 
 只有个别特殊情况才打开 `showDividers`:对话框尺寸改变、作为点按钮 / 下拉打开的面板使用时,例如"分享此任务"面板(Figma `2991:58405`)。分隔线 1px #323638,左右各缩进 20。
 
+**弹窗里的下拉自动用深色菜单。** 弹窗里放的 `Select` / `Dropdown`,弹出的菜单默认是深色 Regular(#0B0D0E,Figma `3143:6997`),和 #242628 的弹窗区分开,不用手动传 `dark`。详见 [Dropdown](../dropdown/index.md) 第 3 节。
+
 ## 4 · 关闭方式
 
 | 操作 | 是否关闭 | 控制 |
