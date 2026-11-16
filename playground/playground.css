@@ -128,7 +128,7 @@
 .demo-dropdown .examples{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;}
 .demo-dropdown .excol{display:flex;flex-direction:column;gap:12px;}
 .demo-dropdown .exh{font-size:13px;color:var(--molar-system-neutral-foreground-3);}
-.demo-dropdown .live{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;}
+.demo-dropdown .live{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;padding-bottom:360px;} /* room below so menus open downward */
 .demo-dropdown .note{font-size:12px;color:var(--molar-system-neutral-foreground-4);}
 
 /* ---- Date picker (from _accept-datepicker.html) ---- */
@@ -137,4 +137,5 @@
 .demo-datepicker .grid{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;}
 .demo-datepicker .col{display:flex;flex-direction:column;gap:10px;}
 .demo-datepicker .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);max-width:312px;line-height:1.5;}
+.demo-datepicker .live{padding-bottom:200px;} /* room below so the range calendar opens downward */
 .demo-datepicker h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:28px 0 16px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:20px;}

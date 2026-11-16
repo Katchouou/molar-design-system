@@ -13,9 +13,9 @@ function LiveExamples() {
   const [month, setMonth] = useState<Date | null>(new Date(2026, 4, 1));
   const [range, setRange] = useState<[Date, Date] | null>(null);
   return (
-    <div className="grid">
+    <div className="grid live">
       <div className="col">
-        <div className="cl">DateRangePicker · 区间选择触发器（220×34，悬停出现清除）</div>
+        <div className="cl">DateRangePicker · 未选时「选择日期」(120×34)，选定后显示起止日期 (220×34，悬停出现清除)</div>
         <DateRangePicker value={range} onChange={setRange} />
         <div className="cl">value: {range ? `${fmt(range[0])} → ${fmt(range[1])}` : 'null'}</div>
         <div className="cl">有值</div>

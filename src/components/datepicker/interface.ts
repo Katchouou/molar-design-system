@@ -57,8 +57,8 @@ export interface DateRangePickerProps
   defaultValue?: [Date, Date] | null;
   /** Fired by 确定 in the panel, by 清除, and by the clear chip. */
   onChange?: (range: [Date, Date] | null) => void;
-  /** Default `['开始日期', '结束日期']`. */
-  placeholder?: [ReactNode, ReactNode];
+  /** Text of the empty trigger. Default `'选择日期'`. */
+  placeholder?: ReactNode;
   /** Date text. Default `YYYY-MM-DD`. */
   format?: (date: Date) => string;
   /** Clear chip on hover while there is a value. Default `true`. */

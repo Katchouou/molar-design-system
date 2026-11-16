@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { CalendarIcon, ClearCircleIcon, RangeArrowIcon } from '../../icons';
+import { CalendarIcon, ChevronDownIcon, ClearCircleIcon, RangeArrowIcon } from '../../icons';
 import { cx } from '../../utils/cx';
 import { FloatingPanel, useDismiss, useOpenState } from '../../utils/floating';
 import { DatePicker } from './DatePicker';
@@ -10,15 +10,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /**
- * Date range field: 220×34 trigger (calendar icon · start → end · clear chip on hover)
- * that opens a one-month range calendar with 清除 / 确定.
+ * Date range field. Empty: hug-width trigger (calendar · 选择日期 · chevron, Figma input 2038:3503).
+ * With a value: 220×34 (calendar · start → end · clear chip on hover).
+ * Opens a one-month range calendar with 清除 / 确定, 4px below the trigger.
  */
 export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(function DateRangePicker(
   {
     value,
     defaultValue = null,
     onChange,
-    placeholder = ['开始日期', '结束日期'],
+    placeholder = '选择日期',
     format = ymd,
     allowClear = true,
     disabled = false,
@@ -73,8 +74,6 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     commit(null);
   };
 
-  const [start, end] = current ?? [null, null];
-  const hasValue = !!current;
 
   return (
     <>
@@ -85,7 +84,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-disabled={disabled || undefined}
-        className={cx('m-daterange', open && 'is-open', hasValue && 'has-value', disabled && 'is-disabled', className)}
+        className={cx('m-daterange', open && 'is-open', current ? 'has-value' : 'is-empty', disabled && 'is-disabled', className)}
         onPointerDown={markInside}
         onClick={toggle}
         onKeyDown={handleKeyDown}
@@ -94,28 +93,38 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
         <span className="m-daterange__icon">
           <CalendarIcon />
         </span>
-        <span className={cx('m-daterange__text', !start && 'is-placeholder')}>{start ? format(start) : placeholder[0]}</span>
-        <span className="m-daterange__arrow">
-          <RangeArrowIcon />
-        </span>
-        <span className={cx('m-daterange__text', !end && 'is-placeholder')}>{end ? format(end) : placeholder[1]}</span>
-        {allowClear && (
-          <button
-            type="button"
-            className="m-daterange__clear"
-            aria-label="清除日期"
-            tabIndex={-1}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={handleClear}
-          >
-            <ClearCircleIcon />
-          </button>
+        {current ? (
+          <>
+            <span className="m-daterange__text">{format(current[0])}</span>
+            <span className="m-daterange__arrow">
+              <RangeArrowIcon />
+            </span>
+            <span className="m-daterange__text">{format(current[1])}</span>
+            {allowClear && (
+              <button
+                type="button"
+                className="m-daterange__clear"
+                aria-label="清除日期"
+                tabIndex={-1}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={handleClear}
+              >
+                <ClearCircleIcon />
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <span className="m-daterange__text is-placeholder">{placeholder}</span>
+            <span className="m-daterange__caret">
+              <ChevronDownIcon />
+            </span>
+          </>
         )}
       </div>
       <FloatingPanel
         open={open && !disabled}
         anchorRef={triggerRef}
-        gap={8}
         className="m-daterange__panel"
         role="dialog"
         onPointerDown={markInside}
