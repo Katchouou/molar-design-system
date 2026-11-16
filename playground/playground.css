@@ -139,3 +139,22 @@
 .demo-datepicker .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);max-width:312px;line-height:1.5;}
 .demo-datepicker .live{padding-bottom:200px;} /* room below so the range calendar opens downward */
 .demo-datepicker h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:28px 0 16px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:20px;}
+
+/* Navigation · Header (reference/examples/_accept-nav-header.html page CSS) */
+.demo-navheader .wrap{padding:40px;}.demo-navheader h1{font-size:18px;font-weight:600;margin:0 0 4px;color:#fff;}
+.demo-navheader .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;}
+.demo-navheader h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:28px 0 16px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:18px;}
+.demo-navheader .row{display:flex;gap:40px;align-items:flex-start;}
+.demo-navheader .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);margin-bottom:6px;}
+.demo-navheader .layout{display:flex;flex-direction:column;gap:12px;width:1200px;height:560px;padding:12px;background:var(--molar-system-neutral-background-1);border:1px solid var(--molar-system-neutral-stroke-1);border-radius:20px;}
+.demo-navheader .layout-body{display:flex;gap:12px;flex:1;min-height:0;}
+.demo-navheader .layout-main{flex:1;padding:20px;background:var(--molar-system-neutral-background-3);border-radius:16px;}
+.demo-navheader .layout-title{font-size:16px;font-weight:500;color:#fff;margin:0 0 12px;}
+
+/* Side Panel (reference/examples/_accept-sidepanel-workflow.html page CSS) */
+.demo-sidepanel .wrap{padding:40px;}.demo-sidepanel h1{font-size:18px;font-weight:600;margin:0 0 8px;color:#fff;}
+.demo-sidepanel .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 20px;max-width:960px;line-height:1.7;}
+.demo-sidepanel h2{font-size:15px;font-weight:600;color:#fff;margin:44px 0 6px;padding-top:28px;border-top:1px solid var(--molar-system-neutral-stroke-1);}
+.demo-sidepanel .row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;}
+.demo-sidepanel .col{display:flex;flex-direction:column;gap:10px;}
+.demo-sidepanel .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}

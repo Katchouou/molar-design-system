@@ -13,5 +13,5 @@
 
 /* ---------- React additions (not drawn in Figma) ----------
    16×16 icon slot inside the button (same rule as the reference pages' inline style). */
-.m-ic { width: 16px; height: 16px; display: inline-flex; }
+.m-ic { width: 16px; height: 16px; display: inline-flex; flex: none; }
 .m-ic svg { width: 100%; height: 100%; display: block; }

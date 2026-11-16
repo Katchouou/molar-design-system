@@ -88,4 +88,47 @@ export type {
   DateRangePickerProps,
 } from './components/datepicker';
 
+export { Header, Avatar } from './components/header';
+export type { HeaderProps, HeaderItem, AvatarProps } from './components/header';
+
+export { Navigation } from './components/navigation';
+export type { NavigationProps, NavigationItem } from './components/navigation';
+
+export {
+  SidePanel,
+  SidePanelTitleRow,
+  SidePanelCheckGroup,
+  SidePanelDivider,
+  SidePanelTeam,
+  SidePanelToolbar,
+  SidePanelList,
+  SidePanelLabel,
+  SidePanelNodeGroup,
+  SidePanelNodeItem,
+  SidePanelToggle,
+  SidePanelExpand,
+  SidePanelExpandItem,
+  SidePanelOption,
+  SidePanelAdd,
+} from './components/sidepanel';
+export type {
+  SidePanelProps,
+  SidePanelKind,
+  SidePanelTitleRowProps,
+  SidePanelCheckGroupProps,
+  SidePanelDividerProps,
+  SidePanelTeamProps,
+  SidePanelToolbarProps,
+  SidePanelToolAction,
+  SidePanelListProps,
+  SidePanelLabelProps,
+  SidePanelNodeGroupProps,
+  SidePanelNodeItemProps,
+  SidePanelToggleProps,
+  SidePanelExpandProps,
+  SidePanelExpandItemProps,
+  SidePanelOptionProps,
+  SidePanelAddProps,
+} from './components/sidepanel';
+
 export * from './icons';

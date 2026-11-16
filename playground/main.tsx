@@ -15,6 +15,8 @@ import { TableDemo } from './demos/TableDemo';
 import { SearchFilterDemo } from './demos/SearchFilterDemo';
 import { DropdownDemo } from './demos/DropdownDemo';
 import { DatePickerDemo } from './demos/DatePickerDemo';
+import { NavHeaderDemo } from './demos/NavHeaderDemo';
+import { SidePanelDemo } from './demos/SidePanelDemo';
 import { Toaster } from '../src';
 
 const DEMOS: Array<{ key: string; label: string; Comp: ComponentType }> = [
@@ -31,6 +33,8 @@ const DEMOS: Array<{ key: string; label: string; Comp: ComponentType }> = [
   { key: 'search-filter', label: 'Search · Filter', Comp: SearchFilterDemo },
   { key: 'dropdown', label: 'Dropdown · Select', Comp: DropdownDemo },
   { key: 'datepicker', label: 'Date picker', Comp: DatePickerDemo },
+  { key: 'nav-header', label: 'Navigation · Header', Comp: NavHeaderDemo },
+  { key: 'sidepanel', label: 'Side Panel', Comp: SidePanelDemo },
 ];
 
 function App() {
