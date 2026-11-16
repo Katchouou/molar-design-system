@@ -6,12 +6,20 @@ import './pagination.css';
 
 type PageToken = number | 'prev-more' | 'next-more';
 
-/** Up to 7 slots: all pages when ≤ 7, otherwise first, last, current ±1 and ellipses. */
-function pageTokens(current: number, count: number): PageToken[] {
+/** Default type: page numbers shown per group; the arrows move one group (1–5 → 6–10). */
+const GROUP = 5;
+
+/** All pages when ≤ 7; otherwise first and last page, the visible group, and ellipses between. */
+function pageTokens(start: number, count: number): PageToken[] {
   if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
-  if (current <= 4) return [1, 2, 3, 4, 5, 'next-more', count];
-  if (current >= count - 3) return [1, 'prev-more', count - 4, count - 3, count - 2, count - 1, count];
-  return [1, 'prev-more', current - 1, current, current + 1, 'next-more', count];
+  const end = Math.min(start + GROUP - 1, count);
+  const tokens: PageToken[] = [];
+  if (start > 1) tokens.push(1);
+  if (start > 2) tokens.push('prev-more');
+  for (let p = start; p <= end; p++) tokens.push(p);
+  if (end < count - 1) tokens.push('next-more');
+  if (end < count) tokens.push(count);
+  return tokens;
 }
 
 export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function Pagination(
@@ -43,6 +51,30 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
     if (disabled || next === page) return;
     if (!isControlled) setInner(next);
     onChange?.(next);
+  };
+
+  // Default type: the arrows move the visible group of numbers; they don't change the page.
+  const allShown = count <= 7;
+  const lastStart = Math.max(1, count - GROUP + 1);
+  const groupOf = (p: number) => Math.min(Math.floor((p - 1) / GROUP) * GROUP + 1, lastStart);
+  const [viewStart, setViewStart] = useState(() => groupOf(page));
+  const [seenPage, setSeenPage] = useState(page);
+  // page changed from outside the group (jump input, parent): show the group that contains it
+  if (seenPage !== page) {
+    setSeenPage(page);
+    if (page < viewStart || page >= viewStart + GROUP) setViewStart(groupOf(page));
+  }
+  const start = Math.min(viewStart, lastStart);
+  const turnGroup = (dir: 1 | -1) => {
+    if (disabled) return;
+    const index = dir > 0 ? Math.floor((start - 1) / GROUP) + 1 : Math.ceil((start - 1) / GROUP) - 1;
+    setViewStart(Math.min(Math.max(0, index) * GROUP + 1, lastStart));
+  };
+  /** Go to a page and make sure its group is the one on screen (also when it is already current). */
+  const select = (p: number) => {
+    const target = Math.min(Math.max(1, p), count);
+    if (!isFrames && !disabled && (target < start || target >= start + GROUP)) setViewStart(groupOf(target));
+    go(target);
   };
 
   // Frames strip: every frame sits in a sideways-scrolling track, `visibleCount` per screen.
@@ -112,7 +144,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
       className={cx('m-pagination__page', p === page && 'is-active')}
       aria-current={p === page ? 'page' : undefined}
       disabled={disabled}
-      onClick={() => go(p)}
+      onClick={() => select(p)}
     >
       {p}
     </button>
@@ -121,7 +153,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
   const onJumpKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
     const n = parseInt(jump, 10);
-    if (!Number.isNaN(n)) go(n);
+    if (!Number.isNaN(n)) select(n);
     setJump('');
   };
 
@@ -130,9 +162,9 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
       <button
         type="button"
         className="m-pagination__nav m-pagination__nav--prev"
-        aria-label={isFrames ? '上一屏' : '上一页'}
-        disabled={disabled || (isFrames ? edges.start : page <= 1)}
-        onClick={() => (isFrames ? turnScreen(-1) : go(page - 1))}
+        aria-label={isFrames ? '上一屏' : '上一组页码'}
+        disabled={disabled || (isFrames ? edges.start : allShown || start <= 1)}
+        onClick={() => (isFrames ? turnScreen(-1) : turnGroup(-1))}
       >
         <ArrowLeftIcon />
       </button>
@@ -148,7 +180,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
           {Array.from({ length: count }, (_, i) => pageButton(i + 1))}
         </div>
       ) : (
-        pageTokens(page, count).map((t) =>
+        pageTokens(start, count).map((t) =>
           typeof t === 'number' ? (
             pageButton(t)
           ) : (
@@ -162,9 +194,9 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
       <button
         type="button"
         className="m-pagination__nav m-pagination__nav--next"
-        aria-label={isFrames ? '下一屏' : '下一页'}
-        disabled={disabled || (isFrames ? edges.end : page >= count)}
-        onClick={() => (isFrames ? turnScreen(1) : go(page + 1))}
+        aria-label={isFrames ? '下一屏' : '下一组页码'}
+        disabled={disabled || (isFrames ? edges.end : allShown || start + GROUP - 1 >= count)}
+        onClick={() => (isFrames ? turnScreen(1) : turnGroup(1))}
       >
         <ArrowLeftIcon />
       </button>
