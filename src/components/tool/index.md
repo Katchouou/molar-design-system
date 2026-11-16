@@ -1,11 +1,14 @@
-# Tool 工具（类型图标 · 操作面板项 · 默认工具栏）
+# Tool 工具（类型图标 · 操作面板项 · 默认工具栏 · 容器 · 画布拖放）
 
-工具编辑页用的基础件。Figma Tool types `2178:26697`、tool operating panel item `2185:26771`、默认工具栏 `2178:26358`。
+工具编辑页用的基础件。Figma Tool types `2178:26697`、tool operating panel item `2185:26771`、默认工具栏 `2178:26358`、Tool Container set,以及编辑页场景「编辑-拖动添加组件/容器」「编辑-容器内移动组件(包括跨容器)」「编辑-容器内交换组件」「编辑-移动组件至容器外」。
 
 ## 1 · 引入
 
 ```tsx
-import { ToolTypeIcon, ToolItem, Toolbar, TOOL_DRAG_TYPE } from '@molar/design-system';
+import {
+  ToolTypeIcon, ToolItem, Toolbar, TOOL_DRAG_TYPE,
+  ToolCanvas, ToolComponent, ToolContainer, ToolPlaced, ToolLink,
+} from '@molar/design-system';
 // 图标
 import {
   ToolTypeMarkdownIcon, ToolTypeImageIcon, ToolTypeAudioIcon,
@@ -44,7 +47,40 @@ const [active, setActive] = useState<Key>('container');
   ]}
 />
 
-// 放置区:用原生拖放接收,dataTransfer 里是条目的 key(字符串)
+// 编辑页:工具栏 + 画布,画布接收工具栏拖进来的条目
+const [layout, setLayout] = useState<ToolCanvasColumn[]>([]);
+const [sel, setSel] = useState<string | null>(null);
+<div style={{ display: 'flex' }}>
+  <Toolbar items={...} />
+  <ToolCanvas value={layout} onChange={setLayout} selectedKey={sel} onSelect={setSel} />
+  <SidePanel kind="config" title="组件设置">…</SidePanel>
+</div>
+
+// 布局数据:列 → 容器 → 组件。link 写另一个组件的 key,就会显示「联动」标签
+const layout: ToolCanvasColumn[] = [
+  {
+    key: 'col-a',
+    containers: [
+      {
+        key: 'ctn-1',
+        name: 'Container_1',
+        items: [
+          { key: 'audio-1', type: 'audio', name: 'Audio_1', link: 'video-1' },
+          { key: 'video-1', type: 'video', name: 'Video_1', link: 'audio-1' },
+        ],
+      },
+    ],
+  },
+];
+
+// 静态展示单个状态
+<ToolComponent />                                              // 空态
+<ToolComponent state="select" type="video" name="Video_1" link={{ type: 'audio', name: 'Audio_1' }} />
+<ToolContainer name="Container_1" selected>
+  <ToolPlaced type="markdown" name="Markdown_1" />
+</ToolContainer>
+
+// 自己写放置区(不用 ToolCanvas 时):dataTransfer 里是条目的 key(字符串)
 <div
   onDragOver={(e) => {
     if (e.dataTransfer.types.includes(TOOL_DRAG_TYPE)) e.preventDefault();
@@ -78,6 +114,37 @@ const [active, setActive] = useState<Key>('container');
 - 放置区自己写:`onDragOver` 里判断 `TOOL_DRAG_TYPE` 后 `preventDefault()`,`onDrop` 里用 `getData(TOOL_DRAG_TYPE)` 取 key。
 - 不需要拖动时传 `draggable={false}`。
 
+**ToolComponent 状态 `state`**(单组件容器)
+
+| 状态 | 效果 | 什么时候 |
+|---|---|---|
+| `rest` | #0B0D0E + 1px #242628 | 默认 |
+| `select` | 2px #51A2FF | 选中的组件 |
+| `swap` | 2px #51A2FF + 8% 蓝底 | 拖一个组件到它中部,放下会交换 |
+| `ghost` | #17191A 无描边 | 被拖走的组件留在原地(画布里内容 40% 可见) |
+| `active` | 2px #51A2FF@50% + 8% 蓝底 | 拖到一个空容器上 |
+
+不传 `type` 就是空态「空容器，拖组件到此处」。
+
+**ToolCanvas 拖放规则**
+
+| 拖什么 | 放到哪 | 提示 | 结果 |
+|---|---|---|---|
+| 工具栏「容器」或组件 | 空画布 | 整块画布 Active(#51A2FF 描边 + 8% 蓝) | 新建一列 + 一个容器 |
+| 工具栏组件 / 画布上的组件 | 两个组件之间 | 2px #51A2FF 蓝线 | 插到容器里这个位置(可跨容器) |
+| 工具栏组件 / 画布上的组件 | 空容器 | 空态变 Active | 放进这个容器 |
+| 画布上的组件 | 另一个组件中部(高度 25%~75%) | 目标变 Swap | 两个组件交换位置(可跨容器) |
+| 工具栏组件 / 画布上的组件 | 容器头部 / 容器底边 8px 内 | 2px #44DAB9 绿条 | 移出容器,在这里新建一个容器装它 |
+| 任何东西 | 列的左右两侧 16px 内 | 竖向绿条 | 在这里新建一列 |
+| 工具栏「容器」/ 拖容器头部 | 容器之间 | 绿条 | 新建空容器 / 移动整个容器 |
+
+- 被拖走的组件或容器留在原地是 Ghost 样式,跟着鼠标走的是一份同尺寸的卡片(1px #51A2FF@50% 描边)。
+- 放下后会选中刚放下的组件(拖容器则选中容器),`onSelect` 会触发。
+- 组件移走后,原来的容器留下来变空容器;列里最后一个容器被移走或关闭,这一列也去掉。
+- 点「联动」标签:画布滚动到被联动的组件,并给它闪一下 2px #51A2FF 定位描边(约 1.5 秒淡出)。
+- 点容器头部选中容器,点组件选中组件,点画布空白处取消选中;容器头部 × 关闭容器(连同里面的组件)。
+- 新组件的 key / 名字自动生成:`audio-3` / `Audio_3`、`container-2` / `Container_2`,不会和已有的重复。
+
 ## 4 · API
 
 ### ToolTypeIcon
@@ -108,6 +175,65 @@ const [active, setActive] = useState<Key>('container');
 | `draggable` | `boolean` | `true` | 条目是否可拖动 |
 | `className` / `style` | | | 作用在外层 `div` |
 
+### ToolCanvas
+
+| Prop | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `value` | `ToolCanvasColumn[]` | — | 受控布局 |
+| `defaultValue` | `ToolCanvasColumn[]` | `[]` | 非受控初始布局 |
+| `onChange` | `(value) => void` | — | 放下 / 关闭容器后,传整份新布局 |
+| `selectedKey` | `string \| null` | — | 受控选中项(组件或容器的 key) |
+| `defaultSelectedKey` | `string \| null` | `null` | 非受控初始选中 |
+| `onSelect` | `(key \| null) => void` | — | 点击或放下时触发,点空白处传 `null` |
+| `resolveToolbarKey` | `(key: string) => ToolType \| 'container' \| null` | 见说明 | 工具栏条目 key 对应放下什么。默认 `'container'` → 容器,6 种类型 key → 对应组件,其他(如 `questionnaire`、`download`)不接收 |
+| `emptyText` | `ReactNode` | `'从左侧拖入组件，或拖到画布空白处新建容器'` | 空画布文案 |
+| `className` / `style` | | | 作用在画布外层;默认高 796,`flex: 1` |
+
+数据结构(key 在整份布局里唯一):
+
+```ts
+interface ToolCanvasColumn { key: string; containers: ToolCanvasContainer[] }
+interface ToolCanvasContainer { key: string; name: string; items: ToolCanvasItem[] }
+interface ToolCanvasItem {
+  key: string;
+  type: ToolType;
+  name: string;
+  sub?: string;   // 第二行,默认按类型:文本 / 图像 / 音频 / 视频 / 源码 / PDF
+  link?: string;  // 被联动组件的 key,显示「联动」标签
+}
+```
+
+### ToolComponent
+
+| Prop | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `type` | `ToolType` | — | 不传就是空态 |
+| `name` | `ReactNode` | — | 标题,超过 128 宽显示「…」 |
+| `sub` | `ReactNode` | 按类型 | 第二行 |
+| `link` | `ToolLinkProps` | — | 「联动」标签 |
+| `state` | `'rest' \| 'select' \| 'swap' \| 'ghost' \| 'active'` | `'rest'` | 状态外观 |
+| `emptyText` | `ReactNode` | `'空容器，拖组件到此处'` | 空态文案 |
+| `fill` | `boolean` | `false` | 填满父级(画布里用),描边画在内侧 |
+
+### ToolContainer
+
+| Prop | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `name` | `ReactNode` | 必填 | 头部名字,如 `Container_1` |
+| `selected` | `boolean` | `false` | #51A2FF 描边 |
+| `onClose` | `() => void` | — | 头部 × |
+| `headerProps` | `div` 属性 | — | 传给头部(画布用它做拖动手柄) |
+| `fill` | `boolean` | `false` | 填满父级,去掉外描边和圆角(画布里用) |
+| `children` | `ReactNode` | | 内容区 |
+
+### ToolPlaced
+
+容器内容区里的一行:类型图标 + 标题 / 副标题。`type`、`name` 必填,`sub` 默认按类型。
+
+### ToolLink
+
+「联动」标签,渲染为 `<button>`。`type`(被联动组件的类型,决定小图标)、`name` 必填,`label` 默认 `'联动'`,`onClick` 自己接。
+
 ### TOOL_DRAG_TYPE
 
 `'application/x-molar-tool'`。工具栏拖动时写进 `dataTransfer` 的类型,值是条目 `key` 转成的字符串。
@@ -119,6 +245,11 @@ const [active, setActive] = useState<Key>('container');
 - **默认工具栏**:宽 150,高 796(与参考一致,需要时用 `style` 改),底 #17191A,1px #242628 描边,内边距 12 / 0 / 8 / 12,条目间距 4,左侧两角圆角 16。
 - **分隔线**:126 × 1,#242628,上下外边距 8。
 - **拖动**:跟手的条目宽度与原条目一致,保持按下时的抓取点,`z-index` 700(在弹窗、浮层、Toast、Tooltip 之上)。
+- **单组件容器**:475 × 180(最小高),内边距 8 × 32,内容居中、间距 8;类型图标 28 + 间距 16 + 标题 / 副标题 12 / 20。
+- **联动标签**:高 24,内边距 6 × 12,圆角 8,底 #006AFF@20%;「联动」#006AFF,分隔线 1 × 12,小图标 12 + 名字 #51A2FF。
+- **容器**:宽 475,圆角 8,1px #323638(选中 #51A2FF);头部高 32,内边距 4 × 8,底 #242628;拖动图标位 32 × 32(图标 16)、名字 12 #AAAAAA、关闭 24 × 24;内容区最小高 180,底 #0B0D0E。
+- **画布**:底 #17191A,内边距 8,列间距 4;每列 1px #323638、圆角 8,列里的容器平分高度,组件之间 1px #242628 分隔。
+- **落点**:蓝线 / 绿条都是 2px,横向占满整列宽;蓝 #51A2FF,绿 #44DAB9。
 
 ## 6 · 不要这样用
 
@@ -126,3 +257,6 @@ const [active, setActive] = useState<Key>('container');
 - 放置区的 `onDragOver` 不要漏掉 `preventDefault()`,否则浏览器不允许放下。
 - 不要给类型图标换颜色或底色,6 种类型共用一套外观。
 - 不要用 `ToolTypeIcon` 当按钮,它只是展示;可点击的条目用 `ToolItem`。
+- 不要在布局里用重复的 key(组件、容器、列共用一个 key 空间),联动和拖放都按 key 找元素。
+- 不要在 `ToolCanvas` 外面再包一层自己的 `onDrop` 去改布局,改布局只走 `onChange`。
+- 不要给 `ToolComponent` 手动传 `ghost` / `swap` 来做拖动效果,画布会自己切换;这两个状态只用于静态展示。

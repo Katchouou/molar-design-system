@@ -31,6 +31,108 @@ export interface ToolbarDivider {
 
 export type ToolbarItem = ToolbarOption | ToolbarDivider;
 
+/** 联动 tag (Figma Tool Container set): "联动" | linked tool's type glyph + name. */
+export interface ToolLinkProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'name'> {
+  /** Type of the linked tool. Its 12px glyph shows before the name. */
+  type: ToolType;
+  /** Name of the linked tool, e.g. `'Audio_1'`. */
+  name: ReactNode;
+  /** Default `'联动'`. */
+  label?: ReactNode;
+}
+
+/**
+ * Figma Tool Container › Component State: `rest` / `select` (2px #51A2FF) / `swap` (drop here to
+ * swap) / `ghost` (#17191A, left in place while dragged) / `active` (empty container a drag is over).
+ */
+export type ToolComponentState = 'rest' | 'select' | 'swap' | 'ghost' | 'active';
+
+export interface ToolComponentProps extends HTMLAttributes<HTMLDivElement> {
+  /** Placed tool type. Leave out for the empty look. */
+  type?: ToolType;
+  /** Title, e.g. `'Video_1'`. */
+  name?: ReactNode;
+  /** Second line. Default by type: 文本 / 图像 / 音频 / 视频 / 源码 / PDF. */
+  sub?: ReactNode;
+  /** 联动 tag below the tool. */
+  link?: ToolLinkProps;
+  /** Default `'rest'`. */
+  state?: ToolComponentState;
+  /** Text of the empty look. Default `'空容器，拖组件到此处'`. */
+  emptyText?: ReactNode;
+  /**
+   * Fill the parent instead of the fixed 475×180: no own size, `flex: 1`, strokes drawn inside so
+   * a state change does not move the content. ToolCanvas uses it.
+   */
+  fill?: boolean;
+}
+
+export interface ToolContainerProps extends HTMLAttributes<HTMLDivElement> {
+  /** Header name, e.g. `'Container_1'`. */
+  name: ReactNode;
+  /** #51A2FF stroke. */
+  selected?: boolean;
+  /** Header close ×. */
+  onClose?: () => void;
+  /** Extra props for the header bar (ToolCanvas makes it the drag handle). */
+  headerProps?: HTMLAttributes<HTMLDivElement>;
+  /** Fill the parent instead of the fixed 475 wide box: no outer stroke or radius, `flex: 1`. ToolCanvas uses it. */
+  fill?: boolean;
+}
+
+export interface ToolPlacedProps extends HTMLAttributes<HTMLDivElement> {
+  type: ToolType;
+  name: ReactNode;
+  /** Default by type, like `ToolComponent`. */
+  sub?: ReactNode;
+}
+
+/** A tool placed on the canvas. Keys must be unique across the whole layout (items and containers). */
+export interface ToolCanvasItem {
+  key: string;
+  type: ToolType;
+  name: string;
+  /** Second line. Default by type. */
+  sub?: string;
+  /** Key of the linked item. Shows the 联动 tag; clicking it scrolls to that item and outlines it. */
+  link?: string;
+}
+
+export interface ToolCanvasContainer {
+  key: string;
+  name: string;
+  items: ToolCanvasItem[];
+}
+
+export interface ToolCanvasColumn {
+  key: string;
+  containers: ToolCanvasContainer[];
+}
+
+/** What a dragged Toolbar item creates on the canvas. `null` = the canvas refuses it. */
+export type ToolCanvasDropKind = ToolType | 'container' | null;
+
+export interface ToolCanvasProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'onSelect'> {
+  /** Controlled layout: columns → containers → items. */
+  value?: ToolCanvasColumn[];
+  /** Uncontrolled initial layout. Default empty canvas. */
+  defaultValue?: ToolCanvasColumn[];
+  /** Fires after a drop or a container close with the whole new layout. */
+  onChange?: (value: ToolCanvasColumn[]) => void;
+  /** Controlled selected item or container key. */
+  selectedKey?: string | null;
+  defaultSelectedKey?: string | null;
+  /** Click on an item / container header; `null` on blank canvas. A drop selects what it placed. */
+  onSelect?: (key: string | null) => void;
+  /**
+   * Maps a dragged Toolbar key to what it creates. Default: `'container'` → empty container,
+   * `'text' | 'image' | 'audio' | 'video' | 'markdown' | 'pdf'` → that tool, anything else refused.
+   */
+  resolveToolbarKey?: (key: string) => ToolCanvasDropKind;
+  /** Empty canvas text. Default `'从左侧拖入组件，或拖到画布空白处新建容器'`. */
+  emptyText?: ReactNode;
+}
+
 export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'draggable'> {
   items: ToolbarItem[];
   /** Controlled current key. */

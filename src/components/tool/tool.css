@@ -1,6 +1,6 @@
 /* ============================================================
    TOOL — exact replica (reference/assets/css/design-system.css)
-   Tool types · operating-panel item · default toolbar
+   Tool types · operating-panel item · default toolbar · Tool Container · canvas
    ============================================================ */
 /* ---------- Tool type icon (Tool types set): 28×28 · pad8 · radius4 · linear-gradient
    #17191A→#2D3639 (~322deg) · inner 12×12 icon #AAAAAA. 6 types share one visual. */
@@ -70,3 +70,164 @@ button.m-toolitem { text-align: start; font-family: inherit; }
   background: var(--molar-system-neutral-stroke-1); /* #242628 */
 }
 
+
+/* ---------- Tool Container (Tool Container set) — drop target for tools on the canvas.
+   Component (single tool, 475×180, pad 32×8, centered content) — State shell variants:
+     Rest   #0B0D0E + 1px #242628
+     Select #0B0D0E + 2px #51A2FF
+     Swap   #0B0D0E + #51A2FF@8% overlay + 2px #51A2FF
+     Ghost  #17191A (no stroke)
+     Active #0B0D0E + #51A2FF@8% overlay + 2px #51A2FF@50%
+   Container (nestable, 475×390, r8, 1px #323638) = header bar + body. */
+.m-toolctn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  width: 475px; min-height: 180px; box-sizing: border-box; padding: 8px 32px;
+  background: var(--molar-system-neutral-background-1); /* #0B0D0E */
+  border: 1px solid var(--molar-system-neutral-stroke-1); /* #242628 */
+}
+.m-toolctn__empty { font-size: 14px; line-height: 20px; color: var(--molar-system-neutral-foreground-5); text-align: center; } /* #5C5C63 */
+/* placed tool inside a Component container: type-icon(28) + gap16 + title/subtitle stack */
+.m-toolctn__tool { display: inline-flex; align-items: center; gap: 16px; }
+.m-toolctn__tool-meta { display: inline-flex; flex-direction: column; }
+.m-toolctn__tool-title { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-2); } /* #F2F2F2 */
+.m-toolctn__tool-sub   { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-5); } /* #5C5C63 */
+/* 联动 (linkage) tag: 124×24 · bg #006AFF@20% · r8 · pad 6×12 · gap8 · "联动" #006AFF +
+   divider #006AFF@20% + (sub type-icon #51A2FF + linked tool name #51A2FF) */
+.m-toolctn__link {
+  display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 6px 12px; box-sizing: border-box;
+  background: rgba(0,106,255,0.2); border-radius: 8px;
+}
+.m-toolctn__link-label { font-size: 12px; line-height: 20px; color: var(--system-brand-background-primary); } /* #006AFF */
+.m-toolctn__link-div { width: 1px; height: 12px; flex: none; background: rgba(0,106,255,0.2); }
+.m-toolctn__link-ref { display: inline-flex; align-items: center; gap: 4px; }
+.m-toolctn__link-ic { width: 12px; height: 12px; flex: none; display: inline-flex; color: #51A2FF; }
+.m-toolctn__link-ic svg { width: 12px; height: 12px; display: block; }
+.m-toolctn__link-name { font-size: 12px; line-height: 20px; color: #51A2FF; }
+/* Component state shells */
+.m-toolctn--select { border: 2px solid #51A2FF; }
+.m-toolctn--swap   { border: 2px solid #51A2FF; background: linear-gradient(0deg, rgba(81,162,255,0.08), rgba(81,162,255,0.08)), var(--molar-system-neutral-background-1); }
+.m-toolctn--ghost  { border: none; background: var(--molar-system-neutral-background-3); } /* #17191A */
+.m-toolctn--active { border: 2px solid rgba(81,162,255,0.5); background: linear-gradient(0deg, rgba(81,162,255,0.08), rgba(81,162,255,0.08)), var(--molar-system-neutral-background-1); }
+
+/* Container (nestable wrapper) */
+.m-toolctn-box {
+  display: flex; flex-direction: column;
+  width: 475px; box-sizing: border-box; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--molar-system-neutral-stroke-2); /* #323638 */
+}
+.m-toolctn-box.is-select { border-color: #51A2FF; }
+.m-toolctn-box__header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 32px; padding: 4px 8px; box-sizing: border-box;
+  background: var(--molar-system-neutral-background-4); /* #242628 */
+  border-bottom: 1px solid var(--molar-system-neutral-stroke-1);
+}
+.m-toolctn-box__title { display: inline-flex; align-items: center; gap: 4px; }
+.m-toolctn-box__drag {
+  width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; color: var(--molar-system-neutral-foreground-5); /* #5C5C63 */
+}
+.m-toolctn-box__drag svg { width: 16px; height: 16px; display: block; }
+.m-toolctn-box__name { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-3); } /* #AAAAAA */
+.m-toolctn-box__close {
+  width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: transparent; border-radius: 6px; cursor: pointer;
+  color: var(--molar-system-neutral-foreground-5); /* #5C5C63 */
+}
+.m-toolctn-box__close svg { width: 12px; height: 12px; display: block; }
+.m-toolctn-box__body {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 180px;
+  padding: 8px 32px; box-sizing: border-box;
+  background: var(--molar-system-neutral-background-1); /* #0B0D0E */
+}
+/* a placed tool row inside a container body: type-icon + (title / subtitle) */
+.m-toolplaced { display: inline-flex; align-items: center; gap: 16px; }
+.m-toolplaced__meta { display: inline-flex; flex-direction: column; }
+.m-toolplaced__title { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-2); } /* #F2F2F2 */
+.m-toolplaced__sub   { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-5); } /* #5C5C63 */
+
+/* ============================================================
+   Additions (not in the reference): pieces the reference shows only as static states.
+   ============================================================ */
+/* React renders the 联动 tag as <button> so it can be clicked (reference uses <div>). */
+button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: pointer; }
+/* Long tool names end in "…" (Figma: TextTextTextTextTt…). */
+.m-toolctn__tool-title, .m-toolplaced__title {
+  max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---------- Tool canvas (编辑-拖动添加组件/容器): #17191A frame · pad 8 · columns gap 4.
+   Column = 1px #323638 r8 stack of containers that share its height. Inside the canvas a
+   container / component fills its slot (`--fill`) and state strokes are drawn inside it. */
+.m-toolcanvas {
+  position: relative; display: flex; gap: 4px; flex: 1; min-width: 0;
+  height: 796px; padding: 8px; box-sizing: border-box;
+  background: var(--molar-system-neutral-background-3); /* #17191A */
+}
+.m-toolcanvas__empty {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; border-radius: 8px;
+  background: var(--molar-system-neutral-background-1); /* #0B0D0E */
+  border: 1px solid var(--molar-system-neutral-stroke-2); /* #323638 */
+  font-size: 14px; line-height: 20px; color: var(--molar-system-neutral-foreground-5); /* #5C5C63 */
+}
+/* a Toolbar item dragged over the empty canvas */
+.m-toolcanvas__empty.is-active {
+  border-color: #51A2FF;
+  background: linear-gradient(0deg, rgba(81,162,255,0.08), rgba(81,162,255,0.08)), var(--molar-system-neutral-background-1);
+}
+.m-toolcanvas__col {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
+  box-sizing: border-box; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--molar-system-neutral-stroke-2); /* #323638 */
+}
+/* drop position: blue = into a container (between components), green = new container / column */
+.m-toolcanvas__bar { position: absolute; z-index: 3; pointer-events: none; background: #51A2FF; }
+.m-toolcanvas__bar--out { background: var(--molar-system-status-success); } /* #44DAB9 */
+
+/* container filling a canvas column slot */
+.m-toolctn-box.m-toolctn-box--fill {
+  position: relative; width: auto; flex: 1 1 0; min-height: 0; border: 0; border-radius: 0;
+}
+.m-toolctn-box--fill .m-toolctn-box__body {
+  flex: 1 1 0; min-height: 0; padding: 0; gap: 0; align-items: stretch; justify-content: flex-start;
+}
+.m-toolctn-box--fill.is-select::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border: 1px solid #51A2FF;
+}
+/* container left in place while it is dragged */
+.m-toolctn-box.is-dragging .m-toolctn-box__header > * { opacity: .4; }
+
+/* component filling a container body; components are split by 1px #242628 */
+.m-toolctn.m-toolctn--fill {
+  position: relative; width: auto; min-height: 0; flex: 1 1 0; border: 0; overflow: hidden;
+}
+.m-toolctn--fill + .m-toolctn--fill { border-top: 1px solid var(--molar-system-neutral-stroke-1); } /* #242628 */
+.m-toolctn--fill.m-toolctn--select::after,
+.m-toolctn--fill.m-toolctn--swap::after,
+.m-toolctn--fill.m-toolctn--active::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border: 2px solid #51A2FF;
+}
+.m-toolctn--fill.m-toolctn--active::after { border-color: rgba(81,162,255,0.5); }
+/* component left in place while it is dragged: #17191A, content faded */
+.m-toolctn--fill.m-toolctn--ghost > * { opacity: .4; }
+
+/* card following the pointer while a component / container is dragged */
+.m-toolctn.m-toolctn--float,
+.m-toolctn-box.m-toolctn-box--float {
+  position: fixed; left: 0; top: 0; margin: 0; min-height: 0;
+  z-index: 700; /* same layer as the Toolbar drag ghost */
+  pointer-events: none;
+  border: 1px solid rgba(81,162,255,0.5);
+}
+.m-toolctn-box.m-toolctn-box--float { border-radius: 8px; }
+
+/* 联动 locate: the linked component / container flashes a #51A2FF outline, then fades */
+.m-toolctn.is-locate, .m-toolctn-box.is-locate {
+  outline: 2px solid #51A2FF; outline-offset: -2px;
+  animation: m-toolctn-locate 1.5s ease forwards;
+}
+@keyframes m-toolctn-locate {
+  0%, 60% { outline-color: #51A2FF; }
+  100% { outline-color: rgba(81,162,255,0); }
+}

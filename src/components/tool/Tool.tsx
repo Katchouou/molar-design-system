@@ -4,45 +4,14 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentType,
   type Key,
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  ToolTypeAudioIcon,
-  ToolTypeImageIcon,
-  ToolTypeMarkdownIcon,
-  ToolTypePdfIcon,
-  ToolTypeTextIcon,
-  ToolTypeVideoIcon,
-} from '../../icons';
 import { cx } from '../../utils/cx';
-import type { ToolbarProps, ToolItemProps, ToolType, ToolTypeIconProps } from './interface';
+import type { ToolbarProps, ToolItemProps, ToolTypeIconProps } from './interface';
+import { GLYPH, TOOL_DRAG_TYPE, getBlankDragImage, toolbarDrag } from './shared';
 import './tool.css';
-
-const GLYPH: Record<ToolType, ComponentType> = {
-  markdown: ToolTypeMarkdownIcon,
-  image: ToolTypeImageIcon,
-  audio: ToolTypeAudioIcon,
-  pdf: ToolTypePdfIcon,
-  video: ToolTypeVideoIcon,
-  text: ToolTypeTextIcon,
-};
-
-/** dataTransfer type set by a Toolbar drag. The value is the item key as a string. */
-export const TOOL_DRAG_TYPE = 'application/x-molar-tool';
-
-// 1×1 transparent GIF. Replaces the browser's own drag snapshot so only the styled ghost shows.
-// Loaded ahead of the first drag: an image that has not decoded yet is ignored by setDragImage.
-let blankDragImage: HTMLImageElement | undefined;
-function getBlankDragImage() {
-  if (!blankDragImage) {
-    blankDragImage = new Image();
-    blankDragImage.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  }
-  return blankDragImage;
-}
 
 /** Tool type icon (Figma 2178:26697): 28×28 r4 gradient tile, 12px #AAAAAA glyph. */
 export const ToolTypeIcon = forwardRef<HTMLSpanElement, ToolTypeIconProps>(function ToolTypeIcon(
@@ -150,6 +119,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
                     e.dataTransfer.effectAllowed = 'copy';
                     e.dataTransfer.setDragImage(getBlankDragImage(), 0, 0);
                     dragging.current = true;
+                    toolbarDrag.key = String(it.key);
                     const next = { key: it.key, icon: it.icon, label: it.label, width: r.width };
                     // Re-render on the next frame: Chrome can cancel a drag whose DOM changes inside dragstart.
                     requestAnimationFrame(() => {
@@ -162,6 +132,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
               draggable
                 ? () => {
                     dragging.current = false;
+                    toolbarDrag.key = null;
                     setDrag(null);
                   }
                 : undefined

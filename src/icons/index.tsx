@@ -542,6 +542,27 @@ export function ToolDownloadIcon(props: IconProps) {
   );
 }
 
+/** Tool Container header drag handle ≡ (Figma Tool Container 2190:27002). 16-unit viewBox, currentColor. */
+export function ToolDragIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" {...props}>
+      <path d="M13.1667 6.66675C13.1667 6.94289 12.9428 7.16675 12.6667 7.16675L3.33335 7.16675C3.05721 7.16675 2.83335 6.94289 2.83335 6.66675C2.83335 6.39061 3.05721 6.16675 3.33335 6.16675L12.6667 6.16675C12.9428 6.16675 13.1667 6.39061 13.1667 6.66675Z" fillRule="evenodd" clipRule="evenodd" fill="currentColor" />
+      <path d="M13.1667 9.33325C13.1667 9.60939 12.9428 9.83325 12.6667 9.83325L3.33335 9.83325C3.05721 9.83325 2.83335 9.60939 2.83335 9.33325C2.83335 9.05711 3.05721 8.83325 3.33335 8.83325L12.6667 8.83325C12.9428 8.83325 13.1667 9.05711 13.1667 9.33325Z" fillRule="evenodd" clipRule="evenodd" fill="currentColor" />
+      <path d="M13.1667 4C13.1667 4.27614 12.9428 4.5 12.6667 4.5L3.33335 4.5C3.05721 4.5 2.83335 4.27614 2.83335 4C2.83335 3.72386 3.05721 3.5 3.33335 3.5L12.6667 3.5C12.9428 3.5 13.1667 3.72386 13.1667 4Z" fillRule="evenodd" clipRule="evenodd" fill="currentColor" />
+      <path d="M13.1667 12C13.1667 12.2761 12.9428 12.5 12.6667 12.5L3.33335 12.5C3.05721 12.5 2.83335 12.2761 2.83335 12C2.83335 11.7239 3.05721 11.5 3.33335 11.5L12.6667 11.5C12.9428 11.5 13.1667 11.7239 13.1667 12Z" fillRule="evenodd" clipRule="evenodd" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Tool Container header close ×, 24-unit viewBox, 1px stroke, currentColor. */
+export function ToolCloseIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <path d="M15 9L12 12M12 12L9 15M12 12L15 15M12 12L9 9" strokeLinecap="round" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}
+
 /* ---------- Search / Filter (Figma 2074:9531 / 2081:7611 / 2102:8609) ---------- */
 
 /** Magnifier, 14-unit viewBox. Search box leading icon (Figma 2074:9432). */

@@ -1,6 +1,14 @@
 import { useState, type Key } from 'react';
 import {
   ClipboardIcon,
+  Field,
+  Input,
+  Select,
+  SidePanel,
+  ToolCanvas,
+  ToolComponent,
+  ToolContainer,
+  ToolPlaced,
   ToolContainerIcon,
   ToolDownloadIcon,
   ToolItem,
@@ -12,9 +20,8 @@ import {
   ToolTypePdfIcon,
   ToolTypeTextIcon,
   ToolTypeVideoIcon,
-  TOOL_DRAG_TYPE,
 } from '../../src';
-import type { ToolbarItem, ToolType } from '../../src';
+import type { ToolbarItem, ToolCanvasColumn, ToolCanvasItem, ToolType } from '../../src';
 
 // Same sections as reference/examples/_accept-tool.html (batch 1).
 const TYPES: Array<[string, ToolType]> = [
@@ -40,10 +47,103 @@ const TOOLBAR: ToolbarItem[] = [
   { key: 'questionnaire', icon: <ClipboardIcon />, label: '问卷' },
 ];
 
+const TYPE_OPTIONS: Array<{ value: ToolType; label: string }> = [
+  { value: 'text', label: '文本' },
+  { value: 'image', label: '图像' },
+  { value: 'audio', label: '音频' },
+  { value: 'video', label: '视频' },
+  { value: 'markdown', label: 'Markdown' },
+  { value: 'pdf', label: 'PDF' },
+];
+
+// Figma 编辑-容器内移动组件: two columns, Audio_2 ⇄ Video_1 linked, one empty container.
+const SEED: ToolCanvasColumn[] = [
+  {
+    key: 'col-a',
+    containers: [
+      {
+        key: 'ctn-1',
+        name: 'Container_1',
+        items: [
+          { key: 'text-1', type: 'text', name: 'TextTextTextTextTextText' },
+          { key: 'image-1', type: 'image', name: 'Image_1' },
+          { key: 'audio-1', type: 'audio', name: 'Audio_1' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'col-b',
+    containers: [
+      {
+        key: 'ctn-2',
+        name: 'Container_2',
+        items: [
+          { key: 'audio-2', type: 'audio', name: 'Audio_2', link: 'video-1' },
+          { key: 'video-1', type: 'video', name: 'Video_1', link: 'audio-2' },
+        ],
+      },
+      { key: 'ctn-3', name: 'Container_3', items: [{ key: 'pdf-1', type: 'pdf', name: 'PDF_1' }] },
+      { key: 'ctn-4', name: 'Container_4', items: [] },
+    ],
+  },
+];
+
+const LINK = { type: 'audio' as const, name: 'Audio_1' };
+
+function findItem(layout: ToolCanvasColumn[], key: string | null) {
+  for (const col of layout) for (const ctn of col.containers) for (const it of ctn.items) if (it.key === key) return it;
+  return undefined;
+}
+
+function updateItem(layout: ToolCanvasColumn[], key: string, patch: Partial<ToolCanvasItem>) {
+  return layout.map((col) => ({
+    ...col,
+    containers: col.containers.map((ctn) => ({
+      ...ctn,
+      items: ctn.items.map((it) => (it.key === key ? { ...it, ...patch } : it)),
+    })),
+  }));
+}
+
+/** 编辑页: Toolbar + ToolCanvas + 组件设置 side panel (demo wiring for name / type). */
+function EditPage({ seed }: { seed: ToolCanvasColumn[] }) {
+  const [active, setActive] = useState<Key>('container');
+  const [layout, setLayout] = useState(seed);
+  const [sel, setSel] = useState<string | null>(null);
+  const item = findItem(layout, sel);
+  return (
+    <div className="demo-tool-edit">
+      <Toolbar items={TOOLBAR} activeKey={active} onChange={setActive} />
+      <ToolCanvas value={layout} onChange={setLayout} selectedKey={sel} onSelect={setSel} />
+      <SidePanel kind="config" title="组件设置" style={{ height: 796 }}>
+        {item ? (
+          <>
+            <Field label="名称">
+              <Input
+                variant="fill"
+                value={item.name}
+                onChange={(e) => setLayout(updateItem(layout, item.key, { name: e.target.value }))}
+              />
+            </Field>
+            <Field label="类型">
+              <Select
+                options={TYPE_OPTIONS}
+                value={item.type}
+                onChange={(v) => setLayout(updateItem(layout, item.key, { type: v as ToolType }))}
+              />
+            </Field>
+          </>
+        ) : (
+          <span className="cl">选中画布上的组件后在这里设置</span>
+        )}
+      </SidePanel>
+    </div>
+  );
+}
+
 export function ToolDemo() {
   const [active, setActive] = useState<Key>('container');
-  const [dropped, setDropped] = useState<string | null>(null);
-  const [over, setOver] = useState(false);
 
   return (
     <div className="demo-tool">
@@ -92,24 +192,66 @@ export function ToolDemo() {
         </p>
         <div className="row">
           <Toolbar items={TOOLBAR} activeKey={active} onChange={setActive} />
-          <div
-            className={over ? 'demo-tool-drop is-over' : 'demo-tool-drop'}
-            onDragOver={(e) => {
-              if (!e.dataTransfer.types.includes(TOOL_DRAG_TYPE)) return;
-              e.preventDefault();
-              e.dataTransfer.dropEffect = 'copy';
-              setOver(true);
-            }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setOver(false);
-              setDropped(e.dataTransfer.getData(TOOL_DRAG_TYPE));
-            }}
-          >
-            {dropped ? `放下了：${dropped}` : '演示用放置区：把左侧条目拖到这里'}
+        </div>
+
+        <h2>Tool Container · Component（单组件容器 · Edit 模式 · 5 状态）</h2>
+        <p className="sub">
+          475×180 · pad 32×8 · 居中 · Rest(#0B0D0E+1px#242628) · Select(2px#51A2FF) · Swap(+#51A2FF@8%叠层·2px#51A2FF) ·
+          Ghost(#17191A无描边) · Active(+#51A2FF@8%·2px#51A2FF@50%) · 空态文案「空容器，拖组件到此处」#5C5C63
+        </p>
+        <div className="colstack">
+          <div className="col">
+            <div className="cl">Rest</div>
+            <ToolComponent />
+          </div>
+          <div className="col">
+            <div className="cl">Select</div>
+            <ToolComponent state="select" type="video" name="Video_1" link={LINK} />
+          </div>
+          <div className="col">
+            <div className="cl">Swap</div>
+            <ToolComponent state="swap" type="audio" name="Audio_1" link={LINK} />
+          </div>
+          <div className="col">
+            <div className="cl">Ghost</div>
+            <ToolComponent state="ghost" type="video" name="Video_1" link={LINK} />
+          </div>
+          <div className="col">
+            <div className="cl">Active</div>
+            <ToolComponent state="active" type="audio" name="Audio_1" link={LINK} />
           </div>
         </div>
+
+        <h2>Tool Container · Container（可嵌套容器 · Edit · Rest/Select）</h2>
+        <p className="sub">
+          475×390 · r8 · 1px#323638(Select加#51A2FF) · 头部bar(#242628: 拖拽icon + Container_1 #AAAAAA + 关闭x) ·
+          内容区(#0B0D0E)放置工具(类型图标 + 标题#F2F2F2 + 副标题「源码」#5C5C63)
+        </p>
+        <div className="colstack">
+          <div className="col">
+            <div className="cl">Rest</div>
+            <ToolContainer name="Container_1">
+              <ToolPlaced type="markdown" name="Markdown_1" />
+            </ToolContainer>
+          </div>
+          <div className="col">
+            <div className="cl">Select</div>
+            <ToolContainer name="Container_1" selected>
+              <ToolPlaced type="markdown" name="Markdown_1" />
+            </ToolContainer>
+          </div>
+        </div>
+
+        <h2>编辑页 · 拖放（Toolbar + ToolCanvas + 组件设置）</h2>
+        <p className="sub">
+          从左侧拖「容器」或组件到画布：空画布整块变 Active（#51A2FF 描边 + 8% 蓝）· 组件可在容器内 / 跨容器移动，落点是 2px 蓝线 ·
+          拖到另一个组件中部 = 交换（目标显示 Swap）· 拖到容器头部 / 底边 / 列两侧 = 移出容器，落点是 2px 绿条，放下后新建容器 ·
+          拖容器头部可移动整个容器 · 原地留 Ghost（#17191A，内容 40%）· 点「联动」跳到被联动的组件并闪一下蓝色定位描边
+        </p>
+        <div className="sub2">有内容</div>
+        <EditPage seed={SEED} />
+        <div className="sub2">空画布</div>
+        <EditPage seed={[]} />
       </div>
     </div>
   );
