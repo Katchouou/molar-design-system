@@ -18,6 +18,7 @@ import { DatePickerDemo } from './demos/DatePickerDemo';
 import { NavHeaderDemo } from './demos/NavHeaderDemo';
 import { SidePanelDemo } from './demos/SidePanelDemo';
 import { NodeCardDemo } from './demos/NodeCardDemo';
+import { ToolDemo } from './demos/ToolDemo';
 import { Toaster } from '../src';
 
 const DEMOS: Array<{ key: string; label: string; Comp: ComponentType }> = [
@@ -37,6 +38,7 @@ const DEMOS: Array<{ key: string; label: string; Comp: ComponentType }> = [
   { key: 'nav-header', label: 'Navigation · Header', Comp: NavHeaderDemo },
   { key: 'sidepanel', label: 'Side Panel', Comp: SidePanelDemo },
   { key: 'nodecard', label: 'Node Card', Comp: NodeCardDemo },
+  { key: 'tool', label: 'Tool', Comp: ToolDemo },
 ];
 
 function App() {

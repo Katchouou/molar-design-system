@@ -1,0 +1,61 @@
+/* ============================================================
+   TOOL — exact replica (reference/assets/css/design-system.css)
+   Tool types · operating-panel item · default toolbar
+   ============================================================ */
+/* ---------- Tool type icon (Tool types set): 28×28 · pad8 · radius4 · linear-gradient
+   #17191A→#2D3639 (~322deg) · inner 12×12 icon #AAAAAA. 6 types share one visual. */
+.m-tooltype {
+  width: 28px; height: 28px; flex: none; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 8px; border-radius: 4px;
+  background: linear-gradient(322deg, #17191A 0%, #2D3639 100%);
+  color: var(--molar-system-neutral-foreground-3); /* #AAAAAA */
+}
+.m-tooltype__ic { width: 12px; height: 12px; display: inline-flex; }
+.m-tooltype__ic svg { width: 12px; height: 12px; display: block; }
+
+/* ---------- Tool operating-panel item (tool operating panel item set): 126×36 · pad 8×12 ·
+   gap8 · icon16 + label14. State: Rest (transparent, #8894AE, r16) /
+   Hover (#242628 bg, #F2F2F2, r12) / Select (#242628 bg + #51A2FF 1px stroke, #51A2FF, r12). */
+.m-toolitem {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 8px 12px; box-sizing: border-box;
+  border: 1px solid transparent; border-radius: 16px;
+  background: transparent; cursor: pointer;
+  color: var(--molar-system-neutral-foreground-4); /* #8894AE */
+  font-size: 14px; line-height: 20px; white-space: nowrap;
+  transition: background .12s ease, color .12s ease, border-color .12s ease, border-radius .12s ease;
+}
+/* React renders the item as <button> (reference uses <div>): undo the UA centered text */
+button.m-toolitem { text-align: start; font-family: inherit; }
+.m-toolitem__ic { width: 16px; height: 16px; flex: none; display: inline-flex; color: currentColor; }
+.m-toolitem__ic svg { width: 16px; height: 16px; display: block; }
+.m-toolitem:hover, .m-toolitem.is-hover {
+  background: var(--molar-system-neutral-background-4); /* #242628 */
+  color: var(--molar-system-neutral-foreground-2); /* #F2F2F2 */
+  border-radius: 12px;
+}
+.m-toolitem.is-select {
+  background: var(--molar-system-neutral-background-4); /* #242628 */
+  border-color: #51A2FF; color: #51A2FF; border-radius: 12px;
+}
+/* Select state text-only variant (toolbar "容器" is selected: only color changes, no bg/stroke) */
+.m-toolitem.is-select-text { color: #51A2FF; }
+
+/* ---------- Default tool toolbar (默认工具栏): 150×(auto, Figma 780) vertical rail ·
+   bg #17191A · 1px stroke #242628 · pad 12 12 8 12 (no right) · gap4. Items = .m-toolitem;
+   dividers = 1px #242628 lines inset to item width. */
+.m-toolbar {
+  display: inline-flex; flex-direction: column; gap: 4px;
+  width: 150px; height: 796px; box-sizing: border-box;
+  padding: 12px 0 8px 12px;
+  background: var(--molar-system-neutral-background-3); /* #17191A */
+  border: 1px solid var(--molar-system-neutral-stroke-1); /* #242628 */
+  border-radius: 16px 0 0 16px; /* left corners rounded */
+}
+.m-toolbar .m-toolitem { width: 126px; }
+.m-toolbar__divider {
+  height: 1px; width: 126px; margin: 8px 0;
+  background: var(--molar-system-neutral-stroke-1); /* #242628 */
+}
+

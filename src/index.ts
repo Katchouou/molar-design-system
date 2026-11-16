@@ -56,6 +56,17 @@ export type {
   NodeFlowProps,
 } from './components/nodecard';
 
+export { ToolTypeIcon, ToolItem, Toolbar } from './components/tool';
+export type {
+  ToolType,
+  ToolTypeIconProps,
+  ToolItemProps,
+  ToolbarProps,
+  ToolbarItem,
+  ToolbarOption,
+  ToolbarDivider,
+} from './components/tool';
+
 export { IconButton } from './components/iconbutton';
 export type { IconButtonProps, IconButtonVariant } from './components/iconbutton';
 
