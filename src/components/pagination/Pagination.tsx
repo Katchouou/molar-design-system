@@ -4,23 +4,8 @@ import { cx } from '../../utils/cx';
 import type { PaginationProps } from './interface';
 import './pagination.css';
 
-type PageToken = number | 'prev-more' | 'next-more';
-
-/** Default type: page numbers shown per group; the arrows move one group (1–5 → 6–10). */
-const GROUP = 5;
-
-/** All pages when ≤ 7; otherwise first and last page, the visible group, and ellipses between. */
-function pageTokens(start: number, count: number): PageToken[] {
-  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
-  const end = Math.min(start + GROUP - 1, count);
-  const tokens: PageToken[] = [];
-  if (start > 1) tokens.push(1);
-  if (start > 2) tokens.push('prev-more');
-  for (let p = start; p <= end; p++) tokens.push(p);
-  if (end < count - 1) tokens.push('next-more');
-  if (end < count) tokens.push(count);
-  return tokens;
-}
+/** Default type: page numbers shown per group; the arrows move one group (1–10 → 11–20). */
+const GROUP = 10;
 
 export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function Pagination(
   {
@@ -54,9 +39,8 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
   };
 
   // Default type: the arrows move the visible group of numbers; they don't change the page.
-  const allShown = count <= 7;
-  const lastStart = Math.max(1, count - GROUP + 1);
-  const groupOf = (p: number) => Math.min(Math.floor((p - 1) / GROUP) * GROUP + 1, lastStart);
+  const groupOf = (p: number) => Math.floor((p - 1) / GROUP) * GROUP + 1;
+  const lastStart = groupOf(count);
   const [viewStart, setViewStart] = useState(() => groupOf(page));
   const [seenPage, setSeenPage] = useState(page);
   // page changed from outside the group (jump input, parent): show the group that contains it
@@ -65,10 +49,10 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
     if (page < viewStart || page >= viewStart + GROUP) setViewStart(groupOf(page));
   }
   const start = Math.min(viewStart, lastStart);
+  const end = Math.min(start + GROUP - 1, count);
   const turnGroup = (dir: 1 | -1) => {
     if (disabled) return;
-    const index = dir > 0 ? Math.floor((start - 1) / GROUP) + 1 : Math.ceil((start - 1) / GROUP) - 1;
-    setViewStart(Math.min(Math.max(0, index) * GROUP + 1, lastStart));
+    setViewStart(Math.min(Math.max(1, start + dir * GROUP), lastStart));
   };
   /** Go to a page and make sure its group is the one on screen (also when it is already current). */
   const select = (p: number) => {
@@ -163,7 +147,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
         type="button"
         className="m-pagination__nav m-pagination__nav--prev"
         aria-label={isFrames ? '上一屏' : '上一组页码'}
-        disabled={disabled || (isFrames ? edges.start : allShown || start <= 1)}
+        disabled={disabled || (isFrames ? edges.start : start <= 1)}
         onClick={() => (isFrames ? turnScreen(-1) : turnGroup(-1))}
       >
         <ArrowLeftIcon />
@@ -180,22 +164,14 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
           {Array.from({ length: count }, (_, i) => pageButton(i + 1))}
         </div>
       ) : (
-        pageTokens(start, count).map((t) =>
-          typeof t === 'number' ? (
-            pageButton(t)
-          ) : (
-            <span key={t} className="m-pagination__ellipsis" aria-hidden>
-              …
-            </span>
-          ),
-        )
+        Array.from({ length: end - start + 1 }, (_, i) => pageButton(start + i))
       )}
 
       <button
         type="button"
         className="m-pagination__nav m-pagination__nav--next"
         aria-label={isFrames ? '下一屏' : '下一组页码'}
-        disabled={disabled || (isFrames ? edges.end : allShown || start + GROUP - 1 >= count)}
+        disabled={disabled || (isFrames ? edges.end : end >= count)}
         onClick={() => (isFrames ? turnScreen(1) : turnGroup(1))}
       >
         <ArrowLeftIcon />

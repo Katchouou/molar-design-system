@@ -91,7 +91,7 @@ export function ToastDemo() {
           )}
         </div>
 
-        <p className="sub2">Pagination · 默认:共 320 条、每页 10 条 → 32 页,页码 5 个一组;左右箭头翻一组页码(1–5 → 6–10),点数字或跳页框回车才切换页(当前第 {page} 页)</p>
+        <p className="sub2">Pagination · 默认:共 320 条、每页 10 条 → 32 页,一次显示 10 个页码;左右箭头翻 10 个页码(1–10 → 11–20),点数字或跳页框回车才切换页(当前第 {page} 页)</p>
         <div className="stack">
           <Pagination total={320} pageSize={10} current={page} onChange={setPage} />
         </div>

@@ -1,8 +1,8 @@
 import type { HTMLAttributes } from 'react';
 
 /**
- * `default` — table pagination (Figma 2200:40685): pages with ellipsis + jump input, 32 high.
- *             The arrows move the group of 5 numbers (1–5 → 6–10), they don't change the page.
+ * `default` — table pagination (Figma 2200:40685): 10 page numbers at a time + jump input, 32 high.
+ *             The arrows move to the next/previous 10 numbers (1–10 → 11–20), they don't change the page.
  * `frames`  — in-tool frame strip: every frame listed in a sideways-scrolling track, 24 high,
  *             no jump input. The arrows scroll one screen of frames, they don't change the frame.
  */
