@@ -85,7 +85,7 @@
 /* Live Figma (Outline 2102:7827 / Fill 2102:8113 / Regular 2940:57995): 1px #242628 INSIDE
    stroke (content starts at 4 + 1), no drop shadow. */
 .m-menu--panel { background: var(--molar-system-neutral-background-4); border: 1px solid var(--molar-system-neutral-stroke-1); box-shadow: none; } /* #242628 */
-.m-menu--outline { background: var(--molar-system-neutral-background-1); } /* #0B0D0E */
+.m-menu--outline { background: var(--molar-system-neutral-background-1); border-color: var(--molar-system-neutral-background-1); } /* #0B0D0E fill + stroke */
 .m-menu--fill .m-menu__divider { background: var(--molar-system-neutral-stroke-2); } /* #323638 */
 .m-menu__list { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; }
 .m-menu__icon svg { width: 100%; height: 100%; display: block; }
@@ -111,3 +111,9 @@
 .m-select.is-disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
 /* "+ 新建任务" row inside a menu spans the full width (reference: inline style on the button) */
 .m-menu > .m-menu__btn, .m-menu__list > .m-menu__btn { width: 100%; justify-content: flex-start; flex: none; }
+/* dividers and the search row never shrink when the menu scrolls */
+.m-menu__divider, .m-dd-search { flex: none; }
+/* Inside a shrunk floating panel (not enough room below): the list scrolls, the search row stays */
+.m-floating--fit > .m-menu { overflow-y: auto; }
+.m-floating--fit > .m-menu--outline, .m-floating--fit > .m-menu--fill { overflow: hidden; }
+.m-floating--fit .m-menu__list { min-height: 0; flex: 0 1 auto; overflow-y: auto; }

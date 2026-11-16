@@ -2,7 +2,8 @@ import type { HTMLAttributes } from 'react';
 
 /**
  * `default` — table pagination (Figma 2200:40685): pages with ellipsis + jump input, 32 high.
- * `frames`  — in-tool frame strip: every page listed, prev/next only, 24 high, no jump input.
+ * `frames`  — in-tool frame strip: every frame listed in a sideways-scrolling track, 24 high,
+ *             no jump input. The arrows scroll one screen of frames, they don't change the frame.
  */
 export type PaginationType = 'default' | 'frames';
 
@@ -21,5 +22,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   onChange?: (page: number) => void;
   /** Show the "请输入" jump input. Only for `type="default"`. Default `true`. */
   showJumper?: boolean;
+  /** Frames per screen for `type="frames"`; the arrows scroll by one screen. Default 32. */
+  visibleCount?: number;
   disabled?: boolean;
 }

@@ -96,13 +96,13 @@ export function ToastDemo() {
           <Pagination total={320} pageSize={10} current={page} onChange={setPage} />
         </div>
 
-        <p className="sub2">Pagination · type="frames" 工具内帧数条:高 24,所有页都列出,只有左右翻页(当前第 {frame} 帧)</p>
+        <p className="sub2">Pagination · type="frames" 工具内帧数条:高 24,共 100 帧,一屏 32 帧横向滚动;左右箭头翻一屏(1–32 → 33–64),点数字才切换帧(当前第 {frame} 帧)</p>
         <div className="stack">
-          <Pagination type="frames" pageCount={32} current={frame} onChange={setFrame} />
+          <Pagination type="frames" pageCount={100} current={frame} onChange={setFrame} />
         </div>
-        <p className="sub2">宽度不够时帧数条横向滚动,当前帧保持可见(容器宽 360)</p>
+        <p className="sub2">宽度不够时一屏帧数按容器宽度算,箭头同样按屏翻(容器宽 360)</p>
         <div style={{ width: 360 }}>
-          <Pagination type="frames" pageCount={32} current={frame} onChange={setFrame} />
+          <Pagination type="frames" pageCount={100} current={frame} onChange={setFrame} />
         </div>
       </div>
     </div>

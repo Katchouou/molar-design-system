@@ -20,6 +20,7 @@ import { Pagination } from '@molar/design-system';
 
 ```tsx
 <Pagination type="frames" pageCount={frameCount} current={frame} onChange={setFrame} />
+// 左右箭头翻一屏 32 帧,点数字才会触发 onChange
 ```
 
 ## 3 · 选哪种
@@ -27,7 +28,7 @@ import { Pagination } from '@molar/design-system';
 | `type` | 高 | 页码 | 省略号 | 跳页输入框 | 用在哪里 |
 |---|---|---|---|---|---|
 | `default`(默认) | 32 | 24×24,14px | 超过 7 页时显示 | 有(可用 `showJumper={false}` 关掉) | 表格、列表 |
-| `frames` | 24 | 18×18,10px | 无,所有页都列出 | 无 | 标注工具里查看第几帧 |
+| `frames` | 24 | 18×18,10px | 无,所有帧都列出,横向滚动 | 无 | 标注工具里查看第几帧 |
 
 默认分页超过 7 页时的显示方式:始终显示第一页和最后一页,加上当前页前后各一页,中间用 `…`:
 
@@ -39,7 +40,7 @@ import { Pagination } from '@molar/design-system';
 
 跳页框只能输入数字,回车跳转,超出范围时跳到第一页或最后一页。
 
-帧数条宽度放不下时横向滚动,切换时自动把当前帧滚到可见位置。
+帧数条一屏显示 `visibleCount` 帧(默认 32),其余横向滚动(触控板左右滑、鼠标滚轮都可以)。左右箭头翻一屏(第 1–32 帧 → 第 33–64 帧),不切换当前帧;点数字才切换帧。滚到头或尾时对应箭头变灰。容器比 32 帧窄时,一屏帧数按实际宽度算。当前帧在屏外变化时(如播放),帧数条跳到包含它的那一屏。
 
 ## 4 · API
 
@@ -53,6 +54,7 @@ import { Pagination } from '@molar/design-system';
 | `defaultCurrent` | `number` | `1` | 非受控初始页 |
 | `onChange` | `(page: number) => void` | — | 页码变化时触发 |
 | `showJumper` | `boolean` | `true` | 是否显示跳页输入框,仅 `default` 有效 |
+| `visibleCount` | `number` | `32` | 帧数条一屏显示的帧数,箭头按屏翻,仅 `frames` 有效 |
 | `disabled` | `boolean` | `false` | 全部不可点击 |
 | `className` / `style` | | | 作用在外层容器 |
 

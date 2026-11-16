@@ -52,6 +52,7 @@ export function Dropdown({
         anchorRef={triggerRef}
         align={align}
         matchWidth={matchWidth}
+        fit={!!menu}
         className={cx(panelClassName)}
         style={panelStyle}
         onPointerDown={markInside}

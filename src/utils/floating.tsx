@@ -15,6 +15,8 @@ import { cx } from './cx';
 import './floating.css';
 
 const VIEWPORT_MARGIN = 8;
+/** With `fit`, a panel stays below (shrunk and scrolling) as long as this much room is left. */
+const FIT_MIN_HEIGHT = 160;
 
 export interface FloatingOptions {
   /** Distance between trigger and panel. Default 4. */
@@ -23,6 +25,11 @@ export interface FloatingOptions {
   align?: 'start' | 'end';
   /** Make the panel exactly as wide as the trigger (Select menus). */
   matchWidth?: boolean;
+  /**
+   * Scrollable panels (menus): when the full panel doesn't fit below, shrink it to the room
+   * below instead of flipping. Flips above only when less than 160px is left below.
+   */
+  fit?: boolean;
 }
 
 /**
@@ -33,9 +40,9 @@ export function useFloating(
   open: boolean,
   anchorRef: RefObject<HTMLElement>,
   panelRef: RefObject<HTMLElement>,
-  { gap = 4, align = 'start', matchWidth = false }: FloatingOptions = {},
+  { gap = 4, align = 'start', matchWidth = false, fit = false }: FloatingOptions = {},
 ) {
-  const [pos, setPos] = useState<{ left: number; top: number; width?: number } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; width?: number; maxHeight?: number } | null>(null);
 
   const update = useCallback(() => {
     const anchor = anchorRef.current;
@@ -43,13 +50,32 @@ export function useFloating(
     if (!anchor || !panel) return;
     const r = anchor.getBoundingClientRect();
     const w = matchWidth ? r.width : panel.offsetWidth;
+    // natural height, without the max-height a previous pass may have set
+    const prevMax = panel.style.maxHeight;
+    panel.style.maxHeight = 'none';
     const h = panel.offsetHeight;
+    panel.style.maxHeight = prevMax;
     let left = align === 'end' ? r.right - w : r.left;
     left = Math.max(VIEWPORT_MARGIN, Math.min(left, window.innerWidth - VIEWPORT_MARGIN - w));
+    const roomBelow = window.innerHeight - VIEWPORT_MARGIN - (r.bottom + gap);
+    const roomAbove = r.top - gap - VIEWPORT_MARGIN;
     let top = r.bottom + gap;
-    if (top + h > window.innerHeight - VIEWPORT_MARGIN && r.top - gap - h >= VIEWPORT_MARGIN) top = r.top - gap - h;
-    setPos({ left: Math.round(left), top: Math.round(top), width: matchWidth ? Math.round(w) : undefined });
-  }, [anchorRef, panelRef, gap, align, matchWidth]);
+    let maxHeight: number | undefined;
+    if (h > roomBelow) {
+      if (fit && roomBelow >= FIT_MIN_HEIGHT) maxHeight = roomBelow;
+      else if (roomAbove >= h) top = r.top - gap - h;
+      else if (fit && roomAbove > roomBelow) {
+        maxHeight = roomAbove;
+        top = r.top - gap - roomAbove;
+      } else if (fit) maxHeight = Math.max(roomBelow, 0);
+    }
+    setPos({
+      left: Math.round(left),
+      top: Math.round(top),
+      width: matchWidth ? Math.round(w) : undefined,
+      maxHeight: maxHeight != null ? Math.floor(maxHeight) : undefined,
+    });
+  }, [anchorRef, panelRef, gap, align, matchWidth, fit]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -70,9 +96,12 @@ export function useFloating(
   }, [open, update, panelRef]);
 
   const style: CSSProperties = pos
-    ? pos.width != null
-      ? { left: pos.left, top: pos.top, width: pos.width }
-      : { left: pos.left, top: pos.top }
+    ? {
+        left: pos.left,
+        top: pos.top,
+        ...(pos.width != null && { width: pos.width }),
+        ...(pos.maxHeight != null && { maxHeight: pos.maxHeight }),
+      }
     : { left: -9999, top: 0, visibility: 'hidden' };
   return style;
 }
@@ -147,15 +176,15 @@ export interface FloatingPanelProps extends HTMLAttributes<HTMLDivElement>, Floa
 
 /** Rendered into document.body, fixed, z-index 450 (above dialogs, below toasts and tooltips). */
 export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(function FloatingPanel(
-  { open, anchorRef, gap, align, matchWidth, className, style, children, ...rest },
+  { open, anchorRef, gap, align, matchWidth, fit, className, style, children, ...rest },
   ref,
 ) {
   const panelRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => panelRef.current as HTMLDivElement);
-  const pos = useFloating(open, anchorRef, panelRef, { gap, align, matchWidth });
+  const pos = useFloating(open, anchorRef, panelRef, { gap, align, matchWidth, fit });
   if (!open || typeof document === 'undefined') return null;
   return createPortal(
-    <div ref={panelRef} className={cx('m-floating', className)} style={{ ...style, ...pos }} {...rest}>
+    <div ref={panelRef} className={cx('m-floating', fit && 'm-floating--fit', className)} style={{ ...style, ...pos }} {...rest}>
       {children}
     </div>,
     document.body,
