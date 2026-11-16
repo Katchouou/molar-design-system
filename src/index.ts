@@ -46,6 +46,16 @@ export type {
   LabelTextContent,
 } from './components/label';
 
+export { NodeCard, NodeCardIcon, NodeFlow } from './components/nodecard';
+export type {
+  NodeCardProps,
+  NodeCardEditableProps,
+  NodeCardCompactProps,
+  NodeCardType,
+  NodeCardIconProps,
+  NodeFlowProps,
+} from './components/nodecard';
+
 export { IconButton } from './components/iconbutton';
 export type { IconButtonProps, IconButtonVariant } from './components/iconbutton';
 

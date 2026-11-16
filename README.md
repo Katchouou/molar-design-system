@@ -65,6 +65,10 @@ reference/                    # 迁移前的 HTML 版验收页,作为样式基�
 | Filter / FilterGroup / FilterPanel | 筛选按钮、按钮组、多条件筛选面板 | [filter/index.md](src/components/filter/index.md) |
 | Select / Dropdown / Menu | 选择器、下拉菜单 | [dropdown/index.md](src/components/dropdown/index.md) |
 | DatePicker / DateRangePicker | 日历卡片、日期区间输入框 | [datepicker/index.md](src/components/datepicker/index.md) |
+| Header / Avatar | 顶部导航卡片 | [header/index.md](src/components/header/index.md) |
+| Navigation | 左侧导航(展开 / 收起) | [navigation/index.md](src/components/navigation/index.md) |
+| SidePanel | 侧边配置面板(工作流 / 工具内 / 工具配置) | [sidepanel/index.md](src/components/sidepanel/index.md) |
+| NodeCard / NodeFlow | 工作流节点卡片、垂直节点流程 | [nodecard/index.md](src/components/nodecard/index.md) |
 
 其余组件正在从 `reference/` 迁移。
 

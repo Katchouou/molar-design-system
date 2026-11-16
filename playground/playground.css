@@ -158,3 +158,11 @@
 .demo-sidepanel .row{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;}
 .demo-sidepanel .col{display:flex;flex-direction:column;gap:10px;}
 .demo-sidepanel .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
+
+/* Node Card (reference/examples/_accept-nodecard.html page CSS) */
+.demo-nodecard .wrap{padding:40px;}.demo-nodecard h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+.demo-nodecard .sub{font-size:12px;color:var(--molar-system-neutral-foreground-4);margin:0 0 24px;max-width:1040px;}
+.demo-nodecard h2{font-size:14px;font-weight:500;color:var(--molar-system-neutral-foreground-3);margin:28px 0 14px;border-top:1px solid var(--molar-system-neutral-stroke-1);padding-top:18px;}
+.demo-nodecard .row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.demo-nodecard .cell{display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
+.demo-nodecard .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
