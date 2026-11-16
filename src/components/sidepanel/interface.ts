@@ -69,6 +69,9 @@ export interface SidePanelToolbarProps extends Omit<HTMLAttributes<HTMLDivElemen
   actions?: SidePanelToolAction[];
 }
 
+/** Labelling progress of one frame label: 未标注 / 标注一半 / 标注完成. */
+export type SidePanelLabelStatus = 'none' | 'partial' | 'done';
+
 /** Vertical list of SidePanelLabel rows, gap 12. */
 export type SidePanelListProps = HTMLAttributes<HTMLDivElement>;
 
@@ -85,6 +88,11 @@ export interface SidePanelLabelProps extends HTMLAttributes<HTMLDivElement> {
   frame?: ReactNode;
   /** 12×12 type icon. Default: clipboard. */
   icon?: ReactNode;
+  /**
+   * Right-end marker: `'none'` empty ring (not labelled yet), `'partial'` ring with a quarter
+   * slice (partly labelled), `'done'` blue check (labelled). Default `'none'`.
+   */
+  status?: SidePanelLabelStatus;
   /** Lock button (锁定). */
   onLock?: () => void;
   /** Eye button (隐藏). */

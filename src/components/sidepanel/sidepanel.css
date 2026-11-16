@@ -273,6 +273,9 @@
 @media (prefers-reduced-motion: reduce) {
   .m-sptool__rowwrap .m-sptool__rowbtns, .m-sptool__rowwrap .m-splabel__frame { transition: none; }
 }
+/* label status marker (Figma 2878:52982): none = #5C5C63 ring (base rule above),
+   partial = #5C5C63 ring + quarter slice, done = #51A2FF @80% filled check */
+.m-splabel__circle.is-done { color: rgba(81,162,255,0.8); } /* --system-brand-foreground-focus-select @ .8 */
 /* node-group item (修订 tab): #17191A → #242628 on hover */
 .m-spnode__item { transition: background .12s ease; }
 .m-spnode__item:hover, .m-spnode__item.is-hover { background: var(--molar-system-neutral-background-4); }

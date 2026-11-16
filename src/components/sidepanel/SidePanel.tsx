@@ -1,7 +1,9 @@
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import {
   ArrowDownIcon,
+  CircleCheckFillIcon,
   CircleOutlineIcon,
+  CircleSliceIcon,
   ClipboardIcon,
   CloseIcon,
   EyeIcon,
@@ -24,6 +26,7 @@ import type {
   SidePanelExpandProps,
   SidePanelKind,
   SidePanelLabelProps,
+  SidePanelLabelStatus,
   SidePanelListProps,
   SidePanelNodeGroupProps,
   SidePanelNodeItemProps,
@@ -185,11 +188,18 @@ export function SidePanelList({ className, ...rest }: SidePanelListProps) {
 // pointer is over this right end of the row, which is also where they appear.
 const LABEL_HOT_ZONE = 72;
 
+const LABEL_STATUS: Record<SidePanelLabelStatus, { icon: ReactNode; text: string }> = {
+  none: { icon: <CircleOutlineIcon />, text: '未标注' },
+  partial: { icon: <CircleSliceIcon />, text: '标注一半' },
+  done: { icon: <CircleCheckFillIcon />, text: '标注完成' },
+};
+
 export function SidePanelLabel({
   index,
   name,
   frame,
   icon,
+  status = 'none',
   onLock,
   onHide,
   onDelete,
@@ -224,8 +234,12 @@ export function SidePanelLabel({
           </span>
         </div>
         {frame != null && <span className="m-splabel__frame">{frame}</span>}
-        <span className="m-splabel__circle">
-          <CircleOutlineIcon />
+        <span
+          className={cx('m-splabel__circle', status !== 'none' && `is-${status}`)}
+          role="img"
+          aria-label={LABEL_STATUS[status].text}
+        >
+          {LABEL_STATUS[status].icon}
         </span>
       </div>
       {hasActions && (

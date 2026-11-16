@@ -26,6 +26,7 @@ export type {
   SidePanelToolAction,
   SidePanelListProps,
   SidePanelLabelProps,
+  SidePanelLabelStatus,
   SidePanelNodeGroupProps,
   SidePanelNodeItemProps,
   SidePanelToggleProps,

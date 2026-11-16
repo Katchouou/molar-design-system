@@ -112,6 +112,7 @@ import {
           index={l.no}
           name={l.name}
           frame={`第${l.frame}帧`}
+          status={l.status} // 'none' 未标注 · 'partial' 标注一半 · 'done' 标注完成
           onLock={() => lock(l.id)}
           onHide={() => hide(l.id)}
           onDelete={() => remove(l.id)}
@@ -178,6 +179,16 @@ import {
 | 工具栏图标按钮 | #F2F2F2 | #FFFFFF |
 | 帧标签行按钮(锁 / 眼 / 删) | 隐藏;鼠标移到行最右侧时滑出(0.3 秒),#AAAAAA 无底色 | 灰底 + 图标变亮;删除图标变红 #D44D64 |
 | 节点组每一项(修订) | #17191A | #242628 |
+
+### 帧标签的标注状态(`status`)
+
+| 值 | 含义 | 图标(20×20 框,图形 12×12) |
+|---|---|---|
+| `'none'`(默认) | 未标注 | 空圆圈 #5C5C63 |
+| `'partial'` | 标注一半 | 圆圈 + 右上四分之一扇形,#5C5C63 |
+| `'done'` | 标注完成 | 蓝色实心圆 + 对勾,#51A2FF 80% 不透明 |
+
+图标带 `aria-label`(未标注 / 标注一半 / 标注完成),读屏能读出状态。按钮滑出时状态图标仍然显示。
 | 选项卡片 × | #AAAAAA 无底色(Subtle Grey 小号) | 灰底 + #F2F2F2 |
 | 问题类型箭头 | 朝下 | 菜单打开时朝上 |
 | 问题卡片删除按钮 | 隐藏;标题行悬停时出现,#AAAAAA | 灰底 + 红色 #D44D64 |
@@ -225,6 +236,7 @@ import {
 | | `name` | `ReactNode` | 必填,标签名(过长省略) |
 | | `frame` | `ReactNode` | 右侧帧数文字,按钮滑出时隐藏 |
 | | `icon` | `ReactNode` | 12×12 类型图标,默认剪贴板 |
+| | `status` | `'none' \| 'partial' \| 'done'` | 最右侧标注状态:未标注(空圆圈)/ 标注一半 / 标注完成,默认 `'none'` |
 | | `onLock` / `onHide` / `onDelete` | `() => void` | 行最右侧悬停时出现的按钮:锁定 / 隐藏 / 删除;不传就不显示 |
 | `SidePanelNodeGroup` | `title` | `ReactNode` | 必填,卡片标题(标签/组) |
 | | `caption` | `ReactNode` | 卡片上方 10px 灰字 |

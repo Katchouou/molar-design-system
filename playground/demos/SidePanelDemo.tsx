@@ -19,6 +19,7 @@ import {
   SidePanelExpand,
   SidePanelExpandItem,
   SidePanelLabel,
+  type SidePanelLabelStatus,
   SidePanelList,
   SidePanelNodeGroup,
   SidePanelNodeItem,
@@ -215,6 +216,7 @@ export function SidePanelDemo() {
                       index={n}
                       name="标签名称"
                       frame={`第${n}帧`}
+                      status={FIGMA_STATUS[n] ?? 'none'}
                       onLock={() => toast.info(`锁定 #${n}`)}
                       onHide={() => toast.info(`隐藏 #${n}`)}
                       onDelete={() => setLabels(labels.filter((x) => x !== n))}
@@ -279,6 +281,9 @@ function NodeGroup() {
   );
 }
 
+// Figma 2878:52982: row 1 标注完成, row 3 标注一半, the rest 未标注
+const FIGMA_STATUS: Record<number, SidePanelLabelStatus> = { 1: 'done', 3: 'partial' };
+
 // 标注 tab = frame-label list, 修订 tab = node group. `hoverIndex` pins one row in the hover state.
 function ToolPanel({ mode, hoverIndex }: { mode: '标注' | '修订'; hoverIndex?: number }) {
   const noop = () => {};
@@ -293,6 +298,7 @@ function ToolPanel({ mode, hoverIndex }: { mode: '标注' | '修订'; hoverIndex
               index={1}
               name="标签名称"
               frame="第n帧"
+              status={FIGMA_STATUS[n] ?? 'none'}
               className={n === hoverIndex ? 'is-hover' : undefined}
               onLock={noop}
               onHide={noop}
