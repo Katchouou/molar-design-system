@@ -12,6 +12,7 @@ import {
   ToolTypePdfIcon,
   ToolTypeTextIcon,
   ToolTypeVideoIcon,
+  TOOL_DRAG_TYPE,
 } from '../../src';
 import type { ToolbarItem, ToolType } from '../../src';
 
@@ -41,6 +42,8 @@ const TOOLBAR: ToolbarItem[] = [
 
 export function ToolDemo() {
   const [active, setActive] = useState<Key>('container');
+  const [dropped, setDropped] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
 
   return (
     <div className="demo-tool">
@@ -76,15 +79,36 @@ export function ToolDemo() {
             <div className="cl">Select</div>
             <ToolItem icon={<ToolTypeTextIcon />} label="文本" selected />
           </div>
+          <div className="col">
+            <div className="cl">拖动中（原地）</div>
+            <ToolItem icon={<ToolTypeTextIcon />} label="文本" dragging />
+          </div>
         </div>
 
         <h2>默认工具栏（左侧竖向菜单）</h2>
         <p className="sub">
           150宽 · bg#17191A · 1px描边#242628 · pad 12/12/8/12 · gap4 · 条目=operating item(Rest) · 分隔线1px#242628 ·
-          首项「容器」选中(仅文字变#51A2FF) · 点击切换当前项
+          首项「容器」选中(Select) · 点击切换当前项 · 条目可拖动：原地 = Select 去掉描边、50% 可见度，跟手 = Select
         </p>
         <div className="row">
           <Toolbar items={TOOLBAR} activeKey={active} onChange={setActive} />
+          <div
+            className={over ? 'demo-tool-drop is-over' : 'demo-tool-drop'}
+            onDragOver={(e) => {
+              if (!e.dataTransfer.types.includes(TOOL_DRAG_TYPE)) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'copy';
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(false);
+              setDropped(e.dataTransfer.getData(TOOL_DRAG_TYPE));
+            }}
+          >
+            {dropped ? `放下了：${dropped}` : '演示用放置区：把左侧条目拖到这里'}
+          </div>
         </div>
       </div>
     </div>

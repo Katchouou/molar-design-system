@@ -176,3 +176,6 @@
 .demo-tool .col{display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
 .demo-tool .cl{font-size:11px;color:var(--molar-system-neutral-foreground-4);}
 .demo-tool .sub2{font-size:12px;color:var(--molar-system-neutral-foreground-3);margin:20px 0 10px;font-weight:500;}
+/* Demo-only drop target for the Toolbar drag (not part of the library) */
+.demo-tool .demo-tool-drop{width:360px;height:200px;align-self:flex-start;display:flex;align-items:center;justify-content:center;border:1px dashed var(--molar-system-neutral-stroke-1);border-radius:12px;color:var(--molar-system-neutral-foreground-4);font-size:12px;}
+.demo-tool .demo-tool-drop.is-over{border-color:#51A2FF;color:#51A2FF;}

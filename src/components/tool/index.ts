@@ -1,4 +1,4 @@
-export { ToolTypeIcon, ToolItem, Toolbar } from './Tool';
+export { ToolTypeIcon, ToolItem, Toolbar, TOOL_DRAG_TYPE } from './Tool';
 export type {
   ToolType,
   ToolTypeIconProps,

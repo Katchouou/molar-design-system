@@ -11,11 +11,10 @@ export interface ToolItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonEleme
   /** 16×16 icon, e.g. `<ToolTypeTextIcon />`. */
   icon: ReactNode;
   label: ReactNode;
-  /**
-   * `true` → Figma State "Select": #242628 fill + #51A2FF stroke.
-   * `'text'` → only the text / icon turn #51A2FF (how the default toolbar shows its current item).
-   */
-  selected?: boolean | 'text';
+  /** Figma State "Select": #242628 fill + #51A2FF 1px stroke + #51A2FF text / icon. */
+  selected?: boolean;
+  /** Look of the item left in place while it is dragged: Select without the stroke, 50% opacity. Toolbar sets it itself. */
+  dragging?: boolean;
 }
 
 export interface ToolbarOption {
@@ -32,11 +31,17 @@ export interface ToolbarDivider {
 
 export type ToolbarItem = ToolbarOption | ToolbarDivider;
 
-export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'draggable'> {
   items: ToolbarItem[];
   /** Controlled current key. */
   activeKey?: Key | null;
   /** Uncontrolled initial key. Default: nothing selected. */
   defaultActiveKey?: Key | null;
+  /** Fires when an item is clicked. Dragging does not change the selection. */
   onChange?: (key: Key) => void;
+  /**
+   * Items can be dragged out (native HTML drag and drop). Default `true`.
+   * The drag carries the item key as a string under `TOOL_DRAG_TYPE`.
+   */
+  draggable?: boolean;
 }
