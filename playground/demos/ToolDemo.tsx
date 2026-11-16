@@ -1,5 +1,6 @@
 import { useState, type Key } from 'react';
 import {
+  AVPlayer,
   ClipboardIcon,
   Field,
   Input,
@@ -343,6 +344,23 @@ export function ToolDemo() {
         </div>
         <div className="sub2">③ 交互：正常问卷（单选 + 联动子问题 / 多选 / 填空）</div>
         <SurveyLive />
+
+        <h2>Tool Container · Component Preview（Audio / Video 播放器）</h2>
+        <p className="sub">
+          554 宽 · r4 · 头部 #17191A（图标 + 名称 #F2F2F2）· 内容区 #0B0D0E · 控制按钮 24×24 r4 + 倍速 1x▾ · 时间 #5C5C63 ·
+          进度条（轨道 #17191A + 填充 #8894AE + 白游标 2×10）。按钮全部真实可用：播放 / 暂停、静音、重置（音频）、循环 / 全屏（视频）、
+          倍速菜单、点击或拖动进度条跳转（聚焦后 ← → 每次 5 秒）
+        </p>
+        <div className="colstack">
+          <div className="col">
+            <div className="cl">Audio（音量 + 重置）</div>
+            <AVPlayer name="Audio_1" src="/media/sample-audio.m4a" />
+          </div>
+          <div className="col">
+            <div className="cl">Video（音量 + 循环 + 全屏 · 点画面也能播放 / 暂停）</div>
+            <AVPlayer type="video" name="Video_1" src="/media/sample-video.mp4" />
+          </div>
+        </div>
 
         <h2>编辑页 · 拖放（Toolbar + ToolCanvas + 组件设置）</h2>
         <p className="sub">

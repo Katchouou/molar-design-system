@@ -71,6 +71,7 @@ reference/                    # 迁移前的 HTML 版验收页,作为样式基�
 | NodeCard / NodeFlow | 工作流节点卡片、垂直节点流程 | [nodecard/index.md](src/components/nodecard/index.md) |
 | ToolTypeIcon / ToolItem / Toolbar / ToolCanvas / ToolComponent / ToolContainer | 工具类型图标、操作面板项、默认工具栏、编辑页画布(拖放)、组件容器 | [tool/index.md](src/components/tool/index.md) |
 | Questionnaire | 问卷(Edit / Preview,单选 / 多选 / 填空,子问题联动) | [questionnaire/index.md](src/components/questionnaire/index.md) |
+| AVPlayer | 音视频播放器(Audio / Video,真实播放、倍速、拖动进度、循环、全屏) | [avplayer/index.md](src/components/avplayer/index.md) |
 
 其余组件正在从 `reference/` 迁移。
 

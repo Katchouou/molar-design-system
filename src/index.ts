@@ -182,4 +182,7 @@ export type {
   QuestionType,
 } from './components/questionnaire';
 
+export { AVPlayer } from './components/avplayer';
+export type { AVPlayerProps, AVPlayerType } from './components/avplayer';
+
 export * from './icons';
