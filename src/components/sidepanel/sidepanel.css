@@ -152,7 +152,8 @@
 .m-sptool__grouphead-title { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-2); }
 .m-sptool__groupbody { display: flex; flex-direction: column; gap: 8px; padding: 8px; box-sizing: border-box; background: var(--molar-system-neutral-background-2); } /* #101112 */
 /* node-group item: top row (clipboard + #n 标签名称 ··· 第n帧 right) + reason line below */
-/* Figma 2892:55039: 230×62 · fill #17191A · NO stroke */
+/* Figma 2892:55039: h62 · fill #17191A · NO stroke. Width fills the group body
+   (panel 276 → card 242 → item 224); Figma's 230 came from a FIXED 248 outer frame (2892:55030). */
 .m-spnode__item {
   display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; box-sizing: border-box;
   background: var(--molar-system-neutral-background-3); border-radius: 8px;

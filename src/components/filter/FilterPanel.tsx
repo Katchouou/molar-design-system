@@ -13,26 +13,37 @@ interface CellProps {
   value: string | number | null;
   placeholder: ReactNode;
   onChange: (value: string | number) => void;
+  disabled?: boolean;
 }
 
-/** One `.m-fg__select` box: opens a single-select menu as wide as itself. */
-function ConditionSelect({ options, value, placeholder, onChange }: CellProps) {
+/**
+ * One `.m-fg__select` box: opens a dark Regular single-select menu (Figma 3143:6997) as wide as itself,
+ * so the menu stands apart from the #242628 panel. Disabled (and never opens) when it has no options.
+ */
+function ConditionSelect({ options, value, placeholder, onChange, disabled: disabledProp }: CellProps) {
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value);
+  const disabled = disabledProp || options.length === 0;
   return (
     <Dropdown
-      open={open}
+      open={open && !disabled}
       onOpenChange={setOpen}
       matchWidth
+      disabled={disabled}
       menu={{
         items: options.map((o) => ({ key: o.value, label: o.label, searchText: o.searchText, disabled: o.disabled })),
         mode: 'single',
         selectedKeys: value == null ? [] : [value],
         onItemClick: (key) => onChange(key as string | number),
         maxHeight: 240,
+        dark: true,
       }}
     >
-      <button type="button" className={cx('m-fg__select', open && 'is-open')}>
+      <button
+        type="button"
+        disabled={disabled}
+        className={cx('m-fg__select', open && !disabled && 'is-open', disabled && 'is-disabled')}
+      >
         {current ? <span className="m-fg__value">{current.label}</span> : <span className="m-fg__ph">{placeholder}</span>}
         <span className="m-fg__caret">
           <FilterCaretIcon />
@@ -93,10 +104,12 @@ export const FilterPanel = forwardRef<HTMLDivElement, FilterPanelProps>(function
               onChange={(field) => setRow(i, field === row.field ? {} : { field, value: null })}
             />
             <ConditionSelect
-              options={valueOptions(row.field)}
+              options={row.field == null ? [] : valueOptions(row.field)}
               value={row.value}
               placeholder={valuePlaceholder}
               onChange={(value) => setRow(i, { value })}
+              // the value box waits for a field
+              disabled={row.field == null}
             />
             <button
               type="button"

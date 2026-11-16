@@ -101,6 +101,30 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 
 `search`:`true` 或 `'outline'` 为 Outline 面板(容器底色与描边 #0B0D0E,搜索行 #0B0D0E,分隔线 #242628);`'fill'` 为 Fill 面板(容器 #242628,搜索行 #17191A,分隔线 #323638)。搜不到时显示"无匹配结果"。
 
+### 选哪种底色:Regular 还是深色 Regular
+
+没有搜索行的菜单有两种底色,菜单项样式完全相同,只是容器颜色不同:
+
+| | Figma | 容器底色与描边 | 什么时候用 |
+|---|---|---|---|
+| Regular(默认) | `2940:57995` | #242628 | 触发器在页面上(工具栏、表单、列表) |
+| 深色 Regular(`dark`) | `3143:6997` | #0B0D0E | 触发器在一个浮层面板里,例如弹窗、Filter Group 面板。这些面板本身就是 #242628 左右的颜色,普通 Regular 会和面板融在一起分不清 |
+
+判断方法:菜单弹出后,它背后紧挨着的是不是一个 #242628 一类的面板?是就用 `dark`。FilterPanel 里的两个下拉已经默认用深色 Regular。
+
+```tsx
+<Dialog …>
+  <Select dark options={STATUS} />
+</Dialog>
+```
+
+`dark` 只作用于没有搜索行的菜单;带搜索行时用 `search="outline"`(本身就是 #0B0D0E)。
+
+### 宽度规则
+
+- 由**按钮**触发(Button、Filter、图标按钮):菜单用自己的默认宽度,按内容撑开,最小 180;需要固定宽度时用 `menu.style` 设置。
+- 由**框**触发(Select、Input、FilterPanel 里的选择框这类输入框样式的触发器):菜单优先与触发框同宽,给 Dropdown 加 `matchWidth`。同宽时不受最小宽 180 限制,框多宽菜单就多宽。`Select` 已自带。
+
 ## 4 · API
 
 ### Select
@@ -116,6 +140,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | `search` | `boolean \| 'outline' \| 'fill'` | `false` | 菜单顶部搜索行 |
 | `searchPlaceholder` | `string` | `'搜索任务 ID、名称或创建人'` | 搜索占位 |
 | `maxHeight` | `number` | `320` | 菜单超过此高度时滚动 |
+| `dark` | `boolean` | `false` | 深色 Regular 菜单(#0B0D0E),Select 放在弹窗等面板里时用,见第 3 节 |
 | `disabled` | `boolean` | `false` | 禁用 |
 | `open` / `defaultOpen` / `onOpenChange` | | | 控制菜单开关 |
 | `className` / `style` | | | 作用在触发器;宽度默认 100%,用 `style={{ width }}` 设置。菜单与触发器同宽 |
@@ -132,7 +157,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | `panel` | `ReactNode \| ({ close }) => ReactNode` | — | 自定义弹层内容,代替 `menu` |
 | `open` / `defaultOpen` / `onOpenChange` | | | 控制开关 |
 | `align` | `'start' \| 'end'` | `'start'` | 弹层左对齐或右对齐触发器 |
-| `matchWidth` | `boolean` | `false` | 弹层与触发器同宽 |
+| `matchWidth` | `boolean` | `false` | 弹层与触发器同宽(框触发时打开,见第 3 节「宽度规则」) |
 | `closeOnSelect` | `boolean` | `multiple` 模式为 `false`,其余 `true` | 点击选项后是否关闭 |
 | `disabled` | `boolean` | `false` | 不打开 |
 | `panelClassName` / `panelStyle` | | | 作用在弹层 |
@@ -150,12 +175,13 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | `searchPlaceholder` | `string` | `'搜索任务 ID、名称或创建人'` | 搜索占位 |
 | `emptyText` | `ReactNode` | `'无匹配结果'` | 搜索无结果时显示 |
 | `maxHeight` | `number` | — | 超过此高度时滚动 |
+| `dark` | `boolean` | `false` | 深色 Regular(#0B0D0E),只对无搜索行的菜单生效 |
 
 ## 5 · 尺寸规格
 
 **Select 触发器**:高 32 · 内边距 6×12 · 底色 #101112 · 边框 #242628 · 圆角 8 · 字号 12。悬停边框 #51A2FF 50%,打开时 #006AFF 80%,箭头 16×16 #8894AE 旋转 180°。占位 #5C5C63。
 
-**菜单**:内边距 4 · 项间距 2 · 圆角 8 · 1px 内描边 · 无阴影 · 最小宽 180。Regular / Fill 容器底色与描边 #242628,Outline 容器底色与描边 #0B0D0E。
+**菜单**:内边距 4 · 项间距 2 · 圆角 8 · 1px 内描边 · 无阴影 · 最小宽 180(`matchWidth` 时等于触发框宽)。Regular / Fill 容器底色与描边 #242628,深色 Regular / Outline 容器底色与描边 #0B0D0E。Figma 里 Regular 与深色 Regular 的示例宽 160。
 
 **弹出位置**:默认在触发器下方 4px。下方放不下完整菜单时,只要还剩 160px 以上,菜单仍在下方并缩短高度、内部滚动(搜索行固定);不足 160px 才翻到上方。选项高 32 · 内边距 8×12 · 圆角 8 · 图标与文字间距 10;二级缩进左内边距 32。搜索行高 32,放大镜 14×14。
 
@@ -165,3 +191,5 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 - 操作菜单(编辑、删除)用 Dropdown 的 `none` 模式,不要显示对勾。
 - 菜单里的"+ 新建"用 `action` 项,不要用普通选项。
 - 同一个菜单里不要混用 `single` 和 `multiple`。
+- 弹窗、Filter Group 这类面板里的下拉不要用默认 Regular,会和面板颜色混在一起,用 `dark`。页面上的下拉也不要用 `dark`。
+- 框触发的菜单不要用固定宽度,用 `matchWidth` 跟框同宽;按钮触发的菜单不要用 `matchWidth`。

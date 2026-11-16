@@ -17,6 +17,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     search,
     searchPlaceholder,
     maxHeight = 320,
+    dark,
     open: openProp,
     defaultOpen = false,
     onOpenChange,
@@ -74,6 +75,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         search,
         searchPlaceholder,
         maxHeight,
+        dark,
       }}
     >
       <button

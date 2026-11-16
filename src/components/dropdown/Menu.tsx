@@ -42,6 +42,7 @@ export const Menu = forwardRef<HTMLDivElement, MenuInternalProps>(function Menu(
     searchPlaceholder = '搜索任务 ID、名称或创建人',
     emptyText = '无匹配结果',
     maxHeight,
+    dark = false,
     autoFocus,
     className,
     style,
@@ -217,7 +218,14 @@ export const Menu = forwardRef<HTMLDivElement, MenuInternalProps>(function Menu(
   return (
     <div
       ref={rootRef}
-      className={cx('m-menu', 'm-menu--panel', searchVariant && `m-menu--${searchVariant}`, !searchVariant && maxHeight != null && 'm-menu__scroll', className)}
+      className={cx(
+        'm-menu',
+        'm-menu--panel',
+        searchVariant && `m-menu--${searchVariant}`,
+        !searchVariant && dark && 'm-menu--dark',
+        !searchVariant && maxHeight != null && 'm-menu__scroll',
+        className,
+      )}
       style={!searchVariant ? { ...scrollStyle, ...style } : style}
       role={mode === 'none' ? 'menu' : 'listbox'}
       aria-multiselectable={mode === 'multiple' || undefined}

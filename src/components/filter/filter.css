@@ -57,4 +57,7 @@
 .m-fg__select{width:100%;min-width:0;font-family:inherit;font-size:12px;line-height:18px;color:var(--molar-system-neutral-foreground-2);cursor:pointer;transition:border-color .12s ease;}
 .m-fg__select:hover{border-color:var(--system-brand-stroke-focus);}                 /* like Select hover */
 .m-fg__select.is-open{border-color:var(--system-brand-background-selected-control);} /* like Select open */
+/* value box before a field is picked: Figma Input State=Disable (opacity .4, stroke unchanged), like .m-select.is-disabled */
+.m-fg__select.is-disabled{opacity:.4;cursor:not-allowed;pointer-events:none;}
+.m-fg__row > .m-dropdown-trigger:has(> .m-fg__select.is-disabled){cursor:not-allowed;}
 .m-fg__value{flex:1;min-width:0;font-size:12px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}

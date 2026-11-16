@@ -87,6 +87,9 @@
 .m-menu--panel { background: var(--molar-system-neutral-background-4); border: 1px solid var(--molar-system-neutral-stroke-1); box-shadow: none; } /* #242628 */
 .m-menu--outline { background: var(--molar-system-neutral-background-1); border-color: var(--molar-system-neutral-background-1); } /* #0B0D0E fill + stroke */
 .m-menu--fill .m-menu__divider { background: var(--molar-system-neutral-stroke-2); } /* #323638 */
+/* Dark Regular (Figma 3143:6997): #0B0D0E fill + 1px INSIDE stroke, rows same as Regular.
+   Used when the trigger sits in a panel whose color would merge with #242628. */
+.m-menu--dark { background: var(--molar-system-neutral-background-1); border-color: var(--molar-system-neutral-background-1); } /* #0B0D0E */
 .m-menu__list { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; }
 .m-menu__icon svg { width: 100%; height: 100%; display: block; }
 .m-dd-search { display: flex; align-items: center; gap: 6px; height: 32px; padding: 6px 12px; border-radius: 8px; }
@@ -113,6 +116,8 @@
 .m-menu > .m-menu__btn, .m-menu__list > .m-menu__btn { width: 100%; justify-content: flex-start; flex: none; }
 /* dividers and the search row never shrink when the menu scrolls */
 .m-menu__divider, .m-dd-search { flex: none; }
+/* matchWidth (box triggers): the menu is exactly as wide as the box, even below the 180 minimum */
+.m-floating--match > .m-menu { min-width: 0; }
 /* Inside a shrunk floating panel (not enough room below): the list scrolls, the search row stays */
 .m-floating--fit > .m-menu { overflow-y: auto; }
 .m-floating--fit > .m-menu--outline, .m-floating--fit > .m-menu--fill { overflow: hidden; }

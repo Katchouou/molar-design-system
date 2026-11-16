@@ -105,6 +105,7 @@ function LiveExamples() {
   const [multi, setMulti] = useState<Array<string | number>>(['active']);
   const [member, setMember] = useState<string | number | null>(null);
   const [lastAction, setLastAction] = useState<Key | null>(null);
+  const [inPanel, setInPanel] = useState<string | number | null>(null);
 
   return (
     <div className="live">
@@ -148,6 +149,13 @@ function LiveExamples() {
         </Dropdown>
         <span className="note">最近点击: {lastAction == null ? '无' : String(lastAction)}</span>
       </div>
+      <div className="excol">
+        <div className="exh">Select · 面板内（#242628 面板 → 深色 Regular）</div>
+        <div style={{ padding: 12, background: 'var(--molar-system-neutral-background-4)', borderRadius: 8 }}>
+          <Select dark style={{ width: 216 }} options={STATUS} value={inPanel} onChange={(v) => setInPanel(v)} />
+        </div>
+        <span className="note">value: {String(inPanel)}</span>
+      </div>
     </div>
   );
 }
@@ -182,6 +190,10 @@ export function DropdownDemo() {
           <div className="excol">
             <div className="exh">Regular（纯列表 160 宽 · 容器 #242628）</div>
             <Menu style={{ width: 160, minWidth: 160 }} mode="single" defaultSelectedKeys={['r2']} items={REGULAR_ITEMS} />
+          </div>
+          <div className="excol">
+            <div className="exh">Dark Regular（3143:6997 · 纯列表 160 宽 · 容器 #0B0D0E）</div>
+            <Menu dark style={{ width: 160, minWidth: 160 }} mode="single" defaultSelectedKeys={['r2']} items={REGULAR_ITEMS} />
           </div>
         </div>
       </div>

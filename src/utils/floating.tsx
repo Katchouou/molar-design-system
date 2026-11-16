@@ -184,7 +184,7 @@ export const FloatingPanel = forwardRef<HTMLDivElement, FloatingPanelProps>(func
   const pos = useFloating(open, anchorRef, panelRef, { gap, align, matchWidth, fit });
   if (!open || typeof document === 'undefined') return null;
   return createPortal(
-    <div ref={panelRef} className={cx('m-floating', fit && 'm-floating--fit', className)} style={{ ...style, ...pos }} {...rest}>
+    <div ref={panelRef} className={cx('m-floating', fit && 'm-floating--fit', matchWidth && 'm-floating--match', className)} style={{ ...style, ...pos }} {...rest}>
       {children}
     </div>,
     document.body,
