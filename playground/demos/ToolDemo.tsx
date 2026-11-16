@@ -255,7 +255,7 @@ export function ToolDemo() {
   return (
     <div className="demo-tool">
       <div className="wrap">
-        <h1>Tool · 第1批（Tool types + Operating panel item）</h1>
+        <h1>Tool（类型图标 · 菜单项 · 工具栏 · 容器 · 问卷 · 音视频 · 顶部工具栏 · 拖放编辑页）</h1>
 
         <h2>Tool types（6 类型图标）</h2>
         <p className="sub">28×28 · pad8 · radius4 · 线性渐变 #17191A→#2D3639(~322°) · 内 12×12 图标 #AAAAAA</p>
