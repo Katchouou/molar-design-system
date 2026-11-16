@@ -56,7 +56,7 @@ export function Navigation({
             </button>
           );
           return isCollapsed ? (
-            <Tooltip key={item.key} content={item.label} placement="right" align="center">
+            <Tooltip key={item.key} content={item.label} placement="right" align="center" fit>
               {button}
             </Tooltip>
           ) : (

@@ -25,7 +25,7 @@ import { Navigation, NavDataIcon, NavStatsIcon, NavMembersIcon } from '@molar/de
 
 - 点击菜单项直接切换,蓝条不滑动。切换后显示哪块内容由你根据 `activeKey` 决定。
 - 底部按钮切换展开 / 收起。只想记住状态时用 `defaultCollapsed`;需要和别处同步时用 `collapsed` + `onCollapsedChange`。
-- 收起后悬停菜单图标,右侧会出现 Tooltip 显示菜单名。
+- 收起后悬停菜单图标,右侧会出现 Tooltip 显示菜单名,宽度随文字。
 - 卡片高度不固定,用 `style={{ height }}` 或放进 flex 布局里拉伸。菜单在上,收起按钮贴底。
 
 ## 3 · 菜单项状态

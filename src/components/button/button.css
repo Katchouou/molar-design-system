@@ -75,3 +75,9 @@
 
 /* Disable = whole component opacity 0.4 (not a color swap) — matches Figma */
 .m-btn:disabled, .m-btn.is-disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
+/* ---------- React additions (design feedback) ----------
+   Transparency / Subtle Grey / brandText have NO container color: the inner-shadow highlight
+   read as a dark block on dark panels, so these three drop it in every state.
+   Subtle Grey keeps its hover / pressed grey fill. Focus ring (.m-btn:focus-visible) still wins. */
+.m-btn--ghost:not(:focus-visible), .m-btn--subtle:not(:focus-visible), .m-btn--brandtext:not(:focus-visible) { box-shadow: none; }

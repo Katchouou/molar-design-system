@@ -69,7 +69,7 @@ function resolve(t: DOMRect, w: number, h: number, placement: TooltipPlacement, 
 }
 
 /** Hover tooltip (Figma 2483:33699). 240 wide; rendered into document.body. */
-export function Tooltip({ title, content, placement = 'top', align = 'end', open, delay = 100, children }: TooltipProps) {
+export function Tooltip({ title, content, placement = 'top', align = 'end', open, delay = 100, fit = false, children }: TooltipProps) {
   const triggerRef = useRef<HTMLSpanElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number>();
@@ -131,7 +131,7 @@ export function Tooltip({ title, content, placement = 'top', align = 'end', open
             content={content}
             placement={layout?.placement ?? placement}
             align={layout?.align ?? align}
-            className="m-tooltip--floating"
+            className={cx('m-tooltip--floating', fit && 'm-tooltip--fit')}
             // first frame is measured off-screen, then moved into place
             style={layout ? { left: layout.left, top: layout.top } : { left: -9999, top: 0, visibility: 'hidden' }}
             onMouseEnter={open === undefined ? show : undefined}

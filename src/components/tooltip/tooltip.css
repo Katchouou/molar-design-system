@@ -37,4 +37,6 @@
 /* ---------- React additions: hover trigger + floating panel ---------- */
 .m-tooltip-trigger { display: inline-flex; }
 .m-tooltip--floating { position: fixed; z-index: 600; animation: m-tooltip-in .12s ease; }
+/* fit: width follows the text, still wraps at the Figma 240 */
+.m-tooltip--fit { width: max-content; max-width: 240px; }
 @keyframes m-tooltip-in { from { opacity: 0; } }

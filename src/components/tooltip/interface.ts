@@ -26,6 +26,8 @@ export interface TooltipProps {
   open?: boolean;
   /** Hover delay before showing, ms. Default 100. */
   delay?: number;
+  /** Width follows the text (wraps at 240) instead of the fixed 240. For short labels. Default `false`. */
+  fit?: boolean;
   /** The trigger element. Wrapped in an inline-flex span that listens for hover and focus. */
   children: ReactElement;
 }

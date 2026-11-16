@@ -67,7 +67,7 @@ import '@molar/design-system/style.css';
 | 圆角 | 8 |
 | 图标与文字间距 | 8 |
 | 字号 | 12 / 行高 18 / 字重 400 |
-| 内阴影 | `inset 0 -2px 13.4px -2px rgba(14,56,88,.17)`,`outline` 没有 |
+| 内阴影 | `inset 0 -2px 13.4px -2px rgba(14,56,88,.17)`;`outline`、`ghost`、`subtle`、`brandText` 没有(后三种默认完全透明,无底色) |
 
 ## 7 · 不要这样用
 
