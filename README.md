@@ -69,7 +69,8 @@ reference/                    # 迁移前的 HTML 版验收页,作为样式基�
 | Navigation | 左侧导航(展开 / 收起) | [navigation/index.md](src/components/navigation/index.md) |
 | SidePanel | 侧边配置面板(工作流 / 工具内 / 工具配置) | [sidepanel/index.md](src/components/sidepanel/index.md) |
 | NodeCard / NodeFlow | 工作流节点卡片、垂直节点流程 | [nodecard/index.md](src/components/nodecard/index.md) |
-| ToolTypeIcon / ToolItem / Toolbar | 工具类型图标、操作面板项、默认工具栏 | [tool/index.md](src/components/tool/index.md) |
+| ToolTypeIcon / ToolItem / Toolbar / ToolCanvas / ToolComponent / ToolContainer | 工具类型图标、操作面板项、默认工具栏、编辑页画布(拖放)、组件容器 | [tool/index.md](src/components/tool/index.md) |
+| Questionnaire | 问卷(Edit / Preview,单选 / 多选 / 填空,子问题联动) | [questionnaire/index.md](src/components/questionnaire/index.md) |
 
 其余组件正在从 `reference/` 迁移。
 

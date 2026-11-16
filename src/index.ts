@@ -173,4 +173,13 @@ export type {
   SidePanelAddProps,
 } from './components/sidepanel';
 
+export { Questionnaire } from './components/questionnaire';
+export type {
+  QuestionnaireProps,
+  QuestionnaireValue,
+  Question,
+  QuestionOption,
+  QuestionType,
+} from './components/questionnaire';
+
 export * from './icons';

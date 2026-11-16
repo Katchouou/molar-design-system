@@ -3,6 +3,7 @@ import {
   ClipboardIcon,
   Field,
   Input,
+  Questionnaire,
   Select,
   SidePanel,
   ToolCanvas,
@@ -21,7 +22,7 @@ import {
   ToolTypeTextIcon,
   ToolTypeVideoIcon,
 } from '../../src';
-import type { ToolbarItem, ToolCanvasColumn, ToolCanvasItem, ToolType } from '../../src';
+import type { Question, QuestionnaireValue, ToolbarItem, ToolCanvasColumn, ToolCanvasItem, ToolType } from '../../src';
 
 // Same sections as reference/examples/_accept-tool.html (batch 1).
 const TYPES: Array<[string, ToolType]> = [
@@ -90,6 +91,77 @@ const SEED: ToolCanvasColumn[] = [
 ];
 
 const LINK = { type: 'audio' as const, name: 'Audio_1' };
+
+// Questionnaire replica data (reference/examples/_accept-tool.html · Questionnaire)
+const CONTENT_OPTS = [
+  { key: 'o1', label: 'content' },
+  { key: 'o2', label: 'content' },
+];
+const PLAIN_Q: Question[] = ['q1', 'q2', 'q3'].map((key) => ({ key, options: CONTENT_OPTS }));
+const CHILD_Q: Question[] = [
+  {
+    key: 'q1',
+    options: CONTENT_OPTS,
+    children: [
+      { key: 'q1-1', title: '子级问题', trigger: 'o1', description: '由Q1选择「选项1」触发', cells: ['Markdown源码', 'Markdown示例'] },
+    ],
+  },
+  { key: 'q2', options: CONTENT_OPTS },
+];
+
+// A normal survey: 单选 with a follow-up, 多选, 填空
+const SURVEY: Question[] = [
+  {
+    key: 'clear',
+    title: '图像是否清晰？',
+    options: [
+      { key: 'yes', label: '清晰' },
+      { key: 'no', label: '不清晰' },
+    ],
+    children: [
+      {
+        key: 'why',
+        title: '不清晰的原因',
+        type: 'multiple',
+        trigger: 'no',
+        options: [
+          { key: 'blur', label: '模糊' },
+          { key: 'dark', label: '过暗' },
+          { key: 'block', label: '有遮挡' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'objects',
+    title: '画面中包含哪些目标？',
+    type: 'multiple',
+    options: [
+      { key: 'car', label: '车辆' },
+      { key: 'person', label: '行人' },
+      { key: 'sign', label: '交通标志' },
+    ],
+  },
+  { key: 'note', title: '备注', type: 'text' },
+];
+
+function SurveyLive() {
+  const [sel, setSel] = useState<string | null>('clear');
+  const [answers, setAnswers] = useState<QuestionnaireValue>({});
+  return (
+    <div className="row">
+      <div className="col">
+        <div className="cl">Edit：点卡片选中（#51A2FF 描边）· 药丸显示题型 · 子问题全部展开、不缩进</div>
+        <Questionnaire name="questionnaire_2" questions={SURVEY} selectedKey={sel} onSelect={setSel} />
+      </div>
+      <div className="col">
+        <div className="cl">Preview：单选 / 多选可勾选 · 填空可输入 · 选「不清晰」才出现 Q1.1</div>
+        <Questionnaire name="questionnaire_2" mode="preview" questions={SURVEY} value={answers} onChange={setAnswers} />
+        <div className="cl" style={{ maxWidth: 459 }}>answers = {JSON.stringify(answers)}</div>
+      </div>
+    </div>
+  );
+}
 
 function findItem(layout: ToolCanvasColumn[], key: string | null) {
   for (const col of layout) for (const ctn of col.containers) for (const it of ctn.items) if (it.key === key) return it;
@@ -241,6 +313,36 @@ export function ToolDemo() {
             </ToolContainer>
           </div>
         </div>
+
+        <h2>Tool Container · Questionnaire（问卷 · Edit ↔ Preview）</h2>
+        <p className="sub">
+          459 宽 · r8 · 1px #242628 · 头部 #17191A（问卷图标 + 名称）· 问题卡 #101112 r8 · Edit 有「单选」药丸、选中卡 #51A2FF 描边 ·
+          Preview 无药丸、子问题缩进 24 · 选项 = 空 checkbox #5C5C63 + 文字 #AAAAAA
+        </p>
+        <div className="sub2">① 普通父问题顺序</div>
+        <div className="row">
+          <div className="col">
+            <div className="cl">Edit（Q2 选中）</div>
+            <Questionnaire name="questionnaire_1" questions={PLAIN_Q} defaultSelectedKey="q2" />
+          </div>
+          <div className="col">
+            <div className="cl">Preview</div>
+            <Questionnaire name="questionnaire_1" mode="preview" questions={PLAIN_Q} />
+          </div>
+        </div>
+        <div className="sub2">② 带子问题</div>
+        <div className="row">
+          <div className="col">
+            <div className="cl">Edit</div>
+            <Questionnaire name="questionnaire_1" questions={CHILD_Q} />
+          </div>
+          <div className="col">
+            <div className="cl">Preview（showAllChildren，和 Figma 一样直接显示 Q1.1）</div>
+            <Questionnaire name="questionnaire_1" mode="preview" questions={CHILD_Q} showAllChildren />
+          </div>
+        </div>
+        <div className="sub2">③ 交互：正常问卷（单选 + 联动子问题 / 多选 / 填空）</div>
+        <SurveyLive />
 
         <h2>编辑页 · 拖放（Toolbar + ToolCanvas + 组件设置）</h2>
         <p className="sub">
