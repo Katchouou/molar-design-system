@@ -356,9 +356,7 @@ export function SidePanelOption({
       <div className="m-spcfg__optrow">
         <span className="m-spcfg__optname">{name}</span>
         {onRemove && (
-          <button type="button" className="m-spcfg__optclose" aria-label="删除选项" onClick={onRemove}>
-            <CloseIcon />
-          </button>
+          <Button variant="subtle" size="small" iconOnly icon={<CloseIcon />} aria-label="删除选项" onClick={onRemove} />
         )}
       </div>
       {children}

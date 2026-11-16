@@ -76,7 +76,7 @@ import {
     <>
       <SidePanelTitleRow
         title={`已添加团队（${teams.length}/60）`}
-        extra={<Button variant="ghost" iconOnly icon={<PlusSmallIcon />} aria-label="添加团队" />}
+        extra={<Button variant="ghost" size="small" iconOnly icon={<PlusSmallIcon />} aria-label="添加团队" />}
       />
       <Search placeholder="搜索团队" style={{ width: '100%' }} />
       {teams.map((t, i) => <SidePanelTeam key={t.id} name={t.name} onRemove={() => remove(i)} />)}
@@ -86,6 +86,7 @@ import {
 ```
 
 - 标签点击直接切换,蓝条不滑动。面板只管标签,下面显示什么由你根据 `activeKey` 决定。
+- 标题行的加号用 `size="small"`(24×24),和下面团队行的减号按钮一样大,两者右边对齐。
 - `footer` 贴在面板底部,需要给面板高度。
 
 ### 工具内
@@ -122,7 +123,7 @@ import {
 </SidePanel>
 ```
 
-- 悬停一行帧标签时,右侧出现锁定 / 隐藏 / 删除按钮,「第n帧」文字隐藏。只显示传了回调的按钮,都不传就不出现。
+- 悬停一行帧标签时,右侧的锁定 / 隐藏 / 删除按钮滑出,标签框同时缩窄,「第n帧」文字淡出;移开时反过来收回(0.2 秒)。系统开了「减少动态效果」时直接切换。只显示传了回调的按钮,都不传就不出现。
 
 ### 工具配置
 
@@ -135,6 +136,14 @@ import {
     <SidePanelExpand key={q.id} title={q.title} onDelete={() => removeQuestion(i)}>
       <SidePanelExpandItem label="问题">
         <Input variant="fill" placeholder="请输入" />
+      </SidePanelExpandItem>
+      <SidePanelExpandItem label="问题类型">
+        <Dropdown
+          matchWidth
+          menu={{ items: [{ key: '单选', label: '单选' }, { key: '多选', label: '多选' }], onItemClick: (k) => setType(String(k)) }}
+        >
+          <Input variant="fill" readOnly value={type} suffix={<ArrowDownIcon />} />
+        </Dropdown>
       </SidePanelExpandItem>
       <SidePanelExpandItem
         label="选项"
@@ -152,6 +161,8 @@ import {
 
 - `SidePanelExpand` 点标题行(或 Tab 聚焦后按 Enter / 空格)展开 / 收起,默认展开。悬停标题行时出现删除按钮,点删除不会触发展开收起。
 - 卡片里的 `Input variant="fill"` 底色会自动跟卡片配好(问题卡片 #17191A、选项卡片 #242628),不用自己改。
+- 问题类型:只读的 fill Input 套一层 `Dropdown matchWidth`,菜单用默认的 Regular(`mode` 不传,无勾选标记),宽度和输入框一样。点开时右侧箭头朝上,整个框都能点。输入框只读,键盘 Enter / 空格打开需要自己加 `onKeyDown`(playground 的写法可参考)。
+- 选项卡片的 × 是小号 Subtle Grey 图标按钮:默认 #AAAAAA 无底色,悬停灰底 + #F2F2F2。
 
 ## 4 · 状态
 
@@ -159,7 +170,9 @@ import {
 |---|---|---|
 | 工作流标签 | 未选中 #8894AE · 选中 #FFFFFF,下方 24×2 蓝色发光条 | — |
 | 工具栏图标按钮 | #F2F2F2 | #FFFFFF |
-| 帧标签行按钮(锁 / 眼 / 删) | 隐藏;行悬停时出现,#AAAAAA 无底色 | 灰底 + 图标变亮;删除图标变红 #D44D64 |
+| 帧标签行按钮(锁 / 眼 / 删) | 隐藏;行悬停时滑出(0.2 秒),#AAAAAA 无底色 | 灰底 + 图标变亮;删除图标变红 #D44D64 |
+| 选项卡片 × | #AAAAAA 无底色(Subtle Grey 小号) | 灰底 + #F2F2F2 |
+| 问题类型箭头 | 朝下 | 菜单打开时朝上 |
 | 问题卡片删除按钮 | 隐藏;标题行悬停时出现,#AAAAAA | 灰底 + 红色 #D44D64 |
 | 问题卡片箭头 | 展开朝下 | 收起时旋转到朝右 |
 | 新增问题加号 | #F2F2F2 无底色 | 灰底 |
@@ -228,7 +241,7 @@ import {
 | `SidePanelExpandItem` | `label` | `ReactNode` | 必填,上方标题 |
 | | `extra` | `ReactNode` | 标题行右侧(新增选项按钮) |
 | `SidePanelOption` | `name` | `ReactNode` | 必填,选项名 |
-| | `onRemove` | `() => void` | × 按钮;不传就不显示 |
+| | `onRemove` | `() => void` | × 按钮(小号 Subtle Grey);不传就不显示 |
 | | `onAddChild` | `() => void` | 「添加子问题」链接;不传就不显示 |
 | | `addChildText` | `ReactNode` | 默认 `'添加子问题'` |
 | `SidePanelAdd` | `text` | `ReactNode` | 默认 `'新增问题'` |
@@ -241,12 +254,13 @@ import {
 
 - 外壳:内边距 16。workflow 子元素间距 16,内容区间距 12;tool / config 子元素间距 20,config 内容区间距 12。
 - 工作流标签:每个宽 56、文字居中,间距 20;蓝条 24×2,渐变 rgba(44,134,254,.8)→#006CFF,6px 发光。
-- 团队行:高 24 · 头像 20×20 圆 · 头像与名字间距 8 · 减号按钮 24×24。
+- 团队行:高 24 · 头像 20×20 圆 · 头像与名字间距 8 · 减号按钮 24×24。标题行加号按钮 24×24、图标 11×11,与减号右对齐。
 - 工具栏:Switcher 高 26(选项高 18,内边距 4×16);图标按钮 16×16,间距 6。
-- 帧标签行:高 36 · 内边距 8 · 圆角 8 · #101112 · 1px #242628;类型图标 12×12;悬停按钮 20×20、图标 13×13、间距 4。
+- 帧标签行:高 36 · 内边距 8 · 圆角 8 · #101112 · 1px #242628;类型图标 12×12;悬停按钮 20×20、图标 13×13、间距 4,三个共宽 68,滑出 / 收回 0.2 秒。
 - 节点组:标题行高 36 · #17191A;内容区内边距 8 · #101112;每项内边距 6×8 · 圆角 8 · 底色 #17191A · 无描边。
 - 问题卡片:标题行高 36 · 内边距 8×12 · #17191A;内容区内边距 8 · 间距 12 · #101112;箭头 14×14。
 - 新增问题行:高 32 · 内边距 6×12 · 圆角 8;加号按钮 16×16、图标 11×11。
+- 选项卡片:内边距 6×8 · 圆角 8 · #17191A;× 按钮 24×24(四边 -2 外边距,行高仍是 20)、图标 12×12。
 
 ## 7 · 不要这样用
 

@@ -5,6 +5,7 @@ import {
   Button,
   Checkbox,
   DotsIcon,
+  Dropdown,
   Field,
   FunnelOutlineIcon,
   Input,
@@ -71,7 +72,7 @@ function TeamConfig({ teams, onRemove }: { teams: string[]; onRemove?: (i: numbe
     <>
       <SidePanelTitleRow
         title={`已添加团队（${teams.length}/60）`}
-        extra={<Button variant="ghost" iconOnly icon={<PlusSmallIcon />} aria-label="添加团队" />}
+        extra={<Button variant="ghost" size="small" iconOnly icon={<PlusSmallIcon />} aria-label="添加团队" />}
       />
       <Search placeholder="搜索团队" style={{ width: '100%' }} />
       {teams.map((name, i) => (
@@ -86,6 +87,31 @@ const DELETE_ALL = (onClick?: () => void) => (
     <span style={{ color: '#D44D64' }}>全部删除</span>
   </Button>
 );
+
+const QUESTION_TYPES = ['单选', '多选', '填空'];
+
+// Regular menu (no check mark) as wide as the box; picking a row writes it into the box.
+function QuestionType() {
+  const [type, setType] = useState(QUESTION_TYPES[0]);
+  return (
+    <Dropdown
+      matchWidth
+      menu={{
+        items: QUESTION_TYPES.map((t) => ({ key: t, label: t })),
+        onItemClick: (key) => setType(String(key)),
+      }}
+    >
+      <Input
+        variant="fill"
+        readOnly
+        value={type}
+        suffix={<ArrowDownIcon />}
+        // a read-only input does not click on Enter / Space like a button does
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), e.currentTarget.click())}
+      />
+    </Dropdown>
+  );
+}
 
 function ConfigBody({ questions, setQuestions }: { questions: string[]; setQuestions?: (q: string[]) => void }) {
   return (
@@ -108,7 +134,7 @@ function ConfigBody({ questions, setQuestions }: { questions: string[]; setQuest
             <Input variant="fill" placeholder="请输入" />
           </SidePanelExpandItem>
           <SidePanelExpandItem label="问题类型">
-            <Input variant="fill" defaultValue="单选" suffix={<ArrowDownIcon />} />
+            <QuestionType />
           </SidePanelExpandItem>
           <SidePanelExpandItem
             label="选项"
