@@ -192,31 +192,38 @@ export function SidePanelDemo() {
 
         <h2>工具内（276×860）</h2>
         <p className="sub">
-          顶部 Switcher(标注/修订) + 4 个 16×16 图标按钮 · 帧标签列表(悬停显示 锁/眼/删,删除悬停变红) · 底部节点组卡片
+          顶部 Switcher(标注/修订) + 4 个 16×16 图标按钮 · 标注=帧标签列表(鼠标移到行最右侧才滑出 锁/眼/删,删除悬停变红) · 修订=节点组卡片(每项悬停变 #242628)
         </p>
         <div className="row">
           <div className="col">
-            <div className="cl">#2 固定为悬停态(对照 Figma)</div>
-            <ToolPanel hoverIndex={2} />
+            <div className="cl">标注(第 2 行固定为悬停态)</div>
+            <ToolPanel mode="标注" hoverIndex={2} />
           </div>
           <div className="col">
-            <div className="cl">交互：悬停任意行出按钮 · 点删除移除该行 · 当前:{mode}</div>
+            <div className="cl">修订</div>
+            <ToolPanel mode="修订" />
+          </div>
+          <div className="col">
+            <div className="cl">交互：切换标注/修订 · 移到行最右侧出按钮 · 点删除移除该行</div>
             <SidePanel kind="tool" style={{ height: 860 }}>
               <SidePanelToolbar options={['标注', '修订']} value={mode} onChange={setMode} actions={TOOL_ACTIONS} />
-              <SidePanelList>
-                {labels.map((n) => (
-                  <SidePanelLabel
-                    key={n}
-                    index={n}
-                    name="标签名称"
-                    frame={`第${n}帧`}
-                    onLock={() => toast.info(`锁定 #${n}`)}
-                    onHide={() => toast.info(`隐藏 #${n}`)}
-                    onDelete={() => setLabels(labels.filter((x) => x !== n))}
-                  />
-                ))}
-              </SidePanelList>
-              <NodeGroup />
+              {mode === '标注' ? (
+                <SidePanelList>
+                  {labels.map((n) => (
+                    <SidePanelLabel
+                      key={n}
+                      index={n}
+                      name="标签名称"
+                      frame={`第${n}帧`}
+                      onLock={() => toast.info(`锁定 #${n}`)}
+                      onHide={() => toast.info(`隐藏 #${n}`)}
+                      onDelete={() => setLabels(labels.filter((x) => x !== n))}
+                    />
+                  ))}
+                </SidePanelList>
+              ) : (
+                <NodeGroup />
+              )}
             </SidePanel>
           </div>
         </div>
@@ -272,26 +279,30 @@ function NodeGroup() {
   );
 }
 
-function ToolPanel({ hoverIndex }: { hoverIndex: number }) {
+// 标注 tab = frame-label list, 修订 tab = node group. `hoverIndex` pins one row in the hover state.
+function ToolPanel({ mode, hoverIndex }: { mode: '标注' | '修订'; hoverIndex?: number }) {
   const noop = () => {};
   return (
     <SidePanel kind="tool" style={{ height: 860 }}>
-      <SidePanelToolbar options={['标注', '修订']} actions={TOOL_ACTIONS} />
-      <SidePanelList>
-        {[1, 2, 3, 4].map((n) => (
-          <SidePanelLabel
-            key={n}
-            index={n}
-            name="标签名称"
-            frame="第n帧"
-            className={n === hoverIndex ? 'is-hover' : undefined}
-            onLock={noop}
-            onHide={noop}
-            onDelete={noop}
-          />
-        ))}
-      </SidePanelList>
-      <NodeGroup />
+      <SidePanelToolbar options={['标注', '修订']} value={mode} actions={TOOL_ACTIONS} />
+      {mode === '标注' ? (
+        <SidePanelList>
+          {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+            <SidePanelLabel
+              key={n}
+              index={1}
+              name="标签名称"
+              frame="第n帧"
+              className={n === hoverIndex ? 'is-hover' : undefined}
+              onLock={noop}
+              onHide={noop}
+              onDelete={noop}
+            />
+          ))}
+        </SidePanelList>
+      ) : (
+        <NodeGroup />
+      )}
     </SidePanel>
   );
 }

@@ -252,26 +252,30 @@
 .m-spcfg__optitle .m-btn__icon { width: 14px; height: 14px; }
 /* in-tool switcher items (inline min-width:0; padding:4px 16px; height:18px) */
 .m-sptool__tabrow .m-switcher__item { min-width: 0; padding: 4px 16px; height: 18px; }
-/* label row: lock / eye / trash slide in on hover and replace the frame text.
+/* label row: lock / eye / trash slide in and replace the frame text. SidePanelLabel adds .is-hover
+   only while the pointer is over the right end of the row (not the whole row).
    Animated both ways: the buttons grow from 0 to 68 (3×20 + 2×4) so the label shrinks smoothly,
    the frame text collapses and fades. The -4px margins cancel the flex gap while collapsed.
    visibility keeps the hidden buttons out of the tab order; it flips after the collapse ends. */
 .m-sptool__rowwrap .m-sptool__rowbtns {
   max-width: 0; margin-left: -4px; opacity: 0; overflow: hidden; visibility: hidden;
-  transition: max-width .2s ease, margin-left .2s ease, opacity .15s ease, visibility 0s linear .2s;
+  transition: max-width .3s ease, margin-left .3s ease, opacity .2s ease, visibility 0s linear .3s;
 }
-.m-sptool__rowwrap:hover .m-sptool__rowbtns, .m-sptool__rowwrap.is-hover .m-sptool__rowbtns {
+.m-sptool__rowwrap.is-hover .m-sptool__rowbtns {
   max-width: 68px; margin-left: 0; opacity: 1; visibility: visible;
-  transition: max-width .2s ease, margin-left .2s ease, opacity .15s ease .05s, visibility 0s;
+  transition: max-width .3s ease, margin-left .3s ease, opacity .2s ease .08s, visibility 0s;
 }
 .m-sptool__rowwrap .m-splabel__frame {
   max-width: 60px; overflow: hidden; white-space: nowrap;
-  transition: max-width .2s ease, margin-right .2s ease, opacity .15s ease;
+  transition: max-width .3s ease, margin-right .3s ease, opacity .2s ease;
 }
-.m-sptool__rowwrap:hover .m-splabel__frame, .m-sptool__rowwrap.is-hover .m-splabel__frame { max-width: 0; margin-right: -4px; opacity: 0; }
+.m-sptool__rowwrap.is-hover .m-splabel__frame { max-width: 0; margin-right: -4px; opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .m-sptool__rowwrap .m-sptool__rowbtns, .m-sptool__rowwrap .m-splabel__frame { transition: none; }
 }
+/* node-group item (修订 tab): #17191A → #242628 on hover */
+.m-spnode__item { transition: background .12s ease; }
+.m-spnode__item:hover, .m-spnode__item.is-hover { background: var(--molar-system-neutral-background-4); }
 /* expand group: clicking the head toggles the body; the caret points right while closed */
 .m-spcfg__exhead { cursor: pointer; }
 .m-spcfg__exhead-caret { transition: transform .12s ease; }

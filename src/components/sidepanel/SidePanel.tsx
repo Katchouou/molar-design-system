@@ -181,6 +181,10 @@ export function SidePanelList({ className, ...rest }: SidePanelListProps) {
   return <div className={cx('m-sptool__list', className)} {...rest} />;
 }
 
+// lock / eye / trash (3×20 + 2×4) + the gap before them: the buttons show only while the
+// pointer is over this right end of the row, which is also where they appear.
+const LABEL_HOT_ZONE = 72;
+
 export function SidePanelLabel({
   index,
   name,
@@ -190,11 +194,27 @@ export function SidePanelLabel({
   onHide,
   onDelete,
   className,
+  onMouseMove,
+  onMouseLeave,
   ...rest
 }: SidePanelLabelProps) {
   const hasActions = onLock != null || onHide != null || onDelete != null;
+  const [hot, setHot] = useState(false);
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    onMouseMove?.(e);
+    if (hasActions) setHot(e.clientX >= e.currentTarget.getBoundingClientRect().right - LABEL_HOT_ZONE);
+  };
+  const handleMouseLeave = (e: MouseEvent<HTMLDivElement>) => {
+    onMouseLeave?.(e);
+    setHot(false);
+  };
   return (
-    <div className={cx('m-sptool__rowwrap', className)} {...rest}>
+    <div
+      className={cx('m-sptool__rowwrap', hot && 'is-hover', className)}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      {...rest}
+    >
       <div className="m-splabel">
         <div className="m-splabel__content">
           <span className="m-splabel__iconframe">{icon ?? <ClipboardIcon />}</span>

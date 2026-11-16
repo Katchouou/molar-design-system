@@ -104,26 +104,32 @@ import {
       { key: 'more', icon: <DotsIcon />, label: '更多' },
     ]}
   />
-  <SidePanelList>
-    {labels.map((l) => (
-      <SidePanelLabel
-        key={l.id}
-        index={l.no}
-        name={l.name}
-        frame={`第${l.frame}帧`}
-        onLock={() => lock(l.id)}
-        onHide={() => hide(l.id)}
-        onDelete={() => remove(l.id)}
-      />
-    ))}
-  </SidePanelList>
-  <SidePanelNodeGroup caption="节点：整数团队123验收" title="标签/组">
-    <SidePanelNodeItem index={1} name="标签名称" frame="第n帧" reason="判错原因：场景判断需要修订" />
-  </SidePanelNodeGroup>
+  {mode === '标注' ? (
+    <SidePanelList>
+      {labels.map((l) => (
+        <SidePanelLabel
+          key={l.id}
+          index={l.no}
+          name={l.name}
+          frame={`第${l.frame}帧`}
+          onLock={() => lock(l.id)}
+          onHide={() => hide(l.id)}
+          onDelete={() => remove(l.id)}
+        />
+      ))}
+    </SidePanelList>
+  ) : (
+    <SidePanelNodeGroup caption="节点：整数团队123验收" title="标签/组">
+      <SidePanelNodeItem index={1} name="标签名称" frame="第n帧" reason="判错原因：场景判断需要修订" />
+    </SidePanelNodeGroup>
+  )}
 </SidePanel>
 ```
 
-- 悬停一行帧标签时,右侧的锁定 / 隐藏 / 删除按钮滑出,标签框同时缩窄,「第n帧」文字淡出;移开时反过来收回(0.2 秒)。系统开了「减少动态效果」时直接切换。只显示传了回调的按钮,都不传就不出现。
+- 标注 / 修订两个 Tab 下面放的东西不同:标注放 `SidePanelList` 帧标签列表,修订放 `SidePanelNodeGroup` 节点组卡片。根据 Switcher 的 `value` 自己切换。
+- 帧标签行默认只显示「#1 标签名称 · 第n帧 · 圆圈」。鼠标移到这一行的**最右侧**(按钮出现的那 72px)时,锁定 / 隐藏 / 删除按钮才滑出,标签框同时缩窄,「第n帧」文字淡出;鼠标移回左边或离开这一行时收回(0.3 秒)。系统开了「减少动态效果」时直接切换。只显示传了回调的按钮,都不传就不出现。
+- 要固定显示悬停态(比如做截图对照),给 `SidePanelLabel` 传 `className="is-hover"`。
+- 修订 Tab 的节点组每一项悬停时底色从 #17191A 变成 #242628。
 
 ### 工具配置
 
@@ -170,7 +176,8 @@ import {
 |---|---|---|
 | 工作流标签 | 未选中 #8894AE · 选中 #FFFFFF,下方 24×2 蓝色发光条 | — |
 | 工具栏图标按钮 | #F2F2F2 | #FFFFFF |
-| 帧标签行按钮(锁 / 眼 / 删) | 隐藏;行悬停时滑出(0.2 秒),#AAAAAA 无底色 | 灰底 + 图标变亮;删除图标变红 #D44D64 |
+| 帧标签行按钮(锁 / 眼 / 删) | 隐藏;鼠标移到行最右侧时滑出(0.3 秒),#AAAAAA 无底色 | 灰底 + 图标变亮;删除图标变红 #D44D64 |
+| 节点组每一项(修订) | #17191A | #242628 |
 | 选项卡片 × | #AAAAAA 无底色(Subtle Grey 小号) | 灰底 + #F2F2F2 |
 | 问题类型箭头 | 朝下 | 菜单打开时朝上 |
 | 问题卡片删除按钮 | 隐藏;标题行悬停时出现,#AAAAAA | 灰底 + 红色 #D44D64 |
@@ -216,9 +223,9 @@ import {
 | `SidePanelList` | `children` | `ReactNode` | SidePanelLabel,纵向间距 12 |
 | `SidePanelLabel` | `index` | `ReactNode` | 必填,显示为 `#index` |
 | | `name` | `ReactNode` | 必填,标签名(过长省略) |
-| | `frame` | `ReactNode` | 右侧帧数文字,悬停时隐藏 |
+| | `frame` | `ReactNode` | 右侧帧数文字,按钮滑出时隐藏 |
 | | `icon` | `ReactNode` | 12×12 类型图标,默认剪贴板 |
-| | `onLock` / `onHide` / `onDelete` | `() => void` | 悬停按钮:锁定 / 隐藏 / 删除;不传就不显示 |
+| | `onLock` / `onHide` / `onDelete` | `() => void` | 行最右侧悬停时出现的按钮:锁定 / 隐藏 / 删除;不传就不显示 |
 | `SidePanelNodeGroup` | `title` | `ReactNode` | 必填,卡片标题(标签/组) |
 | | `caption` | `ReactNode` | 卡片上方 10px 灰字 |
 | | `icon` | `ReactNode` | 标题图标,默认剪贴板 |
@@ -256,7 +263,7 @@ import {
 - 工作流标签:每个宽 56、文字居中,间距 20;蓝条 24×2,渐变 rgba(44,134,254,.8)→#006CFF,6px 发光。
 - 团队行:高 24 · 头像 20×20 圆 · 头像与名字间距 8 · 减号按钮 24×24。标题行加号按钮 24×24、图标 11×11,与减号右对齐。
 - 工具栏:Switcher 高 26(选项高 18,内边距 4×16);图标按钮 16×16,间距 6。
-- 帧标签行:高 36 · 内边距 8 · 圆角 8 · #101112 · 1px #242628;类型图标 12×12;悬停按钮 20×20、图标 13×13、间距 4,三个共宽 68,滑出 / 收回 0.2 秒。
+- 帧标签行:高 36 · 内边距 8 · 圆角 8 · #101112 · 1px #242628;类型图标 12×12;悬停按钮 20×20、图标 13×13、间距 4,三个共宽 68;触发区是行最右侧 72(68 + 间距 4);滑出 / 收回 0.3 秒。
 - 节点组:标题行高 36 · #17191A;内容区内边距 8 · #101112;每项内边距 6×8 · 圆角 8 · 底色 #17191A · 无描边。
 - 问题卡片:标题行高 36 · 内边距 8×12 · #17191A;内容区内边距 8 · 间距 12 · #101112;箭头 14×14。
 - 新增问题行:高 32 · 内边距 6×12 · 圆角 8;加号按钮 16×16、图标 11×11。
@@ -265,6 +272,7 @@ import {
 ## 7 · 不要这样用
 
 - 不要在 workflow 外壳里放 `SidePanelToolbar`,也不要在 tool 外壳里传 `tabs`。每种外壳的顶部是固定的。
-- 帧标签行不要常驻显示锁 / 眼 / 删按钮,Figma 规定只在悬停时出现。
+- 帧标签行不要常驻显示锁 / 眼 / 删按钮,只在鼠标移到行最右侧时出现。
+- 不要把帧标签列表和节点组放在同一个 Tab 下,标注只放列表,修订只放节点组。
 - 「全部删除」这类危险操作放 `footer` 贴底,不要夹在列表中间。
 - 不要自己改面板宽度,三种外壳的宽度来自 Figma,工具区布局按这些宽度排。

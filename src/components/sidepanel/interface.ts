@@ -73,14 +73,15 @@ export interface SidePanelToolbarProps extends Omit<HTMLAttributes<HTMLDivElemen
 export type SidePanelListProps = HTMLAttributes<HTMLDivElement>;
 
 /**
- * Frame-label row (#1 标签名称 · 第n帧). While hovering, the lock / eye / trash buttons
- * whose callbacks are given appear on the right and the frame text is hidden.
+ * Frame-label row (#1 标签名称 · 第n帧). While the pointer is over the right end of the row
+ * (the 72px where they appear), the lock / eye / trash buttons whose callbacks are given slide in
+ * and the frame text is hidden. `className="is-hover"` forces that state.
  */
 export interface SidePanelLabelProps extends HTMLAttributes<HTMLDivElement> {
   /** Shown as `#index`. */
   index: ReactNode;
   name: ReactNode;
-  /** Right text, e.g. `'第3帧'`. Hidden while hovering. */
+  /** Right text, e.g. `'第3帧'`. Hidden while the buttons show. */
   frame?: ReactNode;
   /** 12×12 type icon. Default: clipboard. */
   icon?: ReactNode;
