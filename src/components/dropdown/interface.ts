@@ -52,7 +52,11 @@ export type MenuItem = MenuOptionItem | MenuGroupItem | MenuDividerItem | MenuAc
  */
 export type MenuMode = 'none' | 'single' | 'multiple';
 
-/** Search row background: Outline #17191A / Fill #0B0D0E (sunken). */
+/**
+ * Panel style with a search row:
+ *   outline → panel #0B0D0E, search #0B0D0E, dividers #242628
+ *   fill    → panel #242628, search #17191A, dividers #323638
+ */
 export type MenuSearchVariant = 'outline' | 'fill';
 
 export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {

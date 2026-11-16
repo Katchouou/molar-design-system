@@ -217,7 +217,7 @@ export const Menu = forwardRef<HTMLDivElement, MenuInternalProps>(function Menu(
   return (
     <div
       ref={rootRef}
-      className={cx('m-menu', 'm-menu--panel', !searchVariant && maxHeight != null && 'm-menu__scroll', className)}
+      className={cx('m-menu', 'm-menu--panel', searchVariant && `m-menu--${searchVariant}`, !searchVariant && maxHeight != null && 'm-menu__scroll', className)}
       style={!searchVariant ? { ...scrollStyle, ...style } : style}
       role={mode === 'none' ? 'menu' : 'listbox'}
       aria-multiselectable={mode === 'multiple' || undefined}

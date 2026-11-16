@@ -88,7 +88,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 |---|---|---|
 | 选项 | `{ key, label, icon?, indent?, disabled? }` | 高 32,静止 #AAAAAA,悬停底色 rgba(136,148,174,.1) + #F2F2F2,禁用 #5C5C63 |
 | 分组 | `{ type: 'group', key, label, children: [...] }` | 组标题高 24,#8894AE,点击折叠 / 展开 |
-| 分隔线 | `{ type: 'divider' }` | 1px #242628,上下 4px |
+| 分隔线 | `{ type: 'divider' }` | 1px #242628(Fill 面板 #323638),上下 4px |
 | 文字按钮 | `{ type: 'action', key, label, onClick }` | 高 28,#51A2FF,默认带加号图标,如"+ 新建任务";不参与选择 |
 
 `mode` 决定选中怎么显示:
@@ -99,7 +99,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | `single` | Single | 右侧对勾 | 关闭 |
 | `multiple` | Multi | 左侧复选框 | 不关闭 |
 
-`search`:`true` 或 `'outline'` 为 #17191A 底的搜索行,`'fill'` 为 #0B0D0E 下沉底。搜不到时显示"无匹配结果"。
+`search`:`true` 或 `'outline'` 为 Outline 面板(容器 #0B0D0E,搜索行 #0B0D0E,分隔线 #242628);`'fill'` 为 Fill 面板(容器 #242628,搜索行 #17191A,分隔线 #323638)。搜不到时显示"无匹配结果"。
 
 ## 4 · API
 
@@ -155,7 +155,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 
 **Select 触发器**:高 32 · 内边距 6×12 · 底色 #101112 · 边框 #242628 · 圆角 8 · 字号 12。悬停边框 #51A2FF 50%,打开时 #006AFF 80%,箭头 16×16 #8894AE 旋转 180°。占位 #5C5C63。
 
-**菜单**:内边距 4 · 项间距 2 · 圆角 8 · 阴影 0 4 8.3 rgba(85,90,102,.08) · 最小宽 180。普通菜单底色 #101112;带搜索的面板底色 #242628。选项高 32 · 内边距 8×12 · 圆角 8 · 图标与文字间距 10;二级缩进左内边距 32。搜索行高 32,放大镜 14×14。
+**菜单**:内边距 4 · 项间距 2 · 圆角 8 · 1px #242628 内描边 · 无阴影 · 最小宽 180。Regular / Fill 容器底色 #242628,Outline 容器底色 #0B0D0E。选项高 32 · 内边距 8×12 · 圆角 8 · 图标与文字间距 10;二级缩进左内边距 32。搜索行高 32,放大镜 14×14。
 
 ## 6 · 不要这样用
 

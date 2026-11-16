@@ -172,16 +172,16 @@ export function DropdownDemo() {
         <h2>应用示例 Application Example（三种容器，取自节点 2099:18794）</h2>
         <div className="examples">
           <div className="excol">
-            <div className="exh">Outline（搜索框 #17191A）</div>
+            <div className="exh">Outline（容器 #0B0D0E · 搜索框 #0B0D0E · 分隔线 #242628）</div>
             <Menu style={{ width: 424 }} mode="single" defaultSelectedKeys={['a2']} search="outline" items={PANEL_ITEMS} />
           </div>
           <div className="excol">
-            <div className="exh">Fill（搜索框 #0B0D0E 下沉）</div>
+            <div className="exh">Fill（容器 #242628 · 搜索框 #17191A · 分隔线 #323638）</div>
             <Menu style={{ width: 424 }} mode="single" defaultSelectedKeys={['a2']} search="fill" items={PANEL_ITEMS} />
           </div>
           <div className="excol">
-            <div className="exh">Regular（纯列表 160 宽）</div>
-            <Menu style={{ width: 160 }} mode="single" defaultSelectedKeys={['r2']} items={REGULAR_ITEMS} />
+            <div className="exh">Regular（纯列表 160 宽 · 容器 #242628）</div>
+            <Menu style={{ width: 160, minWidth: 160 }} mode="single" defaultSelectedKeys={['r2']} items={REGULAR_ITEMS} />
           </div>
         </div>
       </div>
