@@ -13,6 +13,7 @@ import {
   ToolPlaced,
   ToolContainerIcon,
   ToolDownloadIcon,
+  ToolHeader,
   ToolItem,
   Toolbar,
   ToolTypeAudioIcon,
@@ -215,6 +216,39 @@ function EditPage({ seed }: { seed: ToolCanvasColumn[] }) {
   );
 }
 
+function ToolHeaderLive() {
+  const [tab, setTab] = useState('填充');
+  const [preview, setPreview] = useState(false);
+  const [log, setLog] = useState('—');
+  return (
+    <>
+      <div className="demo-toolhdr-scroll">
+        <ToolHeader
+          style={{ width: 1400 }}
+          title="问卷设置"
+          tabs={['填充', '瀑布']}
+          activeTab={tab}
+          onTabChange={(k) => {
+            setTab(k);
+            setLog(`切换到「${k}」`);
+          }}
+          onBack={() => setLog('点击「返回」')}
+          onAction={(k) => setLog(`点击操作 ${k}`)}
+          preview={preview}
+          onPreviewChange={(v) => {
+            setPreview(v);
+            setLog(v ? '预览 开' : '预览 关');
+          }}
+          onPrimaryClick={() => setLog('点击「应用布局」')}
+        />
+      </div>
+      <div className="cl" style={{ marginTop: 8 }}>
+        当前：{tab} · 预览 {preview ? '开' : '关'} · 最近操作：{log}
+      </div>
+    </>
+  );
+}
+
 export function ToolDemo() {
   const [active, setActive] = useState<Key>('container');
 
@@ -361,6 +395,13 @@ export function ToolDemo() {
             <AVPlayer type="video" name="Video_1" src="/media/sample-video.mp4" />
           </div>
         </div>
+
+        <h2>Tool Header 工具栏（1400×52）</h2>
+        <p className="sub">
+          #17191A · r16 · pad 12×20 · 左：返回(#8894AE 箭头 + #F2F2F2) | 标题 #FFF + 填充/瀑布切换（#101112 底、选中 #242628）·
+          右：上传 / 下载 / 重置(12) / 删除 图标按钮 #AAAAAA | 预览开关（#242628 r8）+ 应用布局主按钮 #006AFF
+        </p>
+        <ToolHeaderLive />
 
         <h2>编辑页 · 拖放（Toolbar + ToolCanvas + 组件设置）</h2>
         <p className="sub">

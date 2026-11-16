@@ -185,4 +185,12 @@ export type {
 export { AVPlayer } from './components/avplayer';
 export type { AVPlayerProps, AVPlayerType } from './components/avplayer';
 
+export { ToolHeader } from './components/toolheader';
+export type {
+  ToolHeaderProps,
+  ToolHeaderTab,
+  ToolHeaderAction,
+  ToolHeaderDefaultActionKey,
+} from './components/toolheader';
+
 export * from './icons';
