@@ -1,10 +1,10 @@
 /* ---------- Date picker (2177:34705): calendar card, bg #242628 throughout ----------
    3 stacked sections: Header (h48 pad16) · Body (pad16) · Footer (h48 pad16×6, top 1px stroke).
-   Day view 312 wide; Month view 280 wide. */
+   Day view 312 wide; Month view 280 wide. Radius 8 on all four corners (header 8/8/0/0 + footer 0/0/8/8 in Figma). */
 .m-datepicker {
   display: inline-flex; flex-direction: column;
   background: var(--molar-system-neutral-background-4); /* #242628 */
-  width: 312px; box-sizing: border-box;
+  width: 312px; box-sizing: border-box; border-radius: 8px;
 }
 .m-datepicker--month { width: 280px; }
 /* Header: nav arrows (left group / title / right group), space-between */
@@ -111,8 +111,8 @@
 .m-dp__btn--confirm { background: var(--system-brand-background-primary); } /* #006AFF */
 
 /* ---------- React additions: DateRangePicker trigger + popover (not a Figma component) ----------
-   Empty (Figma input 2038:3503): hug width (120 with 选择日期), calendar 14 · placeholder #8894AE · chevron 14,
-   pad 12 (stroke inside), gap 8. With a value (measured from the design screenshots): 220 wide, gap 7,
+   Empty (Figma input 2038:3503): 136 wide like Filter Default (grows for a longer placeholder),
+   calendar 14 · placeholder #8894AE (fills) · chevron 14 on the right edge, pad 12 (stroke inside), gap 8. With a value (measured from the design screenshots): 220 wide, gap 7,
    calendar 14 · start date · → 10 · end date · clear chip 14 (only on hover).
    Both 34 high, bg #0B0D0E, r8, no border at rest, hover border #51A2FF@.5, open border #006AFF@.8
    (same states as Filter / Select). */
@@ -124,7 +124,7 @@
   font-size: 12px; line-height: 18px; color: var(--molar-system-neutral-foreground-2);
   cursor: pointer; outline: none; transition: border-color .12s ease;
 }
-.m-daterange.is-empty { width: max-content; min-width: 120px; gap: 8px; }
+.m-daterange.is-empty { width: max-content; min-width: 136px; gap: 8px; }
 .m-daterange.is-empty .m-daterange__text { flex: 1; } /* Value is FILL: chevron sits on the right edge */
 .m-daterange:hover, .m-daterange:focus-visible { border-color: var(--system-brand-stroke-focus); }  /* #51A2FF@.5 */
 .m-daterange.is-open { border-color: var(--system-brand-background-selected-control); }            /* #006AFF@.8 */

@@ -1,6 +1,6 @@
 /* ============================================================
    FILTER — exact replica (comp set 2081:7611)
-   Default(150×32: icon + label + caret) · Multi Group(84×32: icon + label + count)
+   Default(136×32: icon + label + caret) · Multi Group(84×32: icon + label + count)
    bg #0B0D0E r8 pad 7×12 gap6, text #8894AE.
    Rest(no border)/Hover(#51A2FF@.5)/Active(#006AFF@.8)/Selected(border #51A2FF@.5 + all #51A2FF)/Disable(.4)
    ============================================================ */
@@ -11,8 +11,8 @@
   font-size: 12px; line-height: 18px; color: var(--molar-system-neutral-foreground-4); /* #8894AE */
   cursor: pointer; transition: border-color .12s ease, color .12s ease;
 }
-/* Default (select) type: fixed 150 wide, label left + caret pushed right */
-.m-filter--default { width: 150px; }
+/* Default (select) type: fixed 136 wide (Figma 2094:1288), label left + caret pushed right */
+.m-filter--default { width: 136px; }
 .m-filter--default .m-filter__label { flex: 1; min-width: 0; text-align: left; }
 /* Multi Group type: fixed 84 wide */
 .m-filter--multi { width: 84px; }

@@ -66,7 +66,7 @@ FilterPanel 的行为:
 
 | `type` | Figma Type | 宽 | 内容 |
 |---|---|---|---|
-| `default`(默认) | Default | 150 | 图标 + 文字(默认"选择")+ 右侧下拉箭头 |
+| `default`(默认) | Default | 136 | 图标 + 文字(默认"选择")+ 右侧下拉箭头 |
 | `multi` | Multi Group | 84 | 漏斗图标 + "筛选" + 条件数 |
 
 | 状态 | 怎么得到 | 样式 |

@@ -102,7 +102,7 @@ export function SearchFilterDemo() {
       <div className="wrap" id="ref-specimens">
         <h1>Search / Filter / Filter Group · 验收（2074:9531 / 2081:7611 / 2102:8609）</h1>
         <p className="sub">
-          Search 255×32 #0B0D0E · 清除叉号仅 Typing(有内容)出现,承载清空功能 · Filter Default 150固定/Multi 84 · 计数“1”仅 Selected 出现且 #51A2FF · Disable opacity .4
+          Search 255×32 #0B0D0E · 清除叉号仅 Typing(有内容)出现,承载清空功能 · Filter Default 136固定/Multi 84 · 计数“1”仅 Selected 出现且 #51A2FF · Disable opacity .4
         </p>
 
         <h2>Search 搜索框</h2>
@@ -127,7 +127,7 @@ export function SearchFilterDemo() {
           </tbody>
         </table>
 
-        <h2>Filter · Default 选择型（150）</h2>
+        <h2>Filter · Default 选择型（136）</h2>
         <div className="fgrid">
           <span className="fcl">Rest</span>
           <span className="fcol"><Filter /></span>

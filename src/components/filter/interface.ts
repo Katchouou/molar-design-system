@@ -3,7 +3,7 @@ import type { SelectOption } from '../dropdown';
 
 /**
  * Figma "Type" of the Filter component set (2081:7611):
- *   default → Default (150 wide: icon + label + caret, opens a list)
+ *   default → Default (136 wide: icon + label + caret, opens a list)
  *   multi   → Multi Group (84 wide: funnel + "筛选" + count, opens a FilterPanel)
  */
 export type FilterType = 'default' | 'multi';

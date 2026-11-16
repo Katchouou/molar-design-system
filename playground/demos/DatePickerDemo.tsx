@@ -15,7 +15,7 @@ function LiveExamples() {
   return (
     <div className="grid live">
       <div className="col">
-        <div className="cl">DateRangePicker · 未选时「选择日期」(120×34)，选定后显示起止日期 (220×34，悬停出现清除)</div>
+        <div className="cl">DateRangePicker · 未选时「选择日期」(136×34)，选定后显示起止日期 (220×34，悬停出现清除)</div>
         <DateRangePicker value={range} onChange={setRange} />
         <div className="cl">value: {range ? `${fmt(range[0])} → ${fmt(range[1])}` : 'null'}</div>
         <div className="cl">有值</div>
