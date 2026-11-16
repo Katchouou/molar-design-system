@@ -139,8 +139,8 @@ import {
   <Field label="名称"><Input placeholder="请输入" /></Field>
   <SidePanelDivider />
   <SidePanelToggle label="必填" defaultChecked />
-  {questions.map((q, i) => (
-    <SidePanelExpand key={q.id} title={q.title} onDelete={() => removeQuestion(i)}>
+  {flatQuestions.map((q) => (
+    <SidePanelExpand key={q.id} title={`Q${q.no} 未命名问题`} onDelete={() => removeQuestion(q.id)}>
       <SidePanelExpandItem label="问题">
         <Input variant="fill" placeholder="请输入" />
       </SidePanelExpandItem>
@@ -156,7 +156,7 @@ import {
         label="选项"
         extra={<Button variant="ghost" size="medium" icon={<PlusSmallIcon />}>新增选项</Button>}
       >
-        <SidePanelOption name="选项1" onRemove={removeOption} onAddChild={addChild}>
+        <SidePanelOption name="选项1" onRemove={removeOption} onAddChild={() => addChild(q.id)}>
           <Input variant="fill" placeholder="请输入" />
         </SidePanelOption>
       </SidePanelExpandItem>
@@ -166,6 +166,7 @@ import {
 </SidePanel>
 ```
 
+- 问题标题按编号写成「Q1 未命名问题」。「新增问题」在最后加一个同级问题(Q2、Q3…);选项里的「添加子问题」在这个问题下面加一个子问题(Q1.1、Q1.2…),子问题紧跟在父问题后面显示。删掉一个问题时它的子问题一起删,后面的编号顺延。编号由你的数据算出来传进 `title`,组件不管编号;上面的 `flatQuestions` 是把问题树按「父问题、它的子问题、下一个问题」展开后的列表,每项带编号 `no`(写法见 playground 的 `numbered()`)。
 - `SidePanelExpand` 点标题行(或 Tab 聚焦后按 Enter / 空格)展开 / 收起,默认展开。悬停标题行时出现删除按钮,点删除不会触发展开收起。
 - 卡片里的 `Input variant="fill"` 底色会自动跟卡片配好(问题卡片 #17191A、选项卡片 #242628),不用自己改。
 - 问题类型:只读的 fill Input 套一层 `Dropdown matchWidth`,菜单用默认的 Regular(`mode` 不传,无勾选标记),宽度和输入框一样。点开时右侧箭头朝上。点框里任何位置(文字、空白、右侧箭头)都能打开,再点一次收起;点外面、按 Esc、选中一项也会收起。输入框只读,键盘 Enter / 空格打开需要自己加 `onKeyDown`(playground 的写法可参考)。

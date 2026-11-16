@@ -114,7 +114,29 @@ function QuestionType() {
   );
 }
 
-function ConfigBody({ questions, setQuestions }: { questions: string[]; setQuestions?: (q: string[]) => void }) {
+// A question's 添加子问题 nests a new question under it; numbering follows the tree (Q1, Q1.1, Q1.2, Q2 …).
+type Question = { id: number; children: Question[] };
+
+let questionId = 1;
+const newQuestion = (): Question => ({ id: ++questionId, children: [] });
+
+// Display order: each question followed by its sub-questions
+function numbered(qs: Question[], prefix = ''): { q: Question; no: string }[] {
+  return qs.flatMap((q, i) => {
+    const no = prefix ? `${prefix}.${i + 1}` : `${i + 1}`;
+    return [{ q, no }, ...numbered(q.children, no)];
+  });
+}
+
+const removeQuestion = (qs: Question[], id: number): Question[] =>
+  qs.filter((q) => q.id !== id).map((q) => ({ ...q, children: removeQuestion(q.children, id) }));
+
+const addSubQuestion = (qs: Question[], id: number): Question[] =>
+  qs.map((q) =>
+    q.id === id ? { ...q, children: [...q.children, newQuestion()] } : { ...q, children: addSubQuestion(q.children, id) },
+  );
+
+function ConfigBody({ questions, setQuestions }: { questions: Question[]; setQuestions?: (q: Question[]) => void }) {
   return (
     <>
       <Field label="名称">
@@ -125,11 +147,11 @@ function ConfigBody({ questions, setQuestions }: { questions: string[]; setQuest
         <Input placeholder="请输入" suffix={<ArrowDownIcon />} />
       </Field>
       <SidePanelToggle label="必填" defaultChecked />
-      {questions.map((q, i) => (
+      {numbered(questions).map(({ q, no }) => (
         <SidePanelExpand
-          key={`${q}-${i}`}
-          title={q}
-          onDelete={() => setQuestions?.(questions.filter((_, j) => j !== i))}
+          key={q.id}
+          title={`Q${no} 未命名问题`}
+          onDelete={() => setQuestions?.(removeQuestion(questions, q.id))}
         >
           <SidePanelExpandItem label="问题">
             <Input variant="fill" placeholder="请输入" />
@@ -141,13 +163,17 @@ function ConfigBody({ questions, setQuestions }: { questions: string[]; setQuest
             label="选项"
             extra={<Button variant="ghost" size="medium" icon={<PlusSmallIcon />}>新增选项</Button>}
           >
-            <SidePanelOption name="选项1" onRemove={() => toast.info('删除选项1')} onAddChild={() => toast.info('添加子问题')}>
+            <SidePanelOption
+              name="选项1"
+              onRemove={() => toast.info('删除选项1')}
+              onAddChild={() => setQuestions?.(addSubQuestion(questions, q.id))}
+            >
               <Input variant="fill" placeholder="请输入" />
             </SidePanelOption>
           </SidePanelExpandItem>
         </SidePanelExpand>
       ))}
-      <SidePanelAdd onAdd={() => setQuestions?.([...questions, '未命名问题'])} />
+      <SidePanelAdd onAdd={() => setQuestions?.([...questions, newQuestion()])} />
     </>
   );
 }
@@ -156,7 +182,7 @@ function ConfigBody({ questions, setQuestions }: { questions: string[]; setQuest
 // SidePanel shell + pieces, plus live state (tab switching, remove team, add/delete question).
 export function SidePanelDemo() {
   const [teams, setTeams] = useState(['MooreData Product Team', 'MooreData Product Team']);
-  const [questions, setQuestions] = useState(['未命名问题']);
+  const [questions, setQuestions] = useState<Question[]>([{ id: 1, children: [] }]);
   const [mode, setMode] = useState('标注');
   const [labels, setLabels] = useState([1, 2, 3, 4]);
 
@@ -238,11 +264,11 @@ export function SidePanelDemo() {
           <div className="col">
             <div className="cl">对照 Figma</div>
             <SidePanel kind="config" title="组件设置" style={{ height: 796 }}>
-              <ConfigBody questions={['未命名问题']} />
+              <ConfigBody questions={[{ id: 1, children: [] }]} />
             </SidePanel>
           </div>
           <div className="col">
-            <div className="cl">交互：新增问题 / 删除问题 / 折叠({questions.length} 个问题)</div>
+            <div className="cl">交互：新增问题(Q2…) / 添加子问题(Q1.1…) / 删除问题 / 折叠({numbered(questions).length} 个问题)</div>
             <SidePanel kind="config" title="组件设置" style={{ minHeight: 796 }}>
               <ConfigBody questions={questions} setQuestions={setQuestions} />
             </SidePanel>
