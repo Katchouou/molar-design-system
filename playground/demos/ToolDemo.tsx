@@ -32,6 +32,7 @@ import type {
   ToolbarItem,
   ToolCanvasApi,
   ToolCanvasColumn,
+  ToolCanvasShortcut,
   ToolCanvasItem,
   ToolType,
 } from '../../src';
@@ -231,6 +232,14 @@ function updateItem(layout: ToolCanvasColumn[], key: string, patch: Partial<Tool
 }
 
 const TOOL_KEYS: string[] = ['text', 'image', 'audio', 'video', 'markdown', 'pdf'];
+const SHORTCUT_TIP: Record<ToolCanvasShortcut, (what: string) => [kind: 'success' | 'warning', text: string]> = {
+  copy: (w) => ['success', `已复制${w}`],
+  paste: (w) => ['success', `已粘贴${w}`],
+  'paste-empty': () => ['warning', '请先复制容器或组件'],
+  'paste-no-target': () => ['warning', '请选择粘贴目标'],
+  'paste-full': () => ['warning', '容器空间不足，无法粘贴组件'],
+};
+
 const LAYOUT_TIP = {
   fill: '已切换为填充模式：组件撑满容器、按比例分配高度，一屏内全部可见',
   waterfall: '已切换为瀑布模式：组件按内容高度自上而下堆叠，超出时容器内滚动',
@@ -314,6 +323,10 @@ function EditPage({ seed }: { seed: ToolCanvasColumn[] }) {
           onChange={setLayout}
           selectedKey={sel}
           onSelect={setSel}
+          onShortcut={(action, what) => {
+            const [kind, text] = SHORTCUT_TIP[action](what === 'container' ? '容器' : '组件');
+            toast[kind](text);
+          }}
         />
         <SidePanel kind="config" title={preview ? '浏览设置' : '组件设置'} style={{ height: 796 }}>
           {item ? (
@@ -554,6 +567,9 @@ export function ToolDemo() {
           填充：组件撑满容器、按比例分配高度，容器内不滚动，放不下时整页滚动；空间不足时拒绝插入 · 瀑布：组件按内容高度堆叠，超出时容器内滚动，
           顶部可调画布高度 1.0x–3.0x（每次 0.1，切回填充自动变 1.0，再切回瀑布恢复）、大于 1 时可点「适应」整体缩放到一屏 · 画布为空时垃圾桶和预览禁用 ·
           选中容器后点左侧组件 = 按顺序快捷添加到这个容器
+          <br />
+          快捷键（先点选画布上的组件 / 容器）：Delete / Backspace 删除 · Esc 取消选中 · Ctrl/⌘+C 复制 · Ctrl/⌘+V 粘贴到选中项后面 ·
+          点画布或页面空白处取消选中 · 滚动条不占宽度
         </p>
         <div className="sub2">有内容</div>
         <EditPage seed={SEED} />

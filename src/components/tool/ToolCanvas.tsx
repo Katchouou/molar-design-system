@@ -129,6 +129,22 @@ function slack(el: HTMLElement, min: number) {
   return el.getBoundingClientRect().height - Math.max(min, contentNeed(el));
 }
 
+/** Canvas the user last clicked into: page-level shortcuts (Delete, Esc, copy / paste) act on it only. */
+let activeCanvas: object | null = null;
+
+/** A drawn scrollbar thumb (the native bar is hidden so it never takes width from the columns). */
+interface Bar {
+  /** `'root'` = the canvas itself, else the key of the container whose body scrolls. */
+  id: string;
+  x: number;
+  y: number;
+  h: number;
+  trackH: number;
+}
+
+/** Ctrl / ⌘ + C copies here; Ctrl / ⌘ + V pastes a fresh copy (new keys and names). Shared by all canvases. */
+const clipboard: { node: ToolCanvasItem | ToolCanvasContainer | null; kind: 'item' | 'box' | null } = { node: null, kind: null };
+
 /** Drop `size` (a moved piece takes the default share in its new place). */
 function bare<T extends { size?: number }>(x: T): T {
   const { size: _size, ...rest } = x;
@@ -282,6 +298,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     onDragLeave,
     onDrop,
     onKeyDown,
+    onShortcut,
     ...rest
   },
   ref,
@@ -319,6 +336,10 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   // edge resize
   const [handles, setHandlesState] = useState<Handle[]>([]);
   const [layerH, setLayerH] = useState(0);
+  const [bars, setBars] = useState<Bar[]>([]);
+  const [dragBar, setDragBar] = useState<string | null>(null);
+  const barDrag = useRef<{ id: string; y: number; top: number } | null>(null);
+  const instance = useRef({});
   const handlesSig = useRef('[]');
   const [live, setLiveState] = useState<Record<string, number> | null>(null);
   const liveRef = useRef<Record<string, number> | null>(null);
@@ -345,6 +366,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   /** Click-select: also focus the canvas so Delete / Backspace act on this canvas only. */
   const pick = (key: string) => {
     select(key);
+    activeCanvas = instance.current;
     rootRef.current?.focus({ preventScroll: true });
   };
   // dragover fires every few ms: only re-render when the drop spot changes
@@ -610,6 +632,60 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     });
     return out;
   };
+  /** Scroll element behind a bar id. */
+  const scrollerOf = (id: string): HTMLElement | null => {
+    if (id === 'root') return rootRef.current;
+    return (elements().get(id)?.lastElementChild as HTMLElement | null) ?? null;
+  };
+  /** Thumbs for the canvas and every container body that overflows, in overlay coordinates. */
+  const measureBars = (): Bar[] => {
+    const root = rootRef.current;
+    if (!root) return [];
+    const c = canvasBox(root);
+    const out: Bar[] = [];
+    const add = (id: string, el: HTMLElement, x: number, y: number, h: number) => {
+      const sh = el.scrollHeight;
+      const ch = el.clientHeight;
+      if (sh <= ch + 1 || h <= 0) return;
+      const th = Math.max(24, Math.round((h * ch) / sh));
+      const ty = y + ((h - th) * el.scrollTop) / (sh - ch);
+      out.push({ id, x: Math.round(x), y: Math.round(ty), h: th, trackH: Math.round(h) });
+    };
+    // the canvas: along its right padding, over the visible part
+    add('root', root, root.clientWidth - 6, root.scrollTop + 2, root.clientHeight - 4);
+    for (const col of layout) {
+      for (const ctn of col.containers) {
+        const body = scrollerOf(ctn.key);
+        if (!body) continue;
+        const r = body.getBoundingClientRect();
+        add(ctn.key, body, r.right - c.left - 6, r.top - c.top + 2, r.height - 4);
+      }
+    }
+    return out;
+  };
+  const onBarDown = (e: ReactPointerEvent<HTMLDivElement>, b: Bar) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = scrollerOf(b.id);
+    if (!el) return;
+    barDrag.current = { id: b.id, y: e.clientY, top: el.scrollTop };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragBar(b.id);
+  };
+  const onBarMove = (e: ReactPointerEvent<HTMLDivElement>, b: Bar) => {
+    const d = barDrag.current;
+    if (!d || d.id !== b.id) return;
+    const el = scrollerOf(b.id);
+    if (!el) return;
+    const span = Math.max(1, b.trackH - b.h);
+    el.scrollTop = d.top + ((e.clientY - d.y) * (el.scrollHeight - el.clientHeight)) / span;
+  };
+  const onBarUp = () => {
+    barDrag.current = null;
+    setDragBar(null);
+  };
+
   // Layout can flip-flop (e.g. a column scrollbar appearing changes widths, which changes heights):
   // cap synchronous re-measures and let the next frame settle it.
   const burst = useRef({ n: 0, raf: 0, capped: false });
@@ -633,11 +709,13 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     const root = rootRef.current;
     const stage = stageRef.current;
     const h = root && stage ? Math.ceil(stage.getBoundingClientRect().bottom - canvasBox(root).top) : 0;
-    const sig = JSON.stringify(next) + '|' + h;
+    const nextBars = measureBars();
+    const sig = JSON.stringify(next) + '|' + h + '|' + JSON.stringify(nextBars);
     if (sig === handlesSig.current) return;
     handlesSig.current = sig;
     setHandlesState(next);
     setLayerH(h);
+    setBars(nextBars);
   };
   // after every render (layout, live sizes, mode) and whenever the canvas itself resizes
   const remeasureRef = useRef(remeasure);
@@ -650,7 +728,10 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     const ro = new ResizeObserver(() => remeasureRef.current());
     ro.observe(root);
     if (stageRef.current) ro.observe(stageRef.current);
+    const onScroll = () => remeasureRef.current();
+    root.addEventListener('scroll', onScroll, true);
     return () => {
+      root.removeEventListener('scroll', onScroll, true);
       ro.disconnect();
       cancelAnimationFrame(b.raf);
     };
@@ -822,13 +903,125 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     select(null);
     return true;
   };
-  const handleKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(e);
-    if (e.defaultPrevented || (e.key !== 'Delete' && e.key !== 'Backspace')) return;
-    const t = e.target as HTMLElement;
-    if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (removeSelected()) e.preventDefault();
+  /** Ctrl / ⌘ + C: copy the selected component or container. */
+  const copySelected = () => {
+    if (!sel) return false;
+    const box = findBox(layout, sel);
+    const it = box ? undefined : findItem(layout, sel);
+    if (!box && !it) return false;
+    clipboard.node = structuredClone(box ?? it!);
+    clipboard.kind = box ? 'box' : 'item';
+    return true;
   };
+  /**
+   * Ctrl / ⌘ + V: paste a fresh copy (new keys and names, 联动 dropped) next to the selection.
+   * A component goes under the selected component, or at the end of the selected container;
+   * a container goes under the selected container (or the container of the selected component).
+   * Fill mode refuses a component the container has no room for, like any other insert.
+   */
+  const pasteAtSelection = (): 'ok' | 'empty' | 'target' | 'full' => {
+    if (!clipboard.node || !clipboard.kind) return 'empty';
+    if (!sel) return 'target';
+    const make = maker(layout);
+    const freshItem = (it: ToolCanvasItem): ToolCanvasItem => {
+      const copy = make.item(it.type);
+      const { key: _k, name: _n, link: _l, size: _s, ...keep } = it;
+      return { ...keep, key: copy.key, name: copy.name };
+    };
+    const selBox = findBox(layout, sel);
+    const homeBox = selBox ?? layout.flatMap((c) => c.containers).find((b) => b.items.some((i) => i.key === sel));
+    if (!homeBox) return 'target';
+    let next: ToolCanvasColumn[];
+    let placed: string;
+    if (clipboard.kind === 'item') {
+      if (!roomFor(homeBox)) return 'full';
+      const item = freshItem(clipboard.node as ToolCanvasItem);
+      const at = selBox ? homeBox.items.length : homeBox.items.findIndex((i) => i.key === sel) + 1;
+      next = layout.map((col) => ({
+        ...col,
+        containers: col.containers.map((b) =>
+          b.key === homeBox.key ? { ...b, items: [...b.items.slice(0, at), item, ...b.items.slice(at)] } : b,
+        ),
+      }));
+      placed = item.key;
+    } else {
+      const src = clipboard.node as ToolCanvasContainer;
+      const box = make.box(src.items.map(freshItem));
+      next = layout.map((col) => {
+        const i = col.containers.findIndex((b) => b.key === homeBox.key);
+        return i < 0 ? col : { ...col, containers: [...col.containers.slice(0, i + 1), box, ...col.containers.slice(i + 1)] };
+      });
+      placed = box.key;
+    }
+    commit(next);
+    select(placed);
+    requestAnimationFrame(() => elements().get(placed)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    return 'ok';
+  };
+
+  const handleKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || preview || activeCanvas !== instance.current) return;
+    const t = e.target as HTMLElement | null;
+    if (t?.closest?.('input, textarea, select, [contenteditable="true"], .m-overlay')) return;
+    if (document.querySelector('.m-overlay')) return; // a dialog is open
+    const mod = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (removeSelected()) e.preventDefault();
+    } else if (e.key === 'Escape') {
+      if (sel) {
+        e.preventDefault();
+        select(null);
+      }
+    } else if (mod && key === 'c') {
+      if (copySelected()) {
+        e.preventDefault();
+        onShortcut?.('copy', clipboard.kind === 'box' ? 'container' : 'component');
+      }
+    } else if (mod && key === 'v') {
+      e.preventDefault();
+      const r = pasteAtSelection();
+      onShortcut?.(r === 'ok' ? 'paste' : r === 'empty' ? 'paste-empty' : r === 'full' ? 'paste-full' : 'paste-no-target',
+        clipboard.kind === 'box' ? 'container' : 'component');
+    }
+  };
+
+  const keyRef = useRef(handleKey);
+  keyRef.current = handleKey;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyRef.current(e);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (activeCanvas === instance.current) activeCanvas = null;
+    };
+  }, []);
+
+  // A click on a blank part of the page clears the selection. Clicks on controls (buttons, inputs,
+  // links …), on the editor's own pieces (Toolbar, ToolHeader, side panel) and on floating layers
+  // (dialogs, menus, toasts, tooltips) keep it; so does anything inside `data-keep-selection`.
+  // Inside the canvas a click on its blank area already deselects (onClick below).
+  const selRef = useRef(sel);
+  selRef.current = sel;
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      if (selRef.current == null) return;
+      const t = e.target as Element | null;
+      if (!t || !t.isConnected || rootRef.current?.contains(t)) return;
+      if (
+        t.closest(
+          'button, a, input, textarea, select, label, [role="button"], [role="switch"], [contenteditable="true"], ' +
+            '[data-keep-selection], .m-toolbar, .m-toolhdr, .m-sidepanel, .m-sidepanel--tool, .m-sidepanel--cfg, ' +
+            '.m-overlay, .m-floating, .m-toaster, .m-tooltip',
+        )
+      )
+        return;
+      select(null);
+    };
+    document.addEventListener('pointerdown', down);
+    return () => document.removeEventListener('pointerdown', down);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const linkOf = (it: ToolCanvasItem, live: boolean): ToolLinkProps | undefined => {
     const to = it.link != null ? findItem(layout, it.link) : undefined;
@@ -875,9 +1068,11 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      onKeyDown={handleKeyDown}
+      onKeyDown={onKeyDown}
+      onPointerDownCapture={() => {
+        activeCanvas = instance.current;
+      }}
       tabIndex={-1}
-      onScrollCapture={remeasure}
     >
       <div ref={stageRef} className="m-toolcanvas__stage" style={zoom < 1 ? { zoom } : undefined}>
       {layout.length === 0 ? (
@@ -987,6 +1182,22 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
             <span className="m-toolcanvas__rsz-bar" />
           </div>
         ))}
+        </div>
+      )}
+      {bars.length > 0 && (
+        <div className="m-toolcanvas__sblayer" aria-hidden>
+          {bars.map((b) => (
+            <div
+              key={b.id}
+              className={cx('m-toolcanvas__thumb', dragBar === b.id && 'is-active')}
+              style={{ left: b.x, top: b.y, height: b.h }}
+              onPointerDown={(e) => onBarDown(e, b)}
+              onPointerMove={(e) => onBarMove(e, b)}
+              onPointerUp={onBarUp}
+              onPointerCancel={onBarUp}
+              onClick={(e) => e.stopPropagation()}
+            />
+          ))}
         </div>
       )}
       {hit?.bar && (

@@ -171,7 +171,15 @@ export interface ToolCanvasProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   fit?: boolean;
   /** Imperative helpers, e.g. quick-add from the Toolbar. */
   apiRef?: Ref<ToolCanvasApi>;
+  /**
+   * Keyboard shortcuts on the focused canvas (edit mode): Delete / Backspace remove, Esc deselects,
+   * Ctrl / ⌘ + C copies, Ctrl / ⌘ + V pastes next to the selection. Fired after copy / paste so the
+   * page can show a toast: `'copy' | 'paste' | 'paste-empty' | 'paste-no-target' | 'paste-full'`.
+   */
+  onShortcut?: (action: ToolCanvasShortcut, what: 'component' | 'container') => void;
 }
+
+export type ToolCanvasShortcut = 'copy' | 'paste' | 'paste-empty' | 'paste-no-target' | 'paste-full';
 
 export interface ToolCanvasApi {
   /**

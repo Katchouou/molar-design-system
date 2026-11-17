@@ -162,7 +162,20 @@ const [preview, setPreview] = useState(false);
 - 瀑布 → 填充:组件的高度比例(`size`)清掉,重新均分;填充 → 瀑布:比例保留,但不参与渲染。
 - 画布高度和适应由使用方保存(见 playground):切回填充时传 `heightScale={1}`,再切回瀑布时传回之前的值。
 
-**删除**:点选组件或容器(画布获得焦点)后按 Delete / Backspace 删除。删组件只删它,容器留下;删容器连同里面的组件。在输入框里打字时不触发。
+**选中与快捷键**(编辑模式,作用于最后点过的那块画布;在输入框里打字、或有弹窗打开时不触发)
+
+| 操作 | 效果 |
+|---|---|
+| 点组件 / 容器头部 | 选中 |
+| 点画布空白处,或页面上的空白处 | 取消选中(点按钮、输入框、工具栏、顶部工具栏、侧边面板、弹窗 / 下拉 / Toast 不会取消;其他区域可加 `data-keep-selection` 保留选中) |
+| Esc | 取消选中 |
+| Delete / Backspace | 删除选中项:组件只删它,容器留下;容器连同里面的组件 |
+| Ctrl / ⌘ + C | 复制选中的组件或容器 |
+| Ctrl / ⌘ + V | 粘贴一份新副本(新的 key 和名字,不带联动):组件放在选中组件下面,或选中容器的末尾;容器放在选中容器(或选中组件所在容器)下面。填充模式空间不足时不粘贴 |
+
+复制 / 粘贴后触发 `onShortcut(action, 'component' | 'container')`,`action` 为 `'copy' | 'paste' | 'paste-empty' | 'paste-no-target' | 'paste-full'`,页面据此弹 Toast。剪贴板在同一页面的所有画布之间共用。
+
+**滚动条**:画布和容器内容区不用浏览器自带滚动条(它出现时会占宽、把列挤窄),改为画在内容上方的滑块:透明轨道,4px 宽、rgba(136,148,174,.35) 圆角滑块,悬停 / 拖动时 .6;可拖动,跟随滚轮。组件内部的宽内容仍用细的原生滚动条,轨道透明。
 
 **快捷添加**:容器选中时,点左侧工具栏的组件按钮,按顺序追加到这个容器末尾。用 `apiRef` 拿到 `ToolCanvasApi`:
 
@@ -258,6 +271,7 @@ const canvas = useRef<ToolCanvasApi>(null);
 | `screenHeight` | `number` | `796` | 一屏的高度(px) |
 | `fit` | `boolean` | `false` | 适应(瀑布且 `heightScale` > 1 时生效) |
 | `apiRef` | `Ref<ToolCanvasApi>` | — | `add` / `canAdd`,快捷添加用 |
+| `onShortcut` | `(action, what) => void` | — | 复制 / 粘贴后回调,见「选中与快捷键」 |
 | `className` / `style` | | | 作用在画布外层;默认高 796,`flex: 1` |
 
 数据结构(key 在整份布局里唯一):

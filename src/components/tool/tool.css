@@ -172,6 +172,21 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
   overflow-x: hidden; overflow-y: auto; outline: none;
   background: var(--molar-system-neutral-background-3); /* #17191A */
 }
+/* Scrollbars: the canvas and the container bodies hide the native bar (it would take width and
+   squeeze the columns when it appears) and ToolCanvas draws a thumb over the content instead:
+   transparent track, 4px translucent #8894AE pill, brighter on hover / drag. Other scrollers inside
+   (wide component content) keep a thin native bar on a transparent track. */
+.m-toolcanvas, .m-toolcanvas .m-toolctn-box__body { scrollbar-width: none; }
+.m-toolcanvas::-webkit-scrollbar, .m-toolcanvas .m-toolctn-box__body::-webkit-scrollbar { display: none; }
+.m-toolcanvas * { scrollbar-width: thin; scrollbar-color: rgba(136,148,174,.35) transparent; }
+.m-toolcanvas__sblayer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; }
+.m-toolcanvas__thumb {
+  position: absolute; width: 4px; border-radius: 999px; cursor: default; touch-action: none;
+  background: rgba(136,148,174,.35); transition: background-color .12s;
+}
+.m-toolcanvas__thumb::before { content: ''; position: absolute; inset: 0 -3px; } /* 10px hit area */
+.m-toolcanvas__thumb:hover, .m-toolcanvas__thumb.is-active { background: rgba(136,148,174,.6); }
+
 /* stage = columns row; 适应 scales it as one (CSS zoom keeps hit-testing exact) */
 .m-toolcanvas__stage { position: relative; flex: 0 0 auto; min-width: 0; display: flex; gap: 4px; }
 /* 填充: at least one screen; grows when the minimum heights need more (the canvas scrolls) */

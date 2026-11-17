@@ -23,4 +23,5 @@ export type {
   ToolCanvasDropKind,
   ToolPreviewProps,
   ToolCanvasApi,
+  ToolCanvasShortcut,
 } from './interface';
