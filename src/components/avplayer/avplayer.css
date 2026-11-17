@@ -70,6 +70,8 @@
 .m-avplayer__speed svg { transition: transform .12s; }
 .m-avplayer__speed[aria-expanded="true"] svg { transform: rotate(180deg); }
 .m-avplayer__time { font-variant-numeric: tabular-nums; }
+/* speed menu hugs its short labels (0.5x … 2x) instead of the 180 Regular min-width */
+.m-menu.m-avplayer__speedmenu { min-width: 0; }
 /* seek bar: the whole 10px row is the hit area */
 .m-avplayer__progress { cursor: pointer; touch-action: none; outline: none; }
 .m-avplayer__progress:focus-visible .m-avplayer__track { box-shadow: 0 0 0 1px var(--system-brand-foreground-focus-select); }

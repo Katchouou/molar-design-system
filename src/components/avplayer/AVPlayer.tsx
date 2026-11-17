@@ -297,6 +297,7 @@ export const AVPlayer = forwardRef<HTMLDivElement, AVPlayerProps>(function AVPla
               <Dropdown
                 menu={{
                   mode: 'single',
+                  className: 'm-avplayer__speedmenu',
                   selectedKeys: [speed],
                   items: speeds.map((s) => ({ key: s, label: `${s}x` })),
                   onItemClick: (key) => setSpeed(Number(key)),

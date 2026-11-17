@@ -195,6 +195,13 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 .m-toolctn-box--fill.is-select::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border: 1px solid #51A2FF;
 }
+/* Columns are r8 with a 1px stroke and clip their content (7px inner radius). A slot touching
+   a column corner takes the same 7px curve, and its state stroke / locate outline follows it;
+   otherwise the clip cuts the square stroke off at the corners. */
+.m-toolcanvas__col > .m-toolctn-box--fill:first-child { border-top-left-radius: 7px; border-top-right-radius: 7px; }
+.m-toolcanvas__col > .m-toolctn-box--fill:last-child { border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
+.m-toolcanvas__col > .m-toolctn-box--fill:last-child .m-toolctn--fill:last-child { border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
+.m-toolctn-box--fill::after, .m-toolctn--fill::after { border-radius: inherit; }
 /* container left in place while it is dragged */
 .m-toolctn-box.is-dragging .m-toolctn-box__header > * { opacity: .4; }
 
