@@ -1,5 +1,6 @@
 import { forwardRef, useId, useState } from 'react';
 import { cx } from '../../utils/cx';
+import { useSlideIndicator } from '../../utils/useSlideIndicator';
 import { ArrowLeftIcon, DownloadTrayIcon, ResetIcon, TrashLargeIcon, UploadIcon, WidgetIcon } from '../../icons';
 import { Toggle } from '../toggle';
 import type { ToolHeaderAction, ToolHeaderProps, ToolHeaderTab } from './interface';
@@ -46,6 +47,9 @@ export const ToolHeader = forwardRef<HTMLDivElement, ToolHeaderProps>(function T
   const tabList = (tabs ?? []).map(toTab);
   const [innerTab, setInnerTab] = useState(defaultActiveTab ?? tabList[0]?.key);
   const current = activeTab !== undefined ? activeTab : innerTab;
+  const activeIndex = tabList.findIndex((t) => t.key === current);
+  // same sliding pill as Switcher: one indicator moves under the active tab
+  const { containerRef: tabsRef, setItemRef, indicatorStyle } = useSlideIndicator(activeIndex, 'fill', [tabList.length]);
   const selectTab = (key: string) => {
     if (key === current) return;
     if (activeTab === undefined) setInnerTab(key);
@@ -72,10 +76,12 @@ export const ToolHeader = forwardRef<HTMLDivElement, ToolHeaderProps>(function T
         {showBack && showTitle && <span className="m-toolhdr__vdiv" />}
         {showTitle && <span className="m-toolhdr__title">{title}</span>}
         {tabList.length > 0 && (
-          <div className="m-toolhdr__tabs" role="tablist">
-            {tabList.map((t) => (
+          <div ref={tabsRef} className="m-toolhdr__tabs m-toolhdr__tabs--slide" role="tablist">
+            <span className="m-toolhdr__ind" style={indicatorStyle} />
+            {tabList.map((t, i) => (
               <button
                 key={t.key}
+                ref={setItemRef(i)}
                 type="button"
                 role="tab"
                 aria-selected={t.key === current}

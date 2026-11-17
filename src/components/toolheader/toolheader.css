@@ -50,7 +50,17 @@
 .m-toolhdr__back, .m-toolhdr__tab, .m-toolhdr__primary { transition: background-color .12s, color .12s; }
 .m-toolhdr__back-ic { transition: color .12s; }
 .m-toolhdr__back:hover .m-toolhdr__back-ic { color: var(--molar-system-neutral-foreground-2); }
-.m-toolhdr__tab:not(.is-active):hover { background: var(--system-neutral-background-button); color: var(--molar-system-neutral-foreground-2); } /* #2D3036, same as Switcher hover */
+/* Fill / waterfall slide like Switcher: one #242628 pill moves under the active tab
+   (same .22s easing as .m-switcher--slide); tabs stay transparent, hover only lightens text. */
+.m-toolhdr__tabs--slide { position: relative; }
+.m-toolhdr__ind {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; z-index: 0;
+  border-radius: 8px; background: var(--molar-system-neutral-background-4); /* #242628 */
+  transition: transform .22s cubic-bezier(.4,0,.2,1), width .22s cubic-bezier(.4,0,.2,1);
+}
+.m-toolhdr__tabs--slide .m-toolhdr__tab { position: relative; z-index: 1; }
+.m-toolhdr__tabs--slide .m-toolhdr__tab.is-active { background: transparent; }
+.m-toolhdr__tab:not(.is-active):hover { color: var(--molar-system-neutral-foreground-2); }
 .m-toolhdr__primary:hover { background: var(--system-brand-background-selected-control); } /* same as Button primary hover */
 .m-toolhdr__primary:active { background: var(--system-brand-background-primary); }
 .m-toolhdr__back:focus-visible, .m-toolhdr__tab:focus-visible, .m-toolhdr__primary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--system-brand-stroke-focus); }

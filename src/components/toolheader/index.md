@@ -49,7 +49,7 @@ const [preview, setPreview] = useState(false);
 | 部分 | 行为 |
 |---|---|
 | 返回 | 箭头 #8894AE + 文字 #F2F2F2;悬停时箭头变 #F2F2F2 |
-| 填充 / 瀑布 | 单选,选中项底 #242628、字 #FFF;未选中悬停底 #2D3036、字 #F2F2F2(同 Switcher) |
+| 填充 / 瀑布 | 单选,和 Switcher 一样丝滑切换:#242628 底块 .22s 滑到选中项,选中字 #FFF;未选中悬停字变 #F2F2F2 |
 | 图标操作 | 默认 #AAAAAA;悬停底 rgba(136,148,174,.1)、图标 #F2F2F2(同 IconButton `default`) |
 | 预览 | 点开关或点「预览」文字都能切换 |
 | 应用布局 | 悬停换品牌悬停色,按下回到 #006AFF;`primaryDisabled` 时 50% 透明、不可点 |
