@@ -1,13 +1,13 @@
-# Tool 工具（类型图标 · 操作面板项 · 默认工具栏 · 容器 · 画布拖放）
+# Tool 工具（类型图标 · 操作面板项 · 默认工具栏 · 容器 · 画布拖放 / 预览）
 
-工具编辑页用的基础件。Figma Tool types `2178:26697`、tool operating panel item `2185:26771`、默认工具栏 `2178:26358`、Tool Container set,以及编辑页场景「编辑-拖动添加组件/容器」「编辑-容器内移动组件(包括跨容器)」「编辑-容器内交换组件」「编辑-移动组件至容器外」。
+工具编辑页用的基础件。Figma Tool types `2178:26697`、tool operating panel item `2185:26771`、默认工具栏 `2178:26358`、Tool Container set,以及编辑页场景「编辑-拖动添加组件/容器」「编辑-容器内移动组件(包括跨容器)」「编辑-容器内交换组件」「编辑-移动组件至容器外」,以及预览页「预览-容器最小高度128，组件96」(Component Preview `2190:27530`)。
 
 ## 1 · 引入
 
 ```tsx
 import {
   ToolTypeIcon, ToolItem, Toolbar, TOOL_DRAG_TYPE,
-  ToolCanvas, ToolComponent, ToolContainer, ToolPlaced, ToolLink,
+  ToolCanvas, ToolComponent, ToolContainer, ToolPlaced, ToolLink, ToolPreview,
 } from '@molar/design-system';
 // 图标
 import {
@@ -72,6 +72,18 @@ const layout: ToolCanvasColumn[] = [
     ],
   },
 ];
+
+// 预览模式:同一份布局,组件渲染真实内容(配合 ToolHeader 的「预览」开关)
+const [preview, setPreview] = useState(false);
+<ToolHeader title="问卷设置" preview={preview} onPreviewChange={setPreview} />
+<ToolCanvas mode={preview ? 'preview' : 'edit'} value={layout} onChange={setLayout} selectedKey={sel} onSelect={setSel} />
+// 组件内容和展示标题写在 item 上;点选组件后在侧边面板切 showName
+{ key: 'audio-1', type: 'audio', name: 'Audio_1', src: '/media/a.m4a', showName: false }
+<SidePanelToggle label="展示标题" checked={item.showName ?? true} onChange={(v) => update(item.key, { showName: v })} />
+
+// 单独用预览卡
+<ToolPreview type="text" name="Text_1" content="A dog is a type of domesticated animal." />
+<ToolPreview type="image" name="Image_1" src="/media/cover.png" showName={false} />
 
 // 静态展示单个状态
 <ToolComponent />                                              // 空态
@@ -138,6 +150,17 @@ const layout: ToolCanvasColumn[] = [
 | 任何东西 | 列的左右两侧 16px 内 | 竖向绿条 | 在这里新建一列 |
 | 工具栏「容器」/ 拖容器头部 | 容器之间 | 绿条 | 新建空容器 / 移动整个容器 |
 
+**ToolCanvas `mode`**
+
+| 模式 | 组件 | 拖放 | 尺寸 | 选中 |
+|---|---|---|---|---|
+| `edit`(默认) | 占位卡:类型图标 + 名字 + 联动标签 | 可以 | 列里的容器平分高度 | 2px #51A2FF |
+| `preview` | `ToolPreview`:名字那一行 + 真实内容(文本 / 图片 / 音视频播放器 / PDF) | 不可以,容器 × 隐藏 | 容器最小高 128,组件最小高 96,内容超出时这一列可滚动 | 2px #51A2FF |
+
+- 两种模式都能点选组件。名字那一行(展示标题)由 item 的 `showName` 控制,默认显示;只在预览里画出来,编辑模式的占位卡不受影响。
+- 预览里每个容器的最后一个组件撑满剩余高度(Figma 里最后一块是 grow)。
+- 没有内容(没传 `src` / `content`)时显示「暂无内容」。
+
 - 被拖走的组件或容器留在原地是 Ghost 样式,跟着鼠标走的是一份同尺寸的卡片(1px #51A2FF@50% 描边)。
 - 放下后会选中刚放下的组件(拖容器则选中容器),`onSelect` 会触发。
 - 组件移走后,原来的容器留下来变空容器;列里最后一个容器被移走或关闭,这一列也去掉。
@@ -187,6 +210,7 @@ const layout: ToolCanvasColumn[] = [
 | `onSelect` | `(key \| null) => void` | — | 点击或放下时触发,点空白处传 `null` |
 | `resolveToolbarKey` | `(key: string) => ToolType \| 'container' \| null` | 见说明 | 工具栏条目 key 对应放下什么。默认 `'container'` → 容器,6 种类型 key → 对应组件,其他(如 `questionnaire`、`download`)不接收 |
 | `emptyText` | `ReactNode` | `'从左侧拖入组件，或拖到画布空白处新建容器'` | 空画布文案 |
+| `mode` | `'edit' \| 'preview'` | `'edit'` | 见「ToolCanvas `mode`」 |
 | `className` / `style` | | | 作用在画布外层;默认高 796,`flex: 1` |
 
 数据结构(key 在整份布局里唯一):
@@ -200,8 +224,26 @@ interface ToolCanvasItem {
   name: string;
   sub?: string;   // 第二行,默认按类型:文本 / 图像 / 音频 / 视频 / 源码 / PDF
   link?: string;  // 被联动组件的 key,显示「联动」标签
+  showName?: boolean; // 展示标题,预览里显示名字那一行,默认 true
+  src?: string;       // 预览内容:图片 / 音频 / 视频 / PDF 地址
+  content?: string;   // 预览内容:文本 / Markdown(按纯文本显示,保留换行)
 }
 ```
+
+### ToolPreview
+
+预览卡(Figma Component Preview)。`ToolCanvas` 预览模式里每个组件就是它。
+
+| Prop | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `type` | `ToolType` | 必填 | 决定名字行的小图标和内容怎么画 |
+| `name` | `ReactNode` | 必填 | 名字行文字;不展示时作为 `aria-label` |
+| `showName` | `boolean` | `true` | 展示标题 |
+| `src` | `string` | — | 图片 / 音频 / 视频 / PDF 地址;音视频直接用 `AVPlayer` |
+| `content` | `ReactNode` | — | 文本 / Markdown 内容 |
+| `selected` | `boolean` | `false` | 2px #51A2FF 内描边 |
+| `fill` | `boolean` | `false` | 填满父级(画布里用) |
+| `emptyText` | `ReactNode` | `'暂无内容'` | 没有内容时 |
 
 ### ToolComponent
 
@@ -250,6 +292,8 @@ interface ToolCanvasItem {
 - **容器**:宽 475,圆角 8,1px #323638(选中 #51A2FF);头部高 32,内边距 4 × 8,底 #242628;拖动图标位 32 × 32(图标 16)、名字 12 #AAAAAA、关闭 24 × 24(× 图标 24,叉 6 × 6 #5C5C63,悬停底 rgba(136,148,174,.1)、叉 #F2F2F2);内容区最小高 180,底 #0B0D0E。
 - **画布**:底 #17191A,内边距 8,列间距 4;每列 1px #323638、圆角 8,列里的容器平分高度,组件之间 1px #242628 分隔。
 - **落点**:蓝线 / 绿条都是 2px,横向占满整列宽;蓝 #51A2FF,绿 #44DAB9。
+- **预览卡**:单独用时宽 550、圆角 4、1px #242628。名字行高 32,内边距 4 × 8,底 #17191A,下边 1px #242628;图标位 24(图标 12 #F2F2F2)+ 间距 4 + 名字 12 / 20 #F2F2F2。内容区底 #0B0D0E,最小高 64,内边距 16 × 8;文本 14 / 20 #F2F2F2;图片高 64、等比;PDF 高 360;音频内容区高 237。
+- **预览画布**:容器最小高 128,组件最小高 96,组件之间 1px #242628。
 
 ## 6 · 不要这样用
 
@@ -260,3 +304,4 @@ interface ToolCanvasItem {
 - 不要在布局里用重复的 key(组件、容器、列共用一个 key 空间),联动和拖放都按 key 找元素。
 - 不要在 `ToolCanvas` 外面再包一层自己的 `onDrop` 去改布局,改布局只走 `onChange`。
 - 不要给 `ToolComponent` 手动传 `ghost` / `swap` 来做拖动效果,画布会自己切换;这两个状态只用于静态展示。
+- 不要为了预览另存一份布局。编辑和预览用同一个 `value`,只切 `mode`,展示标题等设置才不会丢。

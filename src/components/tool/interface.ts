@@ -96,6 +96,12 @@ export interface ToolCanvasItem {
   sub?: string;
   /** Key of the linked item. Shows the 联动 tag; clicking it scrolls to that item and outlines it. */
   link?: string;
+  /** 展示标题: in Preview mode the component shows its name row above the content. Default `true`. */
+  showName?: boolean;
+  /** Preview content of an image / audio / video / PDF component: the file URL. */
+  src?: string;
+  /** Preview content of a text / markdown component. */
+  content?: string;
 }
 
 export interface ToolCanvasContainer {
@@ -130,6 +136,31 @@ export interface ToolCanvasProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
    */
   resolveToolbarKey?: (key: string) => ToolCanvasDropKind;
   /** Empty canvas text. Default `'从左侧拖入组件，或拖到画布空白处新建容器'`. */
+  emptyText?: ReactNode;
+  /**
+   * `'edit'` (default): placeholder cards, drag and drop, 联动 tags.
+   * `'preview'` (Figma 预览-容器最小高度128，组件96): every component renders its real content with
+   * `ToolPreview` (name row per `showName`); no drag and drop; containers min 128 high, components min 96.
+   */
+  mode?: 'edit' | 'preview';
+}
+
+/** Component Preview (Figma 2190:27530): name row (type glyph + name) over the real content. */
+export interface ToolPreviewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'content' | 'onEnded'> {
+  type: ToolType;
+  /** Name in the name row, e.g. `'Text_1'`. */
+  name: ReactNode;
+  /** 展示标题: show the name row. Default `true`. */
+  showName?: boolean;
+  /** Image / audio / video / PDF URL. */
+  src?: string;
+  /** Text / markdown body (shown as plain text, line breaks kept). */
+  content?: ReactNode;
+  /** 2px #51A2FF inner stroke. */
+  selected?: boolean;
+  /** Fill the parent slot instead of the fixed 550 wide box (ToolCanvas preview uses it). */
+  fill?: boolean;
+  /** Shown when there is no `src` / `content`. Default `'暂无内容'`. */
   emptyText?: ReactNode;
 }
 

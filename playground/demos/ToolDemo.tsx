@@ -61,6 +61,9 @@ const TYPE_OPTIONS: Array<{ value: ToolType; label: string }> = [
 ];
 
 // Figma 编辑-容器内移动组件: two columns, Audio_2 ⇄ Video_1 linked, one empty container.
+const DOG =
+  'A dog is a type of domesticated animal. Known for its loyalty and faithfulness, it can be found as a welcome guest in many households.';
+
 const SEED: ToolCanvasColumn[] = [
   {
     key: 'col-a',
@@ -69,9 +72,9 @@ const SEED: ToolCanvasColumn[] = [
         key: 'ctn-1',
         name: 'Container_1',
         items: [
-          { key: 'text-1', type: 'text', name: 'TextTextTextTextTextText' },
-          { key: 'image-1', type: 'image', name: 'Image_1' },
-          { key: 'audio-1', type: 'audio', name: 'Audio_1' },
+          { key: 'text-1', type: 'text', name: 'TextTextTextTextTextText', content: DOG },
+          { key: 'image-1', type: 'image', name: 'Image_1', src: '/media/sample-image.png' },
+          { key: 'audio-1', type: 'audio', name: 'Audio_1', src: '/media/sample-audio.m4a' },
         ],
       },
     ],
@@ -83,11 +86,11 @@ const SEED: ToolCanvasColumn[] = [
         key: 'ctn-2',
         name: 'Container_2',
         items: [
-          { key: 'audio-2', type: 'audio', name: 'Audio_2', link: 'video-1' },
-          { key: 'video-1', type: 'video', name: 'Video_1', link: 'audio-2' },
+          { key: 'audio-2', type: 'audio', name: 'Audio_2', link: 'video-1', src: '/media/sample-audio.m4a' },
+          { key: 'video-1', type: 'video', name: 'Video_1', link: 'audio-2', src: '/media/sample-video.mp4' },
         ],
       },
-      { key: 'ctn-3', name: 'Container_3', items: [{ key: 'pdf-1', type: 'pdf', name: 'PDF_1' }] },
+      { key: 'ctn-3', name: 'Container_3', items: [{ key: 'pdf-1', type: 'pdf', name: 'PDF_1', src: '/media/sample.pdf' }] },
       { key: 'ctn-4', name: 'Container_4', items: [] },
     ],
   },
@@ -219,38 +222,61 @@ function updateItem(layout: ToolCanvasColumn[], key: string, patch: Partial<Tool
   }));
 }
 
-/** 编辑页: Toolbar + ToolCanvas + 组件设置 side panel (demo wiring for name / type). */
+/**
+ * 编辑页: ToolHeader + Toolbar + ToolCanvas + side panel. The header 预览 switch flips the canvas to
+ * Preview (real content, no Toolbar). Select a component, then 展示标题 in the panel shows / hides
+ * its name row (the row only renders in Preview; the setting works in both modes).
+ */
 function EditPage({ seed }: { seed: ToolCanvasColumn[] }) {
   const [active, setActive] = useState<Key>('container');
   const [layout, setLayout] = useState(seed);
   const [sel, setSel] = useState<string | null>(null);
+  const [preview, setPreview] = useState(false);
+  const [tab, setTab] = useState('填充');
   const item = findItem(layout, sel);
+  const set = (patch: Partial<ToolCanvasItem>) => item && setLayout(updateItem(layout, item.key, patch));
+  const showName = (
+    <SidePanelToggle label="展示标题" checked={item?.showName ?? true} onChange={(v) => set({ showName: v })} />
+  );
   return (
-    <div className="demo-tool-edit">
-      <Toolbar items={TOOLBAR} activeKey={active} onChange={setActive} />
-      <ToolCanvas value={layout} onChange={setLayout} selectedKey={sel} onSelect={setSel} />
-      <SidePanel kind="config" title="组件设置" style={{ height: 796 }}>
-        {item ? (
-          <>
-            <Field label="名称">
-              <Input
-                variant="fill"
-                value={item.name}
-                onChange={(e) => setLayout(updateItem(layout, item.key, { name: e.target.value }))}
-              />
-            </Field>
-            <Field label="类型">
-              <Select
-                options={TYPE_OPTIONS}
-                value={item.type}
-                onChange={(v) => setLayout(updateItem(layout, item.key, { type: v as ToolType }))}
-              />
-            </Field>
-          </>
-        ) : (
-          <span className="cl">选中画布上的组件后在这里设置</span>
-        )}
-      </SidePanel>
+    <div className="demo-tool-page">
+      <ToolHeader
+        title="问卷设置"
+        tabs={['填充', '瀑布']}
+        activeTab={tab}
+        onTabChange={setTab}
+        preview={preview}
+        onPreviewChange={setPreview}
+      />
+      <div className="demo-tool-edit">
+        {!preview && <Toolbar items={TOOLBAR} activeKey={active} onChange={setActive} />}
+        <ToolCanvas
+          mode={preview ? 'preview' : 'edit'}
+          value={layout}
+          onChange={setLayout}
+          selectedKey={sel}
+          onSelect={setSel}
+        />
+        <SidePanel kind="config" title={preview ? '浏览设置' : '组件设置'} style={{ height: 796 }}>
+          {item ? (
+            preview ? (
+              showName
+            ) : (
+              <>
+                <Field label="名称">
+                  <Input variant="fill" value={item.name} onChange={(e) => set({ name: e.target.value })} />
+                </Field>
+                <Field label="类型">
+                  <Select options={TYPE_OPTIONS} value={item.type} onChange={(v) => set({ type: v as ToolType })} />
+                </Field>
+                {showName}
+              </>
+            )
+          ) : (
+            <span className="cl">选中画布上的组件后在这里设置</span>
+          )}
+        </SidePanel>
+      </div>
     </div>
   );
 }
@@ -433,11 +459,14 @@ export function ToolDemo() {
         </p>
         <ToolHeaderLive />
 
-        <h2>编辑页 · 拖放（Toolbar + ToolCanvas + 组件设置）</h2>
+        <h2>编辑页 · 拖放 / 预览（ToolHeader + Toolbar + ToolCanvas + 组件设置）</h2>
         <p className="sub">
           从左侧拖「容器」或组件到画布：空画布整块变 Active（#51A2FF 描边 + 8% 蓝）· 组件可在容器内 / 跨容器移动，落点是 2px 蓝线 ·
           拖到另一个组件中部 = 交换（目标显示 Swap）· 拖到容器头部 / 底边 / 列两侧 = 移出容器，落点是 2px 绿条，放下后新建容器 ·
           拖容器头部可移动整个容器 · 原地留 Ghost（#17191A，内容 40%）· 点「联动」跳到被联动的组件并闪一下蓝色定位描边
+          <br />
+          顶部「预览」开关 = 预览模式：组件渲染真实内容（文本 / 图片 / 音视频播放器 / PDF），容器最小高 128、组件最小高 96，不能拖放 ·
+          编辑和预览都能点选一个组件，在右侧面板开关「展示标题」控制它名字那一行
         </p>
         <div className="sub2">有内容</div>
         <EditPage seed={SEED} />

@@ -79,5 +79,15 @@
 /* fullscreen (video ⤢): the player fills the screen, the video takes the free height */
 /* 展示标题 off: no name row, the content box closes its own top edge */
 .m-avplayer--noname .m-avplayer__content { border-top: 1px solid var(--molar-system-neutral-stroke-1); border-radius: 4px; }
+/* fill: inside a parent slot (ToolCanvas preview). No own width / outer strokes; the name row
+   keeps its bottom line. Audio body 237 high as in Figma Component Preview (2190:27530); the video
+   picture takes its own aspect ratio instead of sharing a fixed height. */
+.m-avplayer.m-avplayer--fill { width: auto; border-radius: 0; }
+.m-avplayer--fill .m-avplayer__name { border-width: 0 0 1px; }
+.m-avplayer--fill .m-avplayer__content,
+.m-avplayer--fill.m-avplayer--noname .m-avplayer__content { flex: 1 0 auto; min-height: 0; border: 0; border-radius: 0; }
+.m-avplayer--fill.m-avplayer--audio .m-avplayer__content { min-height: 237px; }
+.m-avplayer--fill .m-avplayer__media { flex: none; height: auto; max-height: 480px; }
+.m-avplayer--fill:fullscreen .m-avplayer__media { flex: 1 1 0; height: 0; max-height: none; }
 .m-avplayer:fullscreen { width: 100%; height: 100%; border-radius: 0; }
 .m-avplayer:fullscreen .m-avplayer__content { flex: 1; }

@@ -10,6 +10,11 @@ export interface AVPlayerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onE
   name: ReactNode;
   /** 展示标题: show the name row above the player. Default `true`. */
   showName?: boolean;
+  /**
+   * Fill the parent slot (ToolCanvas preview): no fixed width, no outer strokes, the name row keeps
+   * its bottom line; audio content is 237 high (Figma Component Preview), video sizes to the picture.
+   */
+  fill?: boolean;
   /** Media URL. */
   src?: string;
   /** Video still shown before playback. */

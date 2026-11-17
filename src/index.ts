@@ -66,6 +66,7 @@ export {
   ToolContainer,
   ToolPlaced,
   ToolCanvas,
+  ToolPreview,
 } from './components/tool';
 export type {
   ToolType,
@@ -85,6 +86,7 @@ export type {
   ToolCanvasContainer,
   ToolCanvasItem,
   ToolCanvasDropKind,
+  ToolPreviewProps,
 } from './components/tool';
 
 export { IconButton } from './components/iconbutton';

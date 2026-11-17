@@ -243,3 +243,66 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
   0%, 60% { outline-color: #51A2FF; }
   100% { outline-color: rgba(81,162,255,0); }
 }
+
+/* ============================================================
+   Preview mode (Figma 预览-容器最小高度128，组件96 · Component Preview 2190:27530).
+   Not in the reference CSS: values read from the Figma frames.
+   ============================================================ */
+/* Component Preview: name row (#17191A, bottom 1px #242628, pad 8, glyph slot 24 + name 12/20 #F2F2F2)
+   over the content (#0B0D0E). Standalone 550 wide r4; in a canvas slot it fills the slot. */
+.m-toolpv {
+  position: relative; display: flex; flex-direction: column;
+  width: 550px; box-sizing: border-box; border-radius: 4px; overflow: hidden;
+  border: 1px solid var(--molar-system-neutral-stroke-1); /* #242628 */
+}
+.m-toolpv__name {
+  display: flex; align-items: center; gap: 4px; height: 32px; padding: 4px 8px; box-sizing: border-box; flex: none;
+  background: var(--molar-system-neutral-background-3); /* #17191A */
+  border-bottom: 1px solid var(--molar-system-neutral-stroke-1);
+}
+.m-toolpv__name-ic {
+  width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 6px; color: var(--molar-system-neutral-foreground-2); /* #F2F2F2 */
+}
+.m-toolpv__name-ic svg { width: 12px; height: 12px; display: block; }
+.m-toolpv__name-text { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-toolpv__body {
+  flex: 1 0 auto; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px 8px; box-sizing: border-box; gap: 8px;
+  background: var(--molar-system-neutral-background-1); /* #0B0D0E */
+}
+.m-toolpv__body--text, .m-toolpv__body--markdown { align-items: stretch; }
+.m-toolpv__text { margin: 0; font-size: 14px; line-height: 20px; color: var(--molar-system-neutral-foreground-2); white-space: pre-wrap; word-break: break-word; }
+.m-toolpv__body--image { padding: 0; }
+.m-toolpv__img { display: block; max-width: 100%; max-height: 100%; height: 64px; width: auto; object-fit: contain; }
+.m-toolpv__body--pdf { padding: 8px; }
+.m-toolpv__pdf { display: block; width: 100%; height: 360px; border: 0; }
+.m-toolpv__link { font-size: 12px; line-height: 20px; color: var(--system-brand-foreground-focus-select); }
+.m-toolpv__empty { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-5); } /* #5C5C63 */
+/* audio / video wrap an AVPlayer */
+.m-toolpv--audio, .m-toolpv--video { border: 0; }
+.m-toolpv--audio .m-avplayer, .m-toolpv--video .m-avplayer { width: 100%; }
+.m-toolpv.is-select::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: 2px solid #51A2FF; border-radius: inherit;
+}
+
+/* In a canvas slot: min 96 high, components split by 1px #242628, no own stroke / radius */
+.m-toolpv.m-toolpv--fill { width: auto; flex: 0 0 auto; min-height: 96px; border: 0; border-radius: 0; cursor: pointer; }
+.m-toolpv--fill + .m-toolpv--fill { border-top: 1px solid var(--molar-system-neutral-stroke-1); }
+.m-toolpv--fill .m-toolpv__body { min-height: 64px; }
+.m-toolpv--fill .m-toolpv__body--image { flex: 1 0 auto; }
+.m-toolpv--fill .m-avplayer { flex: 1 0 auto; }
+
+/* Canvas in preview: columns scroll when the content is taller; containers min 128; the last
+   component of a container takes the remaining height (Figma layoutGrow on the last block). */
+.m-toolcanvas--preview .m-toolcanvas__col { overflow-y: auto; overflow-x: hidden; }
+.m-toolcanvas--preview .m-toolctn-box--fill { flex: 1 0 auto; min-height: 128px; overflow: visible; }
+.m-toolcanvas--preview .m-toolctn-box--fill .m-toolctn-box__body { flex: 1 0 auto; }
+.m-toolcanvas--preview .m-toolctn-box--fill .m-toolpv--fill:last-child { flex-grow: 1; }
+.m-toolcanvas__col > .m-toolctn-box--fill:last-child .m-toolpv--fill:last-child { border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
+.m-toolcanvas--preview .m-toolctn-box__header { cursor: pointer; }
+.m-toolcanvas--preview .m-toolctn-box__close { display: none; }
+.m-toolcanvas--preview .m-toolcanvas__blank {
+  flex: 1 0 auto; min-height: 96px; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-5);
+}

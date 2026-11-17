@@ -1,6 +1,7 @@
 export { ToolTypeIcon, ToolItem, Toolbar } from './Tool';
 export { ToolLink, ToolComponent, ToolContainer, ToolPlaced } from './ToolContainer';
 export { ToolCanvas } from './ToolCanvas';
+export { ToolPreview } from './ToolPreview';
 export { TOOL_DRAG_TYPE } from './shared';
 export type {
   ToolType,
@@ -20,4 +21,5 @@ export type {
   ToolCanvasContainer,
   ToolCanvasItem,
   ToolCanvasDropKind,
+  ToolPreviewProps,
 } from './interface';

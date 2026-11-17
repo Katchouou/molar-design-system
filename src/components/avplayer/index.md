@@ -63,6 +63,7 @@ media.current?.play();
 |---|---|---|---|
 | `type` | `'audio' \| 'video'` | `'audio'` | 见上表 |
 | `name` | `ReactNode` | 必填 | 头部名字,如 `Audio_1` |
+| `fill` | `boolean` | `false` | 填满父级(画布预览里用):不定宽、无外描边,音频内容区高 237,视频按画面比例 |
 | `showName` | `boolean` | `true` | 展示标题。`false` 时不渲染名字那一行,内容区自己补上边框和 4 圆角;名字仍作为 `aria-label` |
 | `src` | `string` | — | 媒体地址 |
 | `poster` | `string` | — | 视频封面 |

@@ -21,6 +21,7 @@ import type {
 } from './interface';
 import { TOOL_DRAG_TYPE, TYPE_NAME, getBlankDragImage, toolbarDrag } from './shared';
 import { ToolComponent, ToolContainer } from './ToolContainer';
+import { ToolPreview } from './ToolPreview';
 import './tool.css';
 
 /** dataTransfer type of a drag that starts on the canvas (moving a component or a container). */
@@ -181,6 +182,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     onSelect,
     resolveToolbarKey = defaultResolve,
     emptyText = '从左侧拖入组件，或拖到画布空白处新建容器',
+    mode = 'edit',
     className,
     onClick,
     onDragOver,
@@ -190,6 +192,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   },
   ref,
 ) {
+  const preview = mode === 'preview';
   const isControlled = value !== undefined;
   const [innerValue, setInnerValue] = useState<ToolCanvasColumn[]>(defaultValue ?? []);
   const layout = isControlled ? value : innerValue;
@@ -362,6 +365,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
 
   const handleDragOver = (e: ReactDragEvent<HTMLDivElement>) => {
     onDragOver?.(e);
+    if (preview) return;
     const src = sourceOf(e);
     if (!src) return;
     const h = hitTest(e.clientX, e.clientY, src);
@@ -379,6 +383,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
 
   const handleDrop = (e: ReactDragEvent<HTMLDivElement>) => {
     onDrop?.(e);
+    if (preview) return;
     const src = sourceOf(e);
     const h = src && hitTest(e.clientX, e.clientY, src);
     // The dragged node may be re-mounted by the move, so its dragend may never arrive: clean up here.
@@ -456,7 +461,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   return (
     <div
       ref={setRoot}
-      className={cx('m-toolcanvas', className)}
+      className={cx('m-toolcanvas', preview && 'm-toolcanvas--preview', className)}
       {...rest}
       onClick={(e) => {
         onClick?.(e);
@@ -484,15 +489,39 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                   onClose={() => closeBox(ctn)}
                   onClick={(e) => e.stopPropagation()}
                   headerProps={{
-                    draggable: true,
-                    onDragStart: (e) => startDrag(e, { kind: 'box', key: ctn.key }, e.currentTarget.parentElement!),
+                    draggable: !preview,
+                    onDragStart: preview
+                      ? undefined
+                      : (e) => startDrag(e, { kind: 'box', key: ctn.key }, e.currentTarget.parentElement!),
                     // the close × sits in the header: closing must not re-select the closed box
                     onClick: (e) => {
                       if (!(e.target as HTMLElement).closest('.m-toolctn-box__close')) select(ctn.key);
                     },
                   }}
                 >
-                  {ctn.items.length ? (
+                  {preview ? (
+                    ctn.items.length ? (
+                      ctn.items.map((it) => (
+                        <ToolPreview
+                          key={it.key}
+                          data-item={it.key}
+                          fill
+                          type={it.type}
+                          name={it.name}
+                          showName={it.showName ?? true}
+                          src={it.src}
+                          content={it.content}
+                          selected={sel === it.key}
+                          className={cx(locate === it.key && 'is-locate')}
+                          onClick={() => select(it.key)}
+                        />
+                      ))
+                    ) : (
+                      <div className="m-toolcanvas__blank" onClick={() => select(ctn.key)}>
+                        空容器
+                      </div>
+                    )
+                  ) : ctn.items.length ? (
                     ctn.items.map((it) => (
                       <ToolComponent
                         key={it.key}
