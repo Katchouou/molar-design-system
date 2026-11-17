@@ -997,10 +997,10 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     };
   }, []);
 
-  // A click on a blank part of the page clears the selection. Clicks on controls (buttons, inputs,
-  // links …), on the editor's own pieces (Toolbar, ToolHeader, side panel) and on floating layers
-  // (dialogs, menus, toasts, tooltips) keep it; so does anything inside `data-keep-selection`.
-  // Inside the canvas a click on its blank area already deselects (onClick below).
+  // A click on any blank area clears the selection: the page, the header bar, the side panel's
+  // empty space, the empty part of a container (handled in onClick below). Only clicks on a control
+  // keep it: buttons, inputs, selects, switches, Toolbar items, form fields, floating layers
+  // (dialogs, menus, toasts, tooltips), or anything inside `data-keep-selection`.
   const selRef = useRef(sel);
   selRef.current = sel;
   useEffect(() => {
@@ -1010,9 +1010,9 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
       if (!t || !t.isConnected || rootRef.current?.contains(t)) return;
       if (
         t.closest(
-          'button, a, input, textarea, select, label, [role="button"], [role="switch"], [contenteditable="true"], ' +
-            '[data-keep-selection], .m-toolbar, .m-toolhdr, .m-sidepanel, .m-sidepanel--tool, .m-sidepanel--cfg, ' +
-            '.m-overlay, .m-floating, .m-toaster, .m-tooltip',
+          'button, a, input, textarea, select, [role="button"], [role="switch"], [role="slider"], [contenteditable="true"], ' +
+            '.m-toolitem, .m-input, .m-select, .m-toggle, .m-field, .m-spcfg__toggle, .m-toolhdr__preview, ' +
+            '[data-keep-selection], .m-overlay, .m-floating, .m-toaster, .m-tooltip',
         )
       )
         return;
@@ -1063,6 +1063,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
       {...rest}
       onClick={(e) => {
         onClick?.(e);
+        // components / headers stop propagation; anything else that reaches here is blank canvas
         select(null);
       }}
       onDragOver={handleDragOver}
@@ -1092,7 +1093,12 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                   style={{ flexGrow: sizeOf(ctn.key, ctn.size) }}
                   className={cx(boxDragged && 'is-dragging', locate === ctn.key && 'is-locate')}
                   onClose={() => closeBox(ctn)}
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // the empty part of the body (under a waterfall stack) is blank canvas
+                    const t = e.target as HTMLElement;
+                    if (!t.closest('[data-item], .m-toolctn-box__header, .m-toolctn--fill, .m-toolcanvas__blank')) select(null);
+                  }}
                   headerProps={{
                     draggable: !preview,
                     onDragStart: preview
