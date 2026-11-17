@@ -87,6 +87,7 @@ export type {
   ToolCanvasItem,
   ToolCanvasDropKind,
   ToolPreviewProps,
+  ToolCanvasApi,
 } from './components/tool';
 
 export { IconButton } from './components/iconbutton';

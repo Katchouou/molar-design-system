@@ -15,6 +15,8 @@ export interface ToolHeaderAction {
   /** 12×12 icon slot (Figma draws the reset icon at 12). */
   small?: boolean;
   disabled?: boolean;
+  /** Destructive: the icon turns #D44D64 on hover (the built-in 删除 has it). */
+  danger?: boolean;
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
@@ -44,6 +46,8 @@ export interface ToolHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   actions?: ToolHeaderAction[];
   /** Fired by every action button with its key, in addition to the action's own `onClick`. */
   onAction?: (key: string) => void;
+  /** Keys of built-in / custom actions to disable, e.g. `['delete']` while the canvas is empty. */
+  disabledActions?: string[];
 
   /** Text before the preview switch. Default `'预览'`. `null` hides the preview switch. */
   previewLabel?: ReactNode;
@@ -52,6 +56,20 @@ export interface ToolHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   /** Uncontrolled initial preview state. Default `false`. */
   defaultPreview?: boolean;
   onPreviewChange?: (preview: boolean) => void;
+  /** Preview chip at 50% and not clickable (Figma 625:45182: nothing on the canvas yet). */
+  previewDisabled?: boolean;
+
+  /**
+   * Waterfall canvas height (Figma 754:5701), shown after the tabs: − · 1.8x · + | 适应.
+   * Pass it only in waterfall mode. Steps of 0.1 between `heightScaleMin` and `heightScaleMax` (1–3).
+   */
+  heightScale?: number;
+  onHeightScaleChange?: (scale: number) => void;
+  heightScaleMin?: number;
+  heightScaleMax?: number;
+  /** 适应 is on (canvas scaled to fit one screen). The button is enabled only when `heightScale` > min. */
+  fit?: boolean;
+  onFitChange?: (fit: boolean) => void;
 
   /** Primary button text. Default `'应用布局'`. `null` hides the button. */
   primaryText?: ReactNode;

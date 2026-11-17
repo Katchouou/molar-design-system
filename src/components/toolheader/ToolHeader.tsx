@@ -1,7 +1,17 @@
 import { forwardRef, useId, useState } from 'react';
 import { cx } from '../../utils/cx';
 import { useSlideIndicator } from '../../utils/useSlideIndicator';
-import { ArrowLeftIcon, DownloadTrayIcon, ResetIcon, TrashLargeIcon, UploadIcon, WidgetIcon } from '../../icons';
+import {
+  ArrowLeftIcon,
+  DownloadTrayIcon,
+  ResetIcon,
+  ToolFitIcon,
+  ToolMinusIcon,
+  ToolPlusIcon,
+  TrashLargeIcon,
+  UploadIcon,
+  WidgetIcon,
+} from '../../icons';
 import { Toggle } from '../toggle';
 import type { ToolHeaderAction, ToolHeaderProps, ToolHeaderTab } from './interface';
 import '../iconbutton/iconbutton.css';
@@ -11,7 +21,7 @@ const DEFAULT_ACTIONS: ToolHeaderAction[] = [
   { key: 'upload', icon: <UploadIcon />, label: '上传' },
   { key: 'download', icon: <DownloadTrayIcon />, label: '下载' },
   { key: 'reset', icon: <ResetIcon />, label: '重置', small: true },
-  { key: 'delete', icon: <TrashLargeIcon />, label: '删除' },
+  { key: 'delete', icon: <TrashLargeIcon />, label: '删除', danger: true },
 ];
 
 const toTab = (t: string | ToolHeaderTab): ToolHeaderTab => (typeof t === 'string' ? { key: t, label: t } : t);
@@ -31,10 +41,18 @@ export const ToolHeader = forwardRef<HTMLDivElement, ToolHeaderProps>(function T
     onTabChange,
     actions = DEFAULT_ACTIONS,
     onAction,
+    disabledActions,
     previewLabel = '预览',
     preview,
     defaultPreview = false,
     onPreviewChange,
+    previewDisabled = false,
+    heightScale,
+    onHeightScaleChange,
+    heightScaleMin = 1,
+    heightScaleMax = 3,
+    fit = false,
+    onFitChange,
     primaryText = '应用布局',
     primaryIcon = <WidgetIcon />,
     primaryDisabled,
@@ -57,6 +75,12 @@ export const ToolHeader = forwardRef<HTMLDivElement, ToolHeaderProps>(function T
   };
 
   const previewId = useId();
+  const round = (v: number) => Math.round(v * 10) / 10;
+  const stepScale = (d: number) => {
+    if (heightScale == null) return;
+    const next = round(Math.min(heightScaleMax, Math.max(heightScaleMin, heightScale + d)));
+    if (next !== heightScale) onHeightScaleChange?.(next);
+  };
   const showBack = backLabel !== null;
   const showTitle = title != null;
   const showPreview = previewLabel !== null;
@@ -94,6 +118,47 @@ export const ToolHeader = forwardRef<HTMLDivElement, ToolHeaderProps>(function T
             ))}
           </div>
         )}
+        {heightScale != null && (
+          <div className="m-toolhdr__scale" role="group" aria-label="画布高度">
+            <div className="m-toolhdr__scale-step">
+              <button
+                type="button"
+                className="m-toolhdr__scale-btn"
+                aria-label="画布高度减 0.1"
+                disabled={heightScale <= heightScaleMin}
+                onClick={() => stepScale(-0.1)}
+              >
+                <ToolMinusIcon />
+              </button>
+              <span className="m-toolhdr__scale-value" aria-live="polite">
+                {round(heightScale).toFixed(1)}x
+              </span>
+              <button
+                type="button"
+                className="m-toolhdr__scale-btn"
+                aria-label="画布高度加 0.1"
+                disabled={heightScale >= heightScaleMax}
+                onClick={() => stepScale(0.1)}
+              >
+                <ToolPlusIcon />
+              </button>
+            </div>
+            <span className="m-toolhdr__vdiv" />
+            <button
+              type="button"
+              className={cx('m-toolhdr__scale-btn', 'm-toolhdr__scale-fit', fit && 'is-on')}
+              aria-label="适应"
+              title="适应"
+              aria-pressed={fit}
+              disabled={heightScale <= heightScaleMin}
+              onClick={() => onFitChange?.(!fit)}
+            >
+              <span className="m-toolhdr__scale-fit-ic">
+                <ToolFitIcon />
+              </span>
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="m-toolhdr__group">
@@ -103,9 +168,9 @@ export const ToolHeader = forwardRef<HTMLDivElement, ToolHeaderProps>(function T
               <button
                 key={a.key}
                 type="button"
-                className="m-iconbtn m-iconbtn--default"
+                className={cx('m-iconbtn m-iconbtn--default', a.danger && 'm-toolhdr__danger')}
                 aria-label={a.label}
-                disabled={a.disabled}
+                disabled={a.disabled || disabledActions?.includes(a.key)}
                 onClick={(e) => {
                   a.onClick?.(e);
                   onAction?.(a.key);
@@ -118,11 +183,17 @@ export const ToolHeader = forwardRef<HTMLDivElement, ToolHeaderProps>(function T
         )}
         {actions.length > 0 && (showPreview || showPrimary) && <span className="m-toolhdr__vdiv" />}
         {showPreview && (
-          <div className="m-toolhdr__preview">
+          <div className={cx('m-toolhdr__preview', previewDisabled && 'is-disabled')}>
             <label className="m-toolhdr__preview-label" htmlFor={previewId}>
               {previewLabel}
             </label>
-            <Toggle id={previewId} checked={preview} defaultChecked={defaultPreview} onChange={onPreviewChange} />
+            <Toggle
+              id={previewId}
+              checked={preview}
+              defaultChecked={defaultPreview}
+              onChange={onPreviewChange}
+              disabled={previewDisabled}
+            />
           </div>
         )}
         {showPrimary && (

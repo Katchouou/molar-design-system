@@ -1159,3 +1159,37 @@ export function WidgetIcon(props: IconProps) {
     </svg>
   );
 }
+
+/* ---------- Tool Header · waterfall canvas height (Figma 754:5701) ---------- */
+
+/** Minus, 24-unit viewBox (cross 8.4 wide), 1px stroke. Waterfall canvas height −0.1 (Figma 762:7812). */
+export function ToolMinusIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <path d="M16.2 12L7.80005 12" strokeLinecap="round" stroke="currentColor" />
+    </svg>
+  );
+}
+
+/** Plus, 24-unit viewBox (cross 9.6), 1px stroke. Waterfall canvas height +0.1 (Figma 762:7814). */
+export function ToolPlusIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <path d="M12 7.19995L12 12M12 12L12 16.8M12 12H16.8M12 12L7.19995 12" strokeLinecap="round" stroke="currentColor" />
+    </svg>
+  );
+}
+
+/** Space-vertical |0|, 12-unit viewBox. Waterfall 适应 (fit the canvas to the screen) (Figma 762:7827). */
+export function ToolFitIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 12 12" fill="none" {...props}>
+      <path
+        d="M10.8 1.19995V10.8M1.19995 1.19995L1.19995 10.8M3.89995 2.39995L3.89995 9.59995C3.89995 10.2627 4.43721 10.8 5.09995 10.8H6.89995C7.56269 10.8 8.09995 10.2627 8.09995 9.59995L8.09995 2.39995C8.09995 1.73721 7.56269 1.19995 6.89995 1.19995L5.09995 1.19995C4.43721 1.19995 3.89995 1.73721 3.89995 2.39995Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        stroke="currentColor"
+      />
+    </svg>
+  );
+}

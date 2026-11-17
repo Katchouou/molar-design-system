@@ -1,7 +1,8 @@
-import { useState, type Key } from 'react';
+import { useRef, useState, type Key } from 'react';
 import {
   AVPlayer,
   ClipboardIcon,
+  Dialog,
   Field,
   Input,
   Questionnaire,
@@ -23,8 +24,17 @@ import {
   ToolTypePdfIcon,
   ToolTypeTextIcon,
   ToolTypeVideoIcon,
+  toast,
 } from '../../src';
-import type { Question, QuestionnaireValue, ToolbarItem, ToolCanvasColumn, ToolCanvasItem, ToolType } from '../../src';
+import type {
+  Question,
+  QuestionnaireValue,
+  ToolbarItem,
+  ToolCanvasApi,
+  ToolCanvasColumn,
+  ToolCanvasItem,
+  ToolType,
+} from '../../src';
 
 // Same sections as reference/examples/_accept-tool.html (batch 1).
 const TYPES: Array<[string, ToolType]> = [
@@ -220,36 +230,86 @@ function updateItem(layout: ToolCanvasColumn[], key: string, patch: Partial<Tool
   }));
 }
 
+const TOOL_KEYS: string[] = ['text', 'image', 'audio', 'video', 'markdown', 'pdf'];
+const LAYOUT_TIP = {
+  fill: '已切换为填充模式：组件撑满容器、按比例分配高度，一屏内全部可见',
+  waterfall: '已切换为瀑布模式：组件按内容高度自上而下堆叠，超出时容器内滚动',
+};
+
+function findBoxOf(layout: ToolCanvasColumn[], key: string | null) {
+  for (const col of layout) for (const ctn of col.containers) if (ctn.key === key) return ctn;
+  return undefined;
+}
+
 /**
- * 编辑页: ToolHeader + Toolbar + ToolCanvas + side panel. The header 预览 switch flips the canvas to
- * Preview (real content, no Toolbar). Select a component, then 展示标题 in the panel shows / hides
- * its name row (the row only renders in Preview; the setting works in both modes).
+ * 编辑页: ToolHeader + Toolbar + ToolCanvas + side panel.
+ * - 填充 / 瀑布 switch the canvas layout (global); waterfall shows the canvas height control
+ *   (1.0–3.0, remembered while in fill) and 适应.
+ * - Trash and 预览 are disabled while the canvas is empty (Figma 625:45182).
+ * - Select a container, then click a Toolbar component: it is appended to that container (快捷添加).
+ * - 预览 flips the canvas to Preview; 展示标题 in the panel works in both modes.
  */
 function EditPage({ seed }: { seed: ToolCanvasColumn[] }) {
   const [active, setActive] = useState<Key>('container');
   const [layout, setLayout] = useState(seed);
   const [sel, setSel] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
-  const [tab, setTab] = useState('填充');
+  const [layoutMode, setLayoutMode] = useState<'fill' | 'waterfall'>('fill');
+  const [waterfallScale, setWaterfallScale] = useState(1);
+  const [fit, setFit] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const canvas = useRef<ToolCanvasApi>(null);
   const item = findItem(layout, sel);
+  const box = findBoxOf(layout, sel);
+  const empty = layout.length === 0;
   const set = (patch: Partial<ToolCanvasItem>) => item && setLayout(updateItem(layout, item.key, patch));
   const showName = (
     <SidePanelToggle label="展示标题" checked={item?.showName ?? true} onChange={(v) => set({ showName: v })} />
   );
+
+  const switchMode = (label: string) => {
+    const next = label === '瀑布' ? 'waterfall' : 'fill';
+    if (next === layoutMode) return;
+    setLayoutMode(next);
+    if (next === 'fill') setFit(false);
+    toast.info(LAYOUT_TIP[next]);
+  };
+  const onToolbar = (key: Key) => {
+    setActive(key);
+    // 快捷添加: a container is selected and a component button is clicked
+    const k = String(key);
+    if (!box || !TOOL_KEYS.includes(k)) return;
+    if (!canvas.current?.add(k as ToolType, box.key)) toast.warning('容器空间不足，无法继续添加组件');
+  };
+
   return (
     <div className="demo-tool-page">
       <ToolHeader
         title="问卷设置"
         tabs={['填充', '瀑布']}
-        activeTab={tab}
-        onTabChange={setTab}
+        activeTab={layoutMode === 'fill' ? '填充' : '瀑布'}
+        onTabChange={switchMode}
+        heightScale={layoutMode === 'waterfall' ? waterfallScale : undefined}
+        onHeightScaleChange={(v) => {
+          setWaterfallScale(v);
+          if (v <= 1) setFit(false);
+        }}
+        fit={fit}
+        onFitChange={setFit}
         preview={preview}
         onPreviewChange={setPreview}
+        previewDisabled={empty}
+        disabledActions={empty ? ['delete'] : undefined}
+        onAction={(k) => k === 'delete' && setConfirmClear(true)}
       />
       <div className="demo-tool-edit">
-        {!preview && <Toolbar items={TOOLBAR} activeKey={active} onChange={setActive} />}
+        {!preview && <Toolbar items={TOOLBAR} activeKey={active} onChange={onToolbar} />}
         <ToolCanvas
-          mode={preview ? 'preview' : 'edit'}
+          apiRef={canvas}
+          mode={preview && !empty ? 'preview' : 'edit'}
+          layoutMode={layoutMode}
+          heightScale={layoutMode === 'waterfall' ? waterfallScale : 1}
+          fit={fit}
           value={layout}
           onChange={setLayout}
           selectedKey={sel}
@@ -270,11 +330,28 @@ function EditPage({ seed }: { seed: ToolCanvasColumn[] }) {
                 {showName}
               </>
             )
+          ) : box && !preview ? (
+            <span className="cl">已选中 {box.name}：点击左侧组件，按顺序添加到这个容器</span>
           ) : (
             <span className="cl">选中画布上的组件后在这里设置</span>
           )}
         </SidePanel>
       </div>
+      <Dialog
+        open={confirmClear}
+        status="warning"
+        title="清空画布"
+        onClose={() => setConfirmClear(false)}
+        okText="清空"
+        onOk={() => {
+          setLayout([]);
+          setSel(null);
+          setPreview(false);
+          setConfirmClear(false);
+        }}
+      >
+        画布上的所有容器和组件都会被删除，确定清空吗？
+      </Dialog>
     </div>
   );
 }
@@ -456,6 +533,14 @@ export function ToolDemo() {
           右：上传 / 下载 / 重置(12) / 删除 图标按钮 #AAAAAA | 预览开关（#242628 r8）+ 应用布局主按钮 #006AFF
         </p>
         <ToolHeaderLive />
+        <div className="sub2">瀑布模式（Figma 754:5701）：画布高度 − 1.8x + | 适应 · 删除悬停变红</div>
+        <div className="demo-toolhdr-scroll">
+          <ToolHeader style={{ width: 1400 }} title="问卷设置" tabs={['填充', '瀑布']} defaultActiveTab="瀑布" heightScale={1.8} />
+        </div>
+        <div className="sub2">画布为空（Figma 625:45182）：删除和预览禁用</div>
+        <div className="demo-toolhdr-scroll">
+          <ToolHeader style={{ width: 1400 }} title="问卷设置" tabs={['填充', '瀑布']} disabledActions={['delete']} previewDisabled />
+        </div>
 
         <h2>编辑页 · 拖放 / 预览（ToolHeader + Toolbar + ToolCanvas + 组件设置）</h2>
         <p className="sub">
@@ -465,6 +550,10 @@ export function ToolDemo() {
           <br />
           顶部「预览」开关 = 预览模式：组件渲染真实内容（文本 / 图片 / 音视频播放器 / PDF），容器最小高 128、组件最小高 96，不能拖放 ·
           编辑和预览都能点选一个组件，在右侧面板开关「展示标题」控制它名字那一行
+          <br />
+          填充：组件撑满容器、按比例分配高度，容器内不滚动，放不下时整页滚动；空间不足时拒绝插入 · 瀑布：组件按内容高度堆叠，超出时容器内滚动，
+          顶部可调画布高度 1.0x–3.0x（每次 0.1，切回填充自动变 1.0，再切回瀑布恢复）、大于 1 时可点「适应」整体缩放到一屏 · 画布为空时垃圾桶和预览禁用 ·
+          选中容器后点左侧组件 = 按顺序快捷添加到这个容器
         </p>
         <div className="sub2">有内容</div>
         <EditPage seed={SEED} />

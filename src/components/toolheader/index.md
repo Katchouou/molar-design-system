@@ -40,6 +40,20 @@ const [preview, setPreview] = useState(false);
   ]}
 />
 
+// 瀑布模式(Figma 754:5701):填充 / 瀑布后面多一组画布高度 − 1.8x + | 适应
+<ToolHeader
+  title="问卷设置"
+  tabs={['填充', '瀑布']}
+  activeTab="瀑布"
+  heightScale={scale}            // 只在瀑布模式传;1.0–3.0,每次 0.1
+  onHeightScaleChange={setScale}
+  fit={fit}                      // 适应:画布整体缩放到一屏,scale > 1 才能点
+  onFitChange={setFit}
+/>
+
+// 画布为空(Figma 625:45182):删除和预览禁用
+<ToolHeader title="问卷设置" disabledActions={['delete']} previewDisabled />
+
 // 只要左半边:隐藏图标、预览和主按钮
 <ToolHeader title="问卷设置" actions={[]} previewLabel={null} primaryText={null} />
 ```
@@ -51,6 +65,9 @@ const [preview, setPreview] = useState(false);
 | 返回 | 箭头 #8894AE + 文字 #F2F2F2;悬停时箭头变 #F2F2F2 |
 | 填充 / 瀑布 | 单选,和 Switcher 一样丝滑切换:#242628 底块 .22s 滑到选中项,选中字 #FFF;未选中悬停字变 #F2F2F2 |
 | 图标操作 | 默认 #AAAAAA;悬停底 rgba(136,148,174,.1)、图标 #F2F2F2(同 IconButton `default`) |
+| 删除 | 悬停时图标变 #D44D64;禁用时 50%、图标 #5C5C63,悬停不变 |
+| 预览禁用 | `previewDisabled`:整块 50%,文字 #5C5C63,开关不可点(画布为空时) |
+| 画布高度(瀑布) | − / + 每次 0.1,到 1.0 / 3.0 时对应按钮禁用;值 12 / 20 500 #FFF;适应在 > 1.0 时可点,打开后图标 #51A2FF |
 | 预览 | 点开关或点「预览」文字都能切换 |
 | 应用布局 | 悬停换品牌悬停色,按下回到 #006AFF;`primaryDisabled` 时 50% 透明、不可点 |
 | 键盘聚焦 | 返回 / 切换 / 主按钮显示 2px 品牌聚焦环 |
@@ -67,8 +84,13 @@ const [preview, setPreview] = useState(false);
 | `title` | `ReactNode` | — | 标题,如 `问卷设置` |
 | `tabs` | `Array<string \| ToolHeaderTab>` | — | `{ key, label, disabled? }`;字符串等同 `{ key: s, label: s }` |
 | `activeTab` / `defaultActiveTab` / `onTabChange` | `string` | 第一项 | 当前切换项,受控 / 非受控 |
-| `actions` | `ToolHeaderAction[]` | 上传 / 下载 / 重置 / 删除 | `{ key, icon, label, small?, disabled?, onClick? }`;`[]` 隐藏 |
+| `actions` | `ToolHeaderAction[]` | 上传 / 下载 / 重置 / 删除 | `{ key, icon, label, small?, disabled?, danger?, onClick? }`(`danger`:悬停变红,默认的删除有);`[]` 隐藏 |
 | `onAction` | `(key: string) => void` | — | 任意图标操作被点击,在 action 自己的 `onClick` 之后调用 |
+| `disabledActions` | `string[]` | — | 要禁用的操作 key,如 `['delete']` |
+| `previewDisabled` | `boolean` | `false` | 预览禁用 |
+| `heightScale` / `onHeightScaleChange` | `number` | — | 瀑布画布高度;传了才显示这组控件 |
+| `heightScaleMin` / `heightScaleMax` | `number` | `1` / `3` | 范围 |
+| `fit` / `onFitChange` | `boolean` | `false` | 适应 |
 | `previewLabel` | `ReactNode \| null` | `'预览'` | `null` 隐藏预览开关 |
 | `preview` / `defaultPreview` / `onPreviewChange` | `boolean` | `false` | 预览开关,受控 / 非受控 |
 | `primaryText` | `ReactNode \| null` | `'应用布局'` | `null` 隐藏主按钮 |
@@ -88,6 +110,7 @@ const [preview, setPreview] = useState(false);
 - **填充 / 瀑布**:外框底 #101112、圆角 8、内边距 4、间距 4;每项高 28、内边距 4 × 16、圆角 8、文字 12 / 20 #8894AE。
 - **图标操作**:按钮 24 × 24、圆角 8,间距 4;图标 16(重置 12),#AAAAAA。
 - **预览**:高 32,内边距 6 × 12,底 #242628,圆角 8;文字 12 / 20 #F2F2F2 + 间距 8 + Toggle。
+- **画布高度(瀑布)**:底 #101112,圆角 8,内边距 4,间距 8;− / + / 适应按钮 24 × 24(图标线 1px #AAAAAA,适应图标 12);值和按钮间距 8;竖线 1 × 12 #5C5C63。
 - **应用布局**:高 32,内边距 6 × 12,圆角 8,底 #006AFF;图标 14 + 间距 4 + 文字 12 / 18 #F2F2F2。
 
 ## 6 · 不要这样用

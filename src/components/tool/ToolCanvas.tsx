@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -12,6 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 import { cx } from '../../utils/cx';
 import type {
+  ToolCanvasApi,
   ToolCanvasColumn,
   ToolCanvasContainer,
   ToolCanvasDropKind,
@@ -120,6 +122,11 @@ function contentNeed(el: HTMLElement) {
   const kids = [...el.children].filter((k) => getComputedStyle(k).position !== 'absolute') as HTMLElement[];
   const gap = n(cs.rowGap) * Math.max(0, kids.length - 1);
   return fixedOf(el, 'y') + gap + kids.reduce((sum, k) => sum + k.offsetHeight, 0);
+}
+
+/** Free px a slot has beyond its fixed part (padding / border) and its minimum. */
+function slack(el: HTMLElement, min: number) {
+  return el.getBoundingClientRect().height - Math.max(min, contentNeed(el));
 }
 
 /** Drop `size` (a moved piece takes the default share in its new place). */
@@ -263,7 +270,13 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     resolveToolbarKey = defaultResolve,
     emptyText = '从左侧拖入组件，或拖到画布空白处新建容器',
     mode = 'edit',
+    layoutMode = 'fill',
+    heightScale = 1,
+    screenHeight = 796,
+    fit = false,
+    apiRef,
     className,
+    style,
     onClick,
     onDragOver,
     onDragLeave,
@@ -273,6 +286,10 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   ref,
 ) {
   const preview = mode === 'preview';
+  const waterfall = layoutMode === 'waterfall';
+  // fill: always one screen; waterfall: 1–3 screens
+  const scale = waterfall ? clamp(Math.round(heightScale * 10) / 10, 1, 3) : 1;
+  const zoom = waterfall && fit && scale > 1 ? 1 / scale : 1;
   const isControlled = value !== undefined;
   const [innerValue, setInnerValue] = useState<ToolCanvasColumn[]>(defaultValue ?? []);
   const layout = isControlled ? value : innerValue;
@@ -311,7 +328,11 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   const rsz = useRef<ResizeSession | null>(null);
   const sizeOf = (key: string, stored?: number) => live?.[key] ?? stored ?? 1;
 
+  // Latest layout, also between a commit and the re-render (two quick-adds in one tick must chain).
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
   const commit = (next: ToolCanvasColumn[]) => {
+    layoutRef.current = next;
     if (!isControlled) setInnerValue(next);
     onChange?.(next);
   };
@@ -359,6 +380,9 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     };
   }, []);
 
+  /** Overlays (resize edges, drop line) sit in the unzoomed root, so they use its screen-px box. */
+  const canvasBox = (root: HTMLElement) => root.getBoundingClientRect();
+
   const elements = () => {
     const map = new Map<string, HTMLElement>();
     rootRef.current?.querySelectorAll<HTMLElement>('[data-col],[data-ctn],[data-item]').forEach((el) => {
@@ -376,13 +400,32 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     return kind === 'container' ? { kind: 'newbox' } : { kind: 'tool', type: kind };
   };
 
+  /**
+   * Fill mode: can this container take one more component without pushing any below 96?
+   * Waterfall never refuses. Measured from the DOM: total slack ≥ one more minimum slot.
+   */
+  const roomFor = (ctn: ToolCanvasContainer) => {
+    if (waterfall || !ctn.items.length) return true;
+    const els = elements();
+    const el = els.get(ctn.key);
+    if (!el) return true;
+    // the container's share of one screen (its body), against every component's minimum + 1 more
+    const body = (el.lastElementChild as HTMLElement).getBoundingClientRect().height / zoomOf();
+    const need = ctn.items.reduce((n, it) => {
+      const ie = els.get(it.key);
+      return n + Math.max(MIN_PX.item, ie ? contentNeed(ie) : 0) + 1;
+    }, 0);
+    return body - need >= MIN_PX.item;
+  };
+  const zoomOf = () => zoom;
+
   /** Drop spot under the pointer, or null when the drop would change nothing. */
   const hitTest = (x: number, y: number, src: Source): Hit | null => {
     const root = rootRef.current;
     if (!root) return null;
     if (!layout.length) return { target: { t: 'empty' } };
     if (src.kind === 'item' && !findItem(layout, src.key)) return null;
-    const c = root.getBoundingClientRect();
+    const c = canvasBox(root);
     const els = elements();
     const rect = (key: string) => els.get(key)!.getBoundingClientRect();
     const cols = layout.map((col) => ({ col, r: rect(col.key) }));
@@ -431,6 +474,9 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     const head = (el.firstElementChild as HTMLElement).getBoundingClientRect();
     if (y < head.bottom) return boxHit(bi);
     if (br.bottom - y < RIM) return boxHit(bi + 1);
+    // fill: a container with no room for one more component (each ≥ 96) refuses it
+    const fromHere = src.kind === 'item' && ctn.items.some((i) => i.key === src.key);
+    if ((src.kind === 'tool' || (src.kind === 'item' && !fromHere)) && !roomFor(ctn)) return null;
     // empty container: its placeholder shows Active, no line
     if (!ctn.items.length) return { target: { t: 'insert', ctn: ctn.key, index: 0 } };
 
@@ -506,7 +552,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   const measureHandles = (): Handle[] => {
     const root = rootRef.current;
     if (!root || preview || !layout.length) return [];
-    const c = root.getBoundingClientRect();
+    const c = canvasBox(root);
     const els = elements();
     const R = (k: string) => els.get(k)?.getBoundingClientRect();
     const r1 = (v: number) => Math.round(v * 2) / 2;
@@ -535,6 +581,8 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
             x: r1(cr.left - c.left), y: r1(br.bottom - c.top - STRIP / 2), w: r1(cr.width), h: STRIP,
           });
         }
+        // waterfall: component heights come from their content, so only column / container edges
+        if (waterfall) return;
         ctn.items.forEach((it, ii) => {
           const nx = ctn.items[ii + 1];
           const xr = nx && R(nx.key);
@@ -629,12 +677,12 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     const eb = els.get(h.b);
     if (!ea || !eb) return null;
     const size = (el: HTMLElement) => (h.axis === 'x' ? el.getBoundingClientRect().width : el.getBoundingClientRect().height);
-    const fa = fixedOf(ea, h.axis);
-    const fb = fixedOf(eb, h.axis);
+    const fa = fixedOf(ea, h.axis) * zoom;
+    const fb = fixedOf(eb, h.axis) * zoom;
     const sa = Math.max(0, size(ea) - fa);
     const sb = Math.max(0, size(eb) - fb);
-    let minA = Math.max(0, minPx(h.kind, h.a) - fa);
-    let minB = Math.max(0, minPx(h.kind, h.b) - fb);
+    let minA = Math.max(0, minPx(h.kind, h.a) * zoom - fa);
+    let minB = Math.max(0, minPx(h.kind, h.b) * zoom - fb);
     if (minA + minB > sa + sb) {
       minA = Math.min(minA, sa);
       minB = Math.min(minB, sb);
@@ -682,6 +730,42 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     const step = (e.shiftKey ? 4 : 1) * KEY_STEP * (e.key === back ? -1 : 1);
     commit(applySizes(layout, sizesAt(ss, step)));
   };
+
+  // 瀑布 → 填充: component height ratios start over (equal split). 填充 → 瀑布 keeps them (unused).
+  const prevMode = useRef(layoutMode);
+  useEffect(() => {
+    const was = prevMode.current;
+    prevMode.current = layoutMode;
+    if (was !== 'waterfall' || layoutMode !== 'fill') return;
+    if (!layout.some((col) => col.containers.some((c) => c.items.some((i) => i.size != null)))) return;
+    commit(mapItems(layout, (items) => items.map(bare)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layoutMode]);
+
+  const addTo = (type: ToolType, containerKey: string): string | null => {
+    const cur = layoutRef.current;
+    const box = findBox(cur, containerKey);
+    // fill: room is measured from the DOM, so a container already changed this tick is checked next time
+    if (!box || (cur === layout && !roomFor(box))) return null;
+    if (cur !== layout && !waterfall) return null;
+    const item = maker(cur).item(type);
+    commit(
+      cur.map((col) => ({
+        ...col,
+        containers: col.containers.map((c) => (c.key === containerKey ? { ...c, items: [...c.items, item] } : c)),
+      })),
+    );
+    // the container stays selected so several components can be added in a row; bring the new one into view
+    requestAnimationFrame(() => elements().get(item.key)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    return item.key;
+  };
+  useImperativeHandle(apiRef, () => ({
+    add: addTo,
+    canAdd: (containerKey: string) => {
+      const box = findBox(layout, containerKey);
+      return !!box && roomFor(box);
+    },
+  }));
 
   const goTo = (key: string) => {
     const el = elements().get(key);
@@ -735,7 +819,14 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   return (
     <div
       ref={setRoot}
-      className={cx('m-toolcanvas', preview && 'm-toolcanvas--preview', className)}
+      className={cx(
+        'm-toolcanvas',
+        preview && 'm-toolcanvas--preview',
+        `m-toolcanvas--${layoutMode}`,
+        zoom < 1 && 'is-fit',
+        className,
+      )}
+      style={{ ...style, ['--m-tc-screen' as string]: `${screenHeight}px`, ['--m-tc-scale' as string]: scale }}
       {...rest}
       onClick={(e) => {
         onClick?.(e);
@@ -746,6 +837,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
       onDrop={handleDrop}
       onScrollCapture={remeasure}
     >
+      <div className="m-toolcanvas__stage" style={zoom < 1 ? { zoom } : undefined}>
       {layout.length === 0 ? (
         <div className={cx('m-toolcanvas__empty', target?.t === 'empty' && 'is-active')}>{emptyText}</div>
       ) : (
@@ -788,6 +880,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                           src={it.src}
                           content={it.content}
                           selected={sel === it.key}
+                          style={waterfall ? undefined : { flexGrow: sizeOf(it.key, it.size) }}
                           className={cx(locate === it.key && 'is-locate')}
                           onClick={() => select(it.key)}
                         />
@@ -809,7 +902,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                         link={linkOf(it, true)}
                         showName={it.showName ?? true}
                         state={stateOf(it, boxDragged)}
-                        style={{ flexGrow: sizeOf(it.key, it.size) }}
+                        style={waterfall ? undefined : { flexGrow: sizeOf(it.key, it.size) }}
                         className={cx(locate === it.key && 'is-locate')}
                         draggable
                         onDragStart={(e) => startDrag(e, { kind: 'item', key: it.key }, e.currentTarget)}
@@ -829,6 +922,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
           </div>
         ))
       )}
+      </div>
       {!preview && !ghost && !hit && handles.length > 0 && (
         // clipped layer: handles can never change the canvas' scroll size (which would re-measure in a loop)
         <div className="m-toolcanvas__rszlayer">

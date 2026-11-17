@@ -165,10 +165,19 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
    Column = 1px #323638 r8 stack of containers that share its height. Inside the canvas a
    container / component fills its slot (`--fill`) and state strokes are drawn inside it. */
 .m-toolcanvas {
-  position: relative; display: flex; gap: 4px; flex: 1; min-width: 0;
-  height: 796px; padding: 8px; box-sizing: border-box;
+  position: relative; display: flex; flex: 1; min-width: 0;
+  /* one screen = --m-tc-screen (796); waterfall can set 1–3 screens (--m-tc-scale) */
+  height: calc(var(--m-tc-screen, 796px) * var(--m-tc-scale, 1)); padding: 8px; box-sizing: border-box;
   background: var(--molar-system-neutral-background-3); /* #17191A */
 }
+/* columns live in a stage so 适应 can scale them as one (CSS zoom keeps hit-testing exact) */
+.m-toolcanvas__stage { position: relative; flex: 1 1 auto; min-width: 0; display: flex; gap: 4px; }
+/* fill: never shorter than the minimum heights need; the page scrolls instead of the containers */
+.m-toolcanvas--fill { height: auto; min-height: var(--m-tc-screen, 796px); }
+.m-toolcanvas--fill .m-toolcanvas__stage { min-height: calc(var(--m-tc-screen, 796px) - 16px); }
+/* 适应: the stage is drawn at 1/scale, so the whole tall canvas fits in one screen */
+.m-toolcanvas.is-fit { height: var(--m-tc-screen, 796px); }
+.m-toolcanvas.is-fit .m-toolcanvas__stage { height: calc((var(--m-tc-screen, 796px) - 16px) * var(--m-tc-scale, 1)); flex: 1 0 auto; }
 .m-toolcanvas__empty {
   flex: 1; display: flex; align-items: center; justify-content: center;
   box-sizing: border-box; border-radius: 8px;
@@ -183,7 +192,7 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 }
 .m-toolcanvas__col {
   flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
-  box-sizing: border-box; border-radius: 8px; overflow: hidden auto; /* scrolls only if the minimums exceed the height */
+  box-sizing: border-box; border-radius: 8px; overflow: hidden;
   border: 1px solid var(--molar-system-neutral-stroke-2); /* #323638 */
 }
 /* drop position: blue = into a container (between components), green = new container / column */
@@ -209,6 +218,25 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 .m-toolctn-box--fill::after, .m-toolctn--fill::after { border-radius: inherit; }
 /* container left in place while it is dragged */
 .m-toolctn-box.is-dragging .m-toolctn-box__header > * { opacity: .4; }
+
+/* ---------- 填充 (fill) minimums: a component slot is at least 96 high and never shorter than its own
+   content (name row + tool + 联动 tag = 120); an empty container's placeholder is 96, so a container
+   is at least 32 + 96 = 128. When the minimums do not fit one screen the canvas grows (page scrolls). */
+.m-toolcanvas--fill .m-toolctn.m-toolctn--fill { min-height: 96px; }
+.m-toolcanvas--fill .m-toolctn.m-toolctn--fill:has(> .m-toolctn__link):has(> .m-toolctn__name) { min-height: min-content; }
+
+/* ---------- 瀑布 (waterfall): components take their content height and stack top-down; a container
+   that overflows scrolls vertically (never horizontally); containers in a column still share its
+   height. Wide content (tables, long code, big images) may scroll inside its own component. */
+.m-toolcanvas--waterfall .m-toolctn-box--fill { min-height: 0; }
+.m-toolcanvas--waterfall .m-toolctn-box--fill .m-toolctn-box__body {
+  min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+}
+.m-toolcanvas--waterfall .m-toolctn.m-toolctn--fill { flex: 0 0 auto; min-height: 96px; }
+.m-toolcanvas--waterfall .m-toolpv.m-toolpv--fill { flex: 0 0 auto; }
+.m-toolcanvas--waterfall .m-toolctn-box--fill .m-toolpv--fill:last-child { flex-grow: 0; }
+/* the empty-container placeholder still fills its container */
+.m-toolcanvas--waterfall .m-toolctn-box--fill .m-toolctn--fill:not([data-item]) { flex: 1 1 auto; }
 
 /* component filling a container body; components are split by 1px #242628 */
 .m-toolctn.m-toolctn--fill {
@@ -332,12 +360,11 @@ html.m-toolcanvas-resizing-x, html.m-toolcanvas-resizing-x * { cursor: col-resiz
 .m-toolpv--fill .m-toolpv__body--image { flex: 1 0 auto; }
 .m-toolpv--fill .m-avplayer { flex: 1 0 auto; }
 
-/* Canvas in preview: columns scroll when the content is taller; containers min 128; the last
-   component of a container takes the remaining height (Figma layoutGrow on the last block). */
-.m-toolcanvas--preview .m-toolcanvas__col { overflow-y: auto; overflow-x: hidden; }
-.m-toolcanvas--preview .m-toolctn-box--fill { flex: 1 0 auto; min-height: 128px; overflow: visible; }
-.m-toolcanvas--preview .m-toolctn-box--fill .m-toolctn-box__body { flex: 1 0 auto; }
-.m-toolcanvas--preview .m-toolctn-box--fill .m-toolpv--fill:last-child { flex-grow: 1; }
+/* Canvas in preview: containers min 128 high. Fill: components share the container by weight
+   (same rule as edit). Waterfall: content height, the container scrolls. */
+.m-toolcanvas--preview .m-toolctn-box--fill { min-height: 128px; }
+.m-toolcanvas--preview.m-toolcanvas--fill .m-toolpv.m-toolpv--fill { flex: 1 1 0; min-height: min-content; }
+.m-toolcanvas--preview.m-toolcanvas--fill .m-toolpv--fill .m-toolpv__body { flex: 1 1 auto; }
 .m-toolcanvas__col > .m-toolctn-box--fill:last-child .m-toolpv--fill:last-child { border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
 .m-toolcanvas--preview .m-toolctn-box__header { cursor: pointer; }
 .m-toolcanvas--preview .m-toolctn-box__close { display: none; }

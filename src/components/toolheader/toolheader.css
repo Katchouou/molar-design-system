@@ -67,3 +67,37 @@
 .m-toolhdr__back:focus-visible { border-radius: 4px; }
 .m-toolhdr__primary:disabled, .m-toolhdr__icons .m-iconbtn:disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
 .m-toolhdr__title { white-space: nowrap; }
+
+/* Trash: icon #D44D64 on hover (Figma 754:5701); a disabled button keeps the look below */
+.m-toolhdr__icons .m-iconbtn.m-toolhdr__danger:hover:not(:disabled) { color: var(--molar-system-status-error) !important; }
+/* Figma 625:45182: disabled icon button and preview chip at 50%, icon / label #5C5C63 */
+.m-toolhdr__icons .m-iconbtn:disabled { color: var(--molar-system-neutral-foreground-5) !important; }
+.m-toolhdr__preview.is-disabled { opacity: .5; }
+.m-toolhdr__preview.is-disabled .m-toolhdr__preview-label { color: var(--molar-system-neutral-foreground-5); cursor: not-allowed; }
+.m-toolhdr__preview.is-disabled .m-toggle.is-disabled { opacity: 1; }
+
+/* Waterfall canvas height (Figma 754:5701 · tab/line/horizontal 762:7810):
+   #101112 r8 pad4 gap8 · [− value +] (gap 8, value 12/20 500 #FFF) · divider 1×12 #5C5C63 · 适应.
+   Buttons are the 24×24 Figma icon instances, stroke #AAAAAA. */
+.m-toolhdr__scale {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 4px; box-sizing: border-box;
+  background: var(--molar-system-neutral-background-2); border-radius: 8px; /* #101112 */
+}
+.m-toolhdr__scale-step { display: inline-flex; align-items: center; gap: 8px; height: 28px; }
+.m-toolhdr__scale-value {
+  min-width: 25px; text-align: center; font-size: 12px; line-height: 20px; font-weight: 500;
+  color: var(--molar-system-neutral-foreground-1); font-variant-numeric: tabular-nums; /* #FFFFFF */
+}
+.m-toolhdr__scale-btn {
+  width: 24px; height: 24px; flex: none; padding: 0; border: none; border-radius: 6px; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--molar-system-neutral-foreground-3); /* #AAAAAA */
+  transition: background-color .12s, color .12s;
+}
+.m-toolhdr__scale-btn > svg { width: 24px; height: 24px; display: block; }
+.m-toolhdr__scale-fit-ic { width: 12px; height: 12px; display: inline-flex; }
+.m-toolhdr__scale-fit-ic svg { width: 12px; height: 12px; display: block; }
+.m-toolhdr__scale-btn:hover:not(:disabled) { background: var(--system-neutral-overlay-hover); color: var(--molar-system-neutral-foreground-2); }
+.m-toolhdr__scale-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--system-brand-stroke-focus); }
+.m-toolhdr__scale-btn:disabled { opacity: .5; cursor: not-allowed; }
+.m-toolhdr__scale-fit.is-on { color: var(--system-brand-foreground-focus-select); } /* #51A2FF */

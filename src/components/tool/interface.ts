@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, Key, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, Key, ReactNode, Ref } from 'react';
 
 /** Figma "Tool types" set (2178:26697). */
 export type ToolType = 'markdown' | 'image' | 'audio' | 'pdf' | 'video' | 'text';
@@ -154,6 +154,33 @@ export interface ToolCanvasProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
    * `ToolPreview` (name row per `showName`); no drag and drop; containers min 128 high, components min 96.
    */
   mode?: 'edit' | 'preview';
+  /**
+   * `'fill'` (default 填充): components fill their container and share its height by weight
+   * (`size`); everything stays visible, containers never scroll; when even the minimum heights do
+   * not fit, the canvas grows and the page scrolls. A container without room refuses new components.
+   * `'waterfall'` (瀑布): components take their content height and stack; a container scrolls when
+   * they overflow; inserts are never refused. Switching waterfall → fill resets the components'
+   * `size` (equal split); fill → waterfall keeps it but does not use it.
+   */
+  layoutMode?: 'fill' | 'waterfall';
+  /** Canvas height in screens, 1–3 (waterfall only; fill is always 1). Default `1`. */
+  heightScale?: number;
+  /** One screen of canvas height in px. Default `796`. */
+  screenHeight?: number;
+  /** 适应: scale the whole canvas down so a `heightScale` > 1 canvas fits one screen. Waterfall only. */
+  fit?: boolean;
+  /** Imperative helpers, e.g. quick-add from the Toolbar. */
+  apiRef?: Ref<ToolCanvasApi>;
+}
+
+export interface ToolCanvasApi {
+  /**
+   * Append a component of `type` to the container `containerKey` (快捷添加). Returns the new key,
+   * or `null` when the container does not exist or (fill) has no room for one more component.
+   */
+  add: (type: ToolType, containerKey: string) => string | null;
+  /** Whether `add` would succeed for this container right now. */
+  canAdd: (containerKey: string) => boolean;
 }
 
 /** Component Preview (Figma 2190:27530): name row (type glyph + name) over the real content. */

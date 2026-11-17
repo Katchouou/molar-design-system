@@ -149,13 +149,40 @@ const [preview, setPreview] = useState(false);
 | 任何东西 | 列的左右两侧 16px 内 | 竖向绿条 | 在这里新建一列 |
 | 工具栏「容器」/ 拖容器头部 | 容器之间 | 绿条 | 新建空容器 / 移动整个容器 |
 
+**ToolCanvas 布局模式 `layoutMode`**(由顶部「填充 / 瀑布」切换,作用于整个画布)
+
+| | 填充 `fill`(默认) | 瀑布 `waterfall` |
+|---|---|---|
+| 组件高度 | 撑满容器,同容器内按权重(`size`)分配,全部可见 | 由内容撑出,自上而下堆叠 |
+| 容器滚动 | 不滚动;所有组件压到最小高仍放不下时,画布变高、整页滚动,比例不变 | 内容超出时容器自己纵向滚动;横向不滚动(宽内容在组件内部横向滚动) |
+| 画布高度 | 固定 1.0 屏(`screenHeight`,默认 796) | `heightScale` 1.0–3.0 屏,`fit` = 适应:整体缩放到一屏 |
+| 插入 | 容器剩余空间放不下一个 96 高的组件时拒绝(拖放不显示落点,快捷添加返回 `null`) | 不限制 |
+| 可拖的边 | 列、容器、组件 | 列、容器(组件高度由内容决定) |
+
+- 瀑布 → 填充:组件的高度比例(`size`)清掉,重新均分;填充 → 瀑布:比例保留,但不参与渲染。
+- 画布高度和适应由使用方保存(见 playground):切回填充时传 `heightScale={1}`,再切回瀑布时传回之前的值。
+
+**快捷添加**:容器选中时,点左侧工具栏的组件按钮,按顺序追加到这个容器末尾。用 `apiRef` 拿到 `ToolCanvasApi`:
+
+```tsx
+const canvas = useRef<ToolCanvasApi>(null);
+<ToolCanvas apiRef={canvas} … />
+<Toolbar onChange={(key) => {
+  if (selectedIsContainer && isToolType(key)) {
+    if (!canvas.current?.add(key, selectedKey)) toast.warning('容器空间不足，无法继续添加组件');
+  }
+}} />
+```
+
+`add(type, containerKey)` 返回新组件的 key,填充模式空间不足时返回 `null`;`canAdd(containerKey)` 只做判断。添加后容器保持选中,可以连续点。
+
 **ToolCanvas 调整大小**(编辑模式)
 
 | 拖哪条边 | 改什么 | 最小 |
 |---|---|---|
 | 相邻两列之间 | 两列的宽度 | 每列 200 |
 | 同一列里上下两个容器之间 | 两个容器的高度 | 128,且里面每个组件不小于自己的最小高 |
-| 同一容器里上下两个组件之间 | 两个组件的高度 | 96,或组件内容(名字行 + 组件 + 联动标签)需要的高度 |
+| 同一容器里上下两个组件之间(只在填充) | 两个组件的高度 | 96,或组件内容(名字行 + 组件 + 联动标签)需要的高度 |
 
 - 鼠标移到边上:光标变成调整大小,整条边亮起一根 2px #51A2FF 蓝线(横边占满整列宽,列之间的竖边占满整列高);按住拖动即可,拖动中蓝线一直亮着。
 - 只改这条边两侧的两块,其他不动;总宽 / 总高不变。
@@ -224,6 +251,11 @@ const [preview, setPreview] = useState(false);
 | `resolveToolbarKey` | `(key: string) => ToolType \| 'container' \| null` | 见说明 | 工具栏条目 key 对应放下什么。默认 `'container'` → 容器,6 种类型 key → 对应组件,其他(如 `questionnaire`,问卷要先有导入数据)不接收 |
 | `emptyText` | `ReactNode` | `'从左侧拖入组件，或拖到画布空白处新建容器'` | 空画布文案 |
 | `mode` | `'edit' \| 'preview'` | `'edit'` | 见「ToolCanvas `mode`」 |
+| `layoutMode` | `'fill' \| 'waterfall'` | `'fill'` | 见「布局模式」 |
+| `heightScale` | `number` | `1` | 瀑布画布高度(屏),1–3;填充始终 1 |
+| `screenHeight` | `number` | `796` | 一屏的高度(px) |
+| `fit` | `boolean` | `false` | 适应(瀑布且 `heightScale` > 1 时生效) |
+| `apiRef` | `Ref<ToolCanvasApi>` | — | `add` / `canAdd`,快捷添加用 |
 | `className` / `style` | | | 作用在画布外层;默认高 796,`flex: 1` |
 
 数据结构(key 在整份布局里唯一):
