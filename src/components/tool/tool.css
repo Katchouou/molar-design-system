@@ -165,19 +165,25 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
    Column = 1px #323638 r8 stack of containers that share its height. Inside the canvas a
    container / component fills its slot (`--fill`) and state strokes are drawn inside it. */
 .m-toolcanvas {
-  position: relative; display: flex; flex: 1; min-width: 0;
-  /* one screen = --m-tc-screen (796); waterfall can set 1–3 screens (--m-tc-scale) */
-  height: calc(var(--m-tc-screen, 796px) * var(--m-tc-scale, 1)); padding: 8px; box-sizing: border-box;
+  /* The canvas is a one-screen viewport (--m-tc-screen, 796) that scrolls its content vertically
+     (the editor's "整页"); a stage inside holds the columns. */
+  position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0;
+  height: var(--m-tc-screen, 796px); padding: 8px; box-sizing: border-box;
+  overflow-x: hidden; overflow-y: auto; outline: none;
   background: var(--molar-system-neutral-background-3); /* #17191A */
 }
-/* columns live in a stage so 适应 can scale them as one (CSS zoom keeps hit-testing exact) */
-.m-toolcanvas__stage { position: relative; flex: 1 1 auto; min-width: 0; display: flex; gap: 4px; }
-/* fill: never shorter than the minimum heights need; the page scrolls instead of the containers */
-.m-toolcanvas--fill { height: auto; min-height: var(--m-tc-screen, 796px); }
-.m-toolcanvas--fill .m-toolcanvas__stage { min-height: calc(var(--m-tc-screen, 796px) - 16px); }
-/* 适应: the stage is drawn at 1/scale, so the whole tall canvas fits in one screen */
-.m-toolcanvas.is-fit { height: var(--m-tc-screen, 796px); }
-.m-toolcanvas.is-fit .m-toolcanvas__stage { height: calc((var(--m-tc-screen, 796px) - 16px) * var(--m-tc-scale, 1)); flex: 1 0 auto; }
+/* stage = columns row; 适应 scales it as one (CSS zoom keeps hit-testing exact) */
+.m-toolcanvas__stage { position: relative; flex: 0 0 auto; min-width: 0; display: flex; gap: 4px; }
+/* 填充: at least one screen; grows when the minimum heights need more (the canvas scrolls) */
+.m-toolcanvas--fill .m-toolcanvas__stage { min-height: 100%; }
+/* 瀑布: N screens high (1–3); containers keep that share, their content scrolls inside */
+.m-toolcanvas--waterfall .m-toolcanvas__stage { height: calc(100% * var(--m-tc-scale, 1)); }
+/* 适应: the N-screen stage drawn at 1/N, so the whole canvas fits one screen without scrolling.
+   The height must be absolute: CSS zoom scales px lengths but not percentages. */
+.m-toolcanvas.is-fit { overflow-y: hidden; }
+.m-toolcanvas.is-fit .m-toolcanvas__stage { height: calc((var(--m-tc-screen, 796px) - 16px) * var(--m-tc-scale, 1)); }
+/* empty canvas placeholder fills the screen */
+.m-toolcanvas__stage:has(> .m-toolcanvas__empty) { height: 100%; }
 .m-toolcanvas__empty {
   flex: 1; display: flex; align-items: center; justify-content: center;
   box-sizing: border-box; border-radius: 8px;
@@ -219,6 +225,10 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 /* container left in place while it is dragged */
 .m-toolctn-box.is-dragging .m-toolctn-box__header > * { opacity: .4; }
 
+/* 适应 (fit): the edit cards' icon + name (the placeholder in the middle) are counter-scaled so
+   they stay readable while the canvas shrinks; the frame, name row and strokes shrink with it */
+.m-toolcanvas.is-fit .m-toolctn__tool { zoom: var(--m-tc-scale, 1); }
+
 /* ---------- 填充 (fill) minimums: a component slot is at least 96 high and never shorter than its own
    content (name row + tool + 联动 tag = 120); an empty container's placeholder is 96, so a container
    is at least 32 + 96 = 128. When the minimums do not fit one screen the canvas grows (page scrolls). */
@@ -233,6 +243,10 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
   min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
 }
 .m-toolcanvas--waterfall .m-toolctn.m-toolctn--fill { flex: 0 0 auto; min-height: 96px; }
+/* the stack ends on a 1px #242628 line under the last component (Figma: components keep their
+   bottom edge when they do not fill the container) */
+.m-toolcanvas--waterfall .m-toolctn--fill[data-item]:last-child,
+.m-toolcanvas--waterfall .m-toolpv--fill:last-child { border-bottom: 1px solid var(--molar-system-neutral-stroke-1); }
 .m-toolcanvas--waterfall .m-toolpv.m-toolpv--fill { flex: 0 0 auto; }
 .m-toolcanvas--waterfall .m-toolctn-box--fill .m-toolpv--fill:last-child { flex-grow: 0; }
 /* the empty-container placeholder still fills its container */
@@ -294,7 +308,7 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
    An 8px hit strip sits on the edge; on hover / drag / keyboard focus a 2px #51A2FF line runs the
    whole edge (column width, or column height between columns) and the cursor is the resize cursor.
    Sizes are flex weights saved on the layout (`size`). */
-.m-toolcanvas__rszlayer { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.m-toolcanvas__rszlayer { position: absolute; left: 0; right: 0; top: 0; z-index: 4; overflow: hidden; pointer-events: none; }
 .m-toolcanvas__rsz { position: absolute; outline: none; touch-action: none; pointer-events: auto; }
 .m-toolcanvas__rsz--y { cursor: row-resize; }
 .m-toolcanvas__rsz--x { cursor: col-resize; }

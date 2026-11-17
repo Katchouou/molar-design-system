@@ -281,6 +281,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     onDragOver,
     onDragLeave,
     onDrop,
+    onKeyDown,
     ...rest
   },
   ref,
@@ -317,6 +318,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
 
   // edge resize
   const [handles, setHandlesState] = useState<Handle[]>([]);
+  const [layerH, setLayerH] = useState(0);
   const handlesSig = useRef('[]');
   const [live, setLiveState] = useState<Record<string, number> | null>(null);
   const liveRef = useRef<Record<string, number> | null>(null);
@@ -339,6 +341,11 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   const select = (key: string | null) => {
     if (!isSelControlled) setInnerSel(key);
     onSelect?.(key);
+  };
+  /** Click-select: also focus the canvas so Delete / Backspace act on this canvas only. */
+  const pick = (key: string) => {
+    select(key);
+    rootRef.current?.focus({ preventScroll: true });
   };
   // dragover fires every few ms: only re-render when the drop spot changes
   const setHit = (h: Hit | null) => {
@@ -380,8 +387,15 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     };
   }, []);
 
-  /** Overlays (resize edges, drop line) sit in the unzoomed root, so they use its screen-px box. */
-  const canvasBox = (root: HTMLElement) => root.getBoundingClientRect();
+  /**
+   * Overlays (resize edges, drop line) are absolute children of the scrolling root: an element at
+   * viewport y sits at y - rootTop + scrollTop in overlay coordinates.
+   */
+  const canvasBox = (root: HTMLElement) => {
+    const r = root.getBoundingClientRect();
+    return { left: r.left - root.scrollLeft, top: r.top - root.scrollTop };
+  };
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const elements = () => {
     const map = new Map<string, HTMLElement>();
@@ -616,10 +630,14 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
       return;
     }
     const next = measureHandles();
-    const sig = JSON.stringify(next);
+    const root = rootRef.current;
+    const stage = stageRef.current;
+    const h = root && stage ? Math.ceil(stage.getBoundingClientRect().bottom - canvasBox(root).top) : 0;
+    const sig = JSON.stringify(next) + '|' + h;
     if (sig === handlesSig.current) return;
     handlesSig.current = sig;
     setHandlesState(next);
+    setLayerH(h);
   };
   // after every render (layout, live sizes, mode) and whenever the canvas itself resizes
   const remeasureRef = useRef(remeasure);
@@ -631,6 +649,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     if (!root || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => remeasureRef.current());
     ro.observe(root);
+    if (stageRef.current) ro.observe(stageRef.current);
     return () => {
       ro.disconnect();
       cancelAnimationFrame(b.raf);
@@ -790,6 +809,27 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     if (sel === box.key || box.items.some((i) => i.key === sel)) select(null);
   };
 
+  /** Delete / Backspace: remove the selected component (its container stays) or container (with its components). */
+  const removeSelected = () => {
+    if (!sel) return false;
+    const box = findBox(layout, sel);
+    if (box) {
+      closeBox(box);
+      return true;
+    }
+    if (!findItem(layout, sel)) return false;
+    commit(mapItems(layout, (items) => items.filter((i) => i.key !== sel)));
+    select(null);
+    return true;
+  };
+  const handleKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented || (e.key !== 'Delete' && e.key !== 'Backspace')) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (removeSelected()) e.preventDefault();
+  };
+
   const linkOf = (it: ToolCanvasItem, live: boolean): ToolLinkProps | undefined => {
     const to = it.link != null ? findItem(layout, it.link) : undefined;
     if (!to) return undefined;
@@ -835,9 +875,11 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
+      onKeyDown={handleKeyDown}
+      tabIndex={-1}
       onScrollCapture={remeasure}
     >
-      <div className="m-toolcanvas__stage" style={zoom < 1 ? { zoom } : undefined}>
+      <div ref={stageRef} className="m-toolcanvas__stage" style={zoom < 1 ? { zoom } : undefined}>
       {layout.length === 0 ? (
         <div className={cx('m-toolcanvas__empty', target?.t === 'empty' && 'is-active')}>{emptyText}</div>
       ) : (
@@ -863,7 +905,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                       : (e) => startDrag(e, { kind: 'box', key: ctn.key }, e.currentTarget.parentElement!),
                     // the close × sits in the header: closing must not re-select the closed box
                     onClick: (e) => {
-                      if (!(e.target as HTMLElement).closest('.m-toolctn-box__close')) select(ctn.key);
+                      if (!(e.target as HTMLElement).closest('.m-toolctn-box__close')) pick(ctn.key);
                     },
                   }}
                 >
@@ -882,11 +924,11 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                           selected={sel === it.key}
                           style={waterfall ? undefined : { flexGrow: sizeOf(it.key, it.size) }}
                           className={cx(locate === it.key && 'is-locate')}
-                          onClick={() => select(it.key)}
+                          onClick={() => pick(it.key)}
                         />
                       ))
                     ) : (
-                      <div className="m-toolcanvas__blank" onClick={() => select(ctn.key)}>
+                      <div className="m-toolcanvas__blank" onClick={() => pick(ctn.key)}>
                         空容器
                       </div>
                     )
@@ -906,14 +948,14 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                         className={cx(locate === it.key && 'is-locate')}
                         draggable
                         onDragStart={(e) => startDrag(e, { kind: 'item', key: it.key }, e.currentTarget)}
-                        onClick={() => select(it.key)}
+                        onClick={() => pick(it.key)}
                       />
                     ))
                   ) : (
                     <ToolComponent
                       fill
                       state={target?.t === 'insert' && target.ctn === ctn.key ? 'active' : 'rest'}
-                      onClick={() => select(ctn.key)}
+                      onClick={() => pick(ctn.key)}
                     />
                   )}
                 </ToolContainer>
@@ -925,7 +967,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
       </div>
       {!preview && !ghost && !hit && handles.length > 0 && (
         // clipped layer: handles can never change the canvas' scroll size (which would re-measure in a loop)
-        <div className="m-toolcanvas__rszlayer">
+        <div className="m-toolcanvas__rszlayer" style={{ height: layerH || undefined }}>
         {handles.map((h) => (
           <div
             key={h.id}
