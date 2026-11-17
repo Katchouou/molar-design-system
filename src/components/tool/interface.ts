@@ -58,6 +58,11 @@ export interface ToolComponentProps extends HTMLAttributes<HTMLDivElement> {
   link?: ToolLinkProps;
   /** Default `'rest'`. */
   state?: ToolComponentState;
+  /**
+   * 展示标题: name row (type glyph + name, #17191A) across the top of the card, as in Preview.
+   * Default `false` (the Figma edit card); ToolCanvas passes the item's `showName`.
+   */
+  showName?: boolean;
   /** Text of the empty look. Default `'空容器，拖组件到此处'`. */
   emptyText?: ReactNode;
   /**
@@ -96,7 +101,7 @@ export interface ToolCanvasItem {
   sub?: string;
   /** Key of the linked item. Shows the 联动 tag; clicking it scrolls to that item and outlines it. */
   link?: string;
-  /** 展示标题: in Preview mode the component shows its name row above the content. Default `true`. */
+  /** 展示标题: the component shows its name row (edit card and preview). Default `true`. */
   showName?: boolean;
   /** Preview content of an image / audio / video / PDF component: the file URL. */
   src?: string;

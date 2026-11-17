@@ -244,6 +244,23 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
   100% { outline-color: rgba(81,162,255,0); }
 }
 
+/* 展示标题 on an edit card: the Preview name row (#17191A h32, glyph 24 + name 12/20 #F2F2F2,
+   bottom 1px #242628) pinned across the top; the placeholder stays centered in the rest. */
+.m-toolctn.m-toolctn--named { position: relative; padding-top: 40px; }
+.m-toolctn__name {
+  position: absolute; left: 0; right: 0; top: 0;
+  display: flex; align-items: center; gap: 4px; height: 32px; padding: 4px 8px; box-sizing: border-box;
+  background: var(--molar-system-neutral-background-3); /* #17191A */
+  border-bottom: 1px solid var(--molar-system-neutral-stroke-1); /* #242628 */
+}
+.m-toolctn__name-ic {
+  width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--molar-system-neutral-foreground-2);
+}
+.m-toolctn__name-ic svg { width: 12px; height: 12px; display: block; }
+.m-toolctn__name-text { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-toolctn--ghost .m-toolctn__name { background: transparent; }
+
 /* ============================================================
    Preview mode (Figma 预览-容器最小高度128，组件96 · Component Preview 2190:27530).
    Not in the reference CSS: values read from the Figma frames.

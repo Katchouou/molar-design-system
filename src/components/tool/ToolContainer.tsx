@@ -31,15 +31,42 @@ export const ToolLink = forwardRef<HTMLButtonElement, ToolLinkProps>(function To
  * type icon + title / sub, optional 联动 tag. States Rest / Select / Swap / Ghost / Active.
  */
 export const ToolComponent = forwardRef<HTMLDivElement, ToolComponentProps>(function ToolComponent(
-  { type, name, sub, link, state = 'rest', emptyText = '空容器，拖组件到此处', fill = false, className, ...rest },
+  {
+    type,
+    name,
+    sub,
+    link,
+    state = 'rest',
+    showName = false,
+    emptyText = '空容器，拖组件到此处',
+    fill = false,
+    className,
+    ...rest
+  },
   ref,
 ) {
+  const named = showName && !!type;
+  const NameGlyph = type ? GLYPH[type] : null;
   return (
     <div
       ref={ref}
-      className={cx('m-toolctn', state !== 'rest' && `m-toolctn--${state}`, fill && 'm-toolctn--fill', className)}
+      className={cx(
+        'm-toolctn',
+        state !== 'rest' && `m-toolctn--${state}`,
+        fill && 'm-toolctn--fill',
+        named && 'm-toolctn--named',
+        className,
+      )}
       {...rest}
     >
+      {named && NameGlyph && (
+        <div className="m-toolctn__name">
+          <span className="m-toolctn__name-ic">
+            <NameGlyph />
+          </span>
+          <span className="m-toolctn__name-text">{name}</span>
+        </div>
+      )}
       {type ? (
         <>
           <div className="m-toolctn__tool">

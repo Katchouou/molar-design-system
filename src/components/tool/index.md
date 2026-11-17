@@ -13,7 +13,7 @@ import {
 import {
   ToolTypeMarkdownIcon, ToolTypeImageIcon, ToolTypeAudioIcon,
   ToolTypePdfIcon, ToolTypeVideoIcon, ToolTypeTextIcon,
-  ToolContainerIcon, ToolDownloadIcon, ClipboardIcon,
+  ToolContainerIcon, ClipboardIcon,
 } from '@molar/design-system';
 ```
 
@@ -41,7 +41,6 @@ const [active, setActive] = useState<Key>('container');
     { key: 'video', icon: <ToolTypeVideoIcon />, label: '视频' },
     { key: 'markdown', icon: <ToolTypeMarkdownIcon />, label: 'Markdown' },
     { key: 'pdf', icon: <ToolTypePdfIcon />, label: 'PDF' },
-    { key: 'download', icon: <ToolDownloadIcon />, label: '文件下载' },
     { type: 'divider' },
     { key: 'questionnaire', icon: <ClipboardIcon />, label: '问卷' },
   ]}
@@ -157,7 +156,7 @@ const [preview, setPreview] = useState(false);
 | `edit`(默认) | 占位卡:类型图标 + 名字 + 联动标签 | 可以 | 列里的容器平分高度 | 2px #51A2FF |
 | `preview` | `ToolPreview`:名字那一行 + 真实内容(文本 / 图片 / 音视频播放器 / PDF) | 不可以,容器 × 隐藏 | 容器最小高 128,组件最小高 96,内容超出时这一列可滚动 | 2px #51A2FF |
 
-- 两种模式都能点选组件。名字那一行(展示标题)由 item 的 `showName` 控制,默认显示;只在预览里画出来,编辑模式的占位卡不受影响。
+- 两种模式都能点选组件。名字那一行(展示标题)由 item 的 `showName` 控制,默认显示:编辑模式画在占位卡顶部,预览画在内容上方,关掉后两边都去掉。
 - 预览里每个容器的最后一个组件撑满剩余高度(Figma 里最后一块是 grow)。
 - 没有内容(没传 `src` / `content`)时显示「暂无内容」。
 
@@ -208,7 +207,7 @@ const [preview, setPreview] = useState(false);
 | `selectedKey` | `string \| null` | — | 受控选中项(组件或容器的 key) |
 | `defaultSelectedKey` | `string \| null` | `null` | 非受控初始选中 |
 | `onSelect` | `(key \| null) => void` | — | 点击或放下时触发,点空白处传 `null` |
-| `resolveToolbarKey` | `(key: string) => ToolType \| 'container' \| null` | 见说明 | 工具栏条目 key 对应放下什么。默认 `'container'` → 容器,6 种类型 key → 对应组件,其他(如 `questionnaire`、`download`)不接收 |
+| `resolveToolbarKey` | `(key: string) => ToolType \| 'container' \| null` | 见说明 | 工具栏条目 key 对应放下什么。默认 `'container'` → 容器,6 种类型 key → 对应组件,其他(如 `questionnaire`,问卷要先有导入数据)不接收 |
 | `emptyText` | `ReactNode` | `'从左侧拖入组件，或拖到画布空白处新建容器'` | 空画布文案 |
 | `mode` | `'edit' \| 'preview'` | `'edit'` | 见「ToolCanvas `mode`」 |
 | `className` / `style` | | | 作用在画布外层;默认高 796,`flex: 1` |
@@ -254,6 +253,7 @@ interface ToolCanvasItem {
 | `sub` | `ReactNode` | 按类型 | 第二行 |
 | `link` | `ToolLinkProps` | — | 「联动」标签 |
 | `state` | `'rest' \| 'select' \| 'swap' \| 'ghost' \| 'active'` | `'rest'` | 状态外观 |
+| `showName` | `boolean` | `false` | 展示标题:卡片顶部加名字那一行(和预览同样式)。画布里按 item 的 `showName` 传,默认开 |
 | `emptyText` | `ReactNode` | `'空容器，拖组件到此处'` | 空态文案 |
 | `fill` | `boolean` | `false` | 填满父级(画布里用),描边画在内侧 |
 
@@ -294,6 +294,7 @@ interface ToolCanvasItem {
 - **落点**:蓝线 / 绿条都是 2px,横向占满整列宽;蓝 #51A2FF,绿 #44DAB9。
 - **预览卡**:单独用时宽 550、圆角 4、1px #242628。名字行高 32,内边距 4 × 8,底 #17191A,下边 1px #242628;图标位 24(图标 12 #F2F2F2)+ 间距 4 + 名字 12 / 20 #F2F2F2。内容区底 #0B0D0E,最小高 64,内边距 16 × 8;文本 14 / 20 #F2F2F2;图片高 64、等比;PDF 高 360;音频内容区高 237。
 - **预览画布**:容器最小高 128,组件最小高 96,组件之间 1px #242628。
+- **编辑卡的名字行**:和预览名字行一样(高 32,#17191A,下边 1px #242628),贴在卡片顶部;卡片上内边距变 40,占位内容在剩余区域居中。
 
 ## 6 · 不要这样用
 

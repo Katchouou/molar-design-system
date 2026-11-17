@@ -13,7 +13,6 @@ import {
   ToolContainer,
   ToolPlaced,
   ToolContainerIcon,
-  ToolDownloadIcon,
   ToolHeader,
   ToolItem,
   Toolbar,
@@ -46,7 +45,6 @@ const TOOLBAR: ToolbarItem[] = [
   { key: 'video', icon: <ToolTypeVideoIcon />, label: '视频' },
   { key: 'markdown', icon: <ToolTypeMarkdownIcon />, label: 'Markdown' },
   { key: 'pdf', icon: <ToolTypePdfIcon />, label: 'PDF' },
-  { key: 'download', icon: <ToolDownloadIcon />, label: '文件下载' },
   { type: 'divider' },
   { key: 'questionnaire', icon: <ClipboardIcon />, label: '问卷' },
 ];

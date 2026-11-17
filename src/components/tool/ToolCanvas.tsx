@@ -531,6 +531,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                         name={it.name}
                         sub={it.sub}
                         link={linkOf(it, true)}
+                        showName={it.showName ?? true}
                         state={stateOf(it, boxDragged)}
                         className={cx(locate === it.key && 'is-locate')}
                         draggable
@@ -569,6 +570,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
               name={ghostItem.name}
               sub={ghostItem.sub}
               link={linkOf(ghostItem, false)}
+              showName={ghostItem.showName ?? true}
               aria-hidden
             />
           ) : ghostBox ? (
@@ -582,7 +584,15 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
             >
               {ghostBox.items.length ? (
                 ghostBox.items.map((it) => (
-                  <ToolComponent key={it.key} fill type={it.type} name={it.name} sub={it.sub} link={linkOf(it, false)} />
+                  <ToolComponent
+                    key={it.key}
+                    fill
+                    type={it.type}
+                    name={it.name}
+                    sub={it.sub}
+                    link={linkOf(it, false)}
+                    showName={it.showName ?? true}
+                  />
                 ))
               ) : (
                 <ToolComponent fill />
