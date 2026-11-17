@@ -5,7 +5,9 @@ import {
   useRef,
   useState,
   type DragEvent as ReactDragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../../utils/cx';
@@ -70,6 +72,78 @@ interface Ghost {
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
+/** Edge resize: hit strip thickness (px) and the smallest a piece may get (px, Figma preview minimums). */
+const STRIP = 8;
+const MIN_PX = { col: 200, box: 128, item: 96 } as const;
+/** Keyboard resize step (px); Shift = ×4. */
+const KEY_STEP = 16;
+
+/** A draggable edge between two neighbours: columns (`x`), containers or components (`y`). */
+interface Handle {
+  id: string;
+  kind: 'col' | 'box' | 'item';
+  axis: 'x' | 'y';
+  a: string;
+  b: string;
+  /** Hit strip in canvas coordinates. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Column edges: pieces (canvas y ranges) of the left / right column; the bar centers on the hovered one. */
+  segsA?: Array<[number, number]>;
+  segsB?: Array<[number, number]>;
+}
+
+interface ResizeSession {
+  h: Handle;
+  /** Free-space share (px) of a / b and their flex weights at the start. */
+  sa: number;
+  sb: number;
+  wa: number;
+  wb: number;
+  minA: number;
+  minB: number;
+  start: number;
+}
+
+/** Padding + border along an axis: the part of a flex item that does not scale with its weight. */
+function fixedOf(el: HTMLElement, axis: 'x' | 'y') {
+  const cs = getComputedStyle(el);
+  const n = (v: string) => parseFloat(v) || 0;
+  return axis === 'x'
+    ? n(cs.paddingLeft) + n(cs.paddingRight) + n(cs.borderLeftWidth) + n(cs.borderRightWidth)
+    : n(cs.paddingTop) + n(cs.paddingBottom) + n(cs.borderTopWidth) + n(cs.borderBottomWidth);
+}
+
+/** Height a component card needs for its own content (name row, tool, 联动 tag), so a resize never clips it. */
+function contentNeed(el: HTMLElement) {
+  const cs = getComputedStyle(el);
+  const n = (v: string) => parseFloat(v) || 0;
+  const kids = [...el.children].filter((k) => getComputedStyle(k).position !== 'absolute') as HTMLElement[];
+  const gap = n(cs.rowGap) * Math.max(0, kids.length - 1);
+  return fixedOf(el, 'y') + gap + kids.reduce((sum, k) => sum + k.offsetHeight, 0);
+}
+
+/** Drop `size` (a moved piece takes the default share in its new place). */
+function bare<T extends { size?: number }>(x: T): T {
+  const { size: _size, ...rest } = x;
+  return rest as T;
+}
+
+function applySizes(layout: ToolCanvasColumn[], sizes: Record<string, number>): ToolCanvasColumn[] {
+  const r = (k: string, v?: number) => (k in sizes ? Math.round(sizes[k] * 1000) / 1000 : v);
+  return layout.map((col) => ({
+    ...col,
+    size: r(col.key, col.size),
+    containers: col.containers.map((ctn) => ({
+      ...ctn,
+      size: r(ctn.key, ctn.size),
+      items: ctn.items.map((it) => ({ ...it, size: r(it.key, it.size) })),
+    })),
+  }));
+}
+
 /** Insert `item` at `index` of `list` and drop `remove` (by identity), without index shifts. */
 function insertAt<T>(list: T[], index: number, item: T, remove?: T): T[] {
   const hole = {} as T;
@@ -129,11 +203,19 @@ function place(layout: ToolCanvasColumn[], src: Source, target: Target) {
 
   if (target.t === 'swap') {
     const other = findItem(layout, target.item);
-    const next = mapItems(layout, (items) => items.map((i) => (i === srcItem ? other! : i === other ? srcItem! : i)));
+    // slot heights stay where they are: the two components trade places and sizes
+    const next = mapItems(layout, (items) =>
+      items.map((i) =>
+        i === srcItem ? { ...other!, size: srcItem!.size } : i === other ? { ...srcItem!, size: other!.size } : i,
+      ),
+    );
     return { next, placed: src.kind === 'item' ? src.key : null };
   }
 
-  const item = srcItem ?? (src.kind === 'tool' ? make.item(src.type) : undefined);
+  const fromCtn = srcItem ? layout.flatMap((c) => c.containers).find((b) => b.items.includes(srcItem)) : undefined;
+  const fromCol = srcBox ? layout.find((c) => c.containers.includes(srcBox)) : undefined;
+  const sameCtn = target.t === 'insert' && fromCtn?.key === target.ctn;
+  const item = srcItem ? (sameCtn ? srcItem : bare(srcItem)) : src.kind === 'tool' ? make.item(src.type) : undefined;
   if (target.t === 'insert') {
     const next = layout.map((col) => ({
       ...col,
@@ -147,7 +229,8 @@ function place(layout: ToolCanvasColumn[], src: Source, target: Target) {
 
   // A component moved out of its container leaves the container behind (empty).
   const stripped = srcItem ? mapItems(layout, (items) => items.filter((i) => i !== srcItem)) : layout;
-  const box = srcBox ?? make.box(item ? [item] : []);
+  const sameCol = target.t === 'box' && fromCol?.key === target.col;
+  const box = srcBox ? (sameCol ? srcBox : bare(srcBox)) : make.box(item ? [item] : []);
   const placed = item ? item.key : box.key;
   if (target.t === 'empty') return { next: [{ key: make.key('column'), containers: [box] }], placed };
 
@@ -217,6 +300,19 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   const hitSig = useRef('null');
   const [locate, setLocate] = useState<string | null>(null);
   const locateTimer = useRef<number>();
+
+  // edge resize
+  const [handles, setHandlesState] = useState<Handle[]>([]);
+  const handlesSig = useRef('[]');
+  const [live, setLiveState] = useState<Record<string, number> | null>(null);
+  const liveRef = useRef<Record<string, number> | null>(null);
+  const setLive = (v: Record<string, number> | null) => {
+    liveRef.current = v;
+    setLiveState(v);
+  };
+  const [activeHandle, setActiveHandle] = useState<string | null>(null);
+  const rsz = useRef<ResizeSession | null>(null);
+  const sizeOf = (key: string, stored?: number) => live?.[key] ?? stored ?? 1;
 
   const commit = (next: ToolCanvasColumn[]) => {
     if (!isControlled) setInnerValue(next);
@@ -409,6 +505,195 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     });
   };
 
+  /** Edges between neighbours, measured from the DOM in canvas coordinates. Edit mode only. */
+  const measureHandles = (): Handle[] => {
+    const root = rootRef.current;
+    if (!root || preview || !layout.length) return [];
+    const c = root.getBoundingClientRect();
+    const els = elements();
+    const R = (k: string) => els.get(k)?.getBoundingClientRect();
+    const r1 = (v: number) => Math.round(v * 2) / 2;
+    const segsOf = (col: ToolCanvasColumn) => {
+      const segs: Array<[number, number]> = [];
+      for (const ctn of col.containers) {
+        const el = els.get(ctn.key);
+        if (!el) continue;
+        const head = (el.firstElementChild as HTMLElement).getBoundingClientRect();
+        segs.push([r1(head.top - c.top), r1(head.bottom - c.top)]);
+        if (ctn.items.length) {
+          for (const it of ctn.items) {
+            const r = R(it.key);
+            if (r) segs.push([r1(r.top - c.top), r1(r.bottom - c.top)]);
+          }
+        } else {
+          const body = (el.lastElementChild as HTMLElement).getBoundingClientRect();
+          segs.push([r1(body.top - c.top), r1(body.bottom - c.top)]);
+        }
+      }
+      return segs;
+    };
+    const out: Handle[] = [];
+    layout.forEach((col, ci) => {
+      const cr = R(col.key);
+      if (!cr) return;
+      const nextCol = layout[ci + 1];
+      const nr = nextCol && R(nextCol.key);
+      if (nextCol && nr) {
+        const mid = (cr.right + nr.left) / 2;
+        out.push({
+          id: `col:${col.key}`, kind: 'col', axis: 'x', a: col.key, b: nextCol.key,
+          x: r1(mid - c.left - (STRIP + 2) / 2), y: r1(cr.top - c.top), w: STRIP + 2, h: r1(cr.height),
+          segsA: segsOf(col), segsB: segsOf(nextCol),
+        });
+      }
+      // an edge scrolled out of its column gets no handle
+      const inView = (y: number) => y >= cr.top - 1 && y <= cr.bottom + 1;
+      col.containers.forEach((ctn, bi) => {
+        const br = R(ctn.key);
+        if (!br) return;
+        const nb = col.containers[bi + 1];
+        if (nb && inView(br.bottom)) {
+          out.push({
+            id: `box:${ctn.key}`, kind: 'box', axis: 'y', a: ctn.key, b: nb.key,
+            x: r1(cr.left - c.left), y: r1(br.bottom - c.top - STRIP / 2), w: r1(cr.width), h: STRIP,
+          });
+        }
+        ctn.items.forEach((it, ii) => {
+          const nx = ctn.items[ii + 1];
+          const xr = nx && R(nx.key);
+          if (!nx || !xr || !inView(xr.top)) return;
+          out.push({
+            id: `item:${it.key}`, kind: 'item', axis: 'y', a: it.key, b: nx.key,
+            x: r1(cr.left - c.left), y: r1(xr.top - c.top - STRIP / 2), w: r1(cr.width), h: STRIP,
+          });
+        });
+      });
+    });
+    return out;
+  };
+  const remeasure = () => {
+    const next = measureHandles();
+    const sig = JSON.stringify(next);
+    if (sig === handlesSig.current) return;
+    handlesSig.current = sig;
+    setHandlesState(next);
+  };
+  // after every render (layout, live sizes, mode) and whenever the canvas itself resizes
+  const remeasureRef = useRef(remeasure);
+  remeasureRef.current = remeasure;
+  useLayoutEffect(remeasure);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => remeasureRef.current());
+    ro.observe(root);
+    return () => ro.disconnect();
+  }, []);
+
+  const storedSize = (kind: Handle['kind'], key: string) => {
+    for (const col of layout) {
+      if (kind === 'col' && col.key === key) return col.size;
+      for (const ctn of col.containers) {
+        if (kind === 'box' && ctn.key === key) return ctn.size;
+        for (const it of ctn.items) if (kind === 'item' && it.key === key) return it.size;
+      }
+    }
+    return undefined;
+  };
+  /**
+   * Smallest size (px): columns 200; components 96 or what their content needs; containers 128
+   * or whatever keeps every component inside at its own minimum.
+   */
+  const minPx = (kind: Handle['kind'], key: string) => {
+    const els = elements();
+    if (kind === 'col') return MIN_PX.col;
+    if (kind === 'item') return Math.max(MIN_PX.item, els.get(key) ? contentNeed(els.get(key)!) : 0);
+    const box = findBox(layout, key);
+    const el = els.get(key);
+    if (!box || !el || !box.items.length) return MIN_PX.box;
+    const head = (el.firstElementChild as HTMLElement).getBoundingClientRect().height;
+    const parts = box.items.map((it) => {
+      const ie = els.get(it.key);
+      return {
+        fixed: ie ? fixedOf(ie, 'y') : 0,
+        min: Math.max(MIN_PX.item, ie ? contentNeed(ie) : 0),
+        w: sizeOf(it.key, it.size),
+      };
+    });
+    const total = parts.reduce((n, p) => n + p.w, 0);
+    const free = Math.max(...parts.map((p) => ((p.min - p.fixed) * total) / p.w));
+    return Math.max(MIN_PX.box, head + parts.reduce((n, p) => n + p.fixed, 0) + free);
+  };
+  const session = (h: Handle, start: number): ResizeSession | null => {
+    const els = elements();
+    const ea = els.get(h.a);
+    const eb = els.get(h.b);
+    if (!ea || !eb) return null;
+    const size = (el: HTMLElement) => (h.axis === 'x' ? el.getBoundingClientRect().width : el.getBoundingClientRect().height);
+    const fa = fixedOf(ea, h.axis);
+    const fb = fixedOf(eb, h.axis);
+    const sa = Math.max(0, size(ea) - fa);
+    const sb = Math.max(0, size(eb) - fb);
+    let minA = Math.max(0, minPx(h.kind, h.a) - fa);
+    let minB = Math.max(0, minPx(h.kind, h.b) - fb);
+    if (minA + minB > sa + sb) {
+      minA = Math.min(minA, sa);
+      minB = Math.min(minB, sb);
+    }
+    return { h, sa, sb, wa: sizeOf(h.a, storedSize(h.kind, h.a)), wb: sizeOf(h.b, storedSize(h.kind, h.b)), minA, minB, start };
+  };
+  const sizesAt = (ss: ResizeSession, delta: number) => {
+    const total = ss.sa + ss.sb;
+    const na = clamp(ss.sa + delta, ss.minA, total - ss.minB);
+    const w = ss.wa + ss.wb;
+    const wa = total > 0 ? (w * na) / total : ss.wa;
+    return { [ss.h.a]: wa, [ss.h.b]: w - wa };
+  };
+  const endResize = () => {
+    const ss = rsz.current;
+    rsz.current = null;
+    if (ss) document.documentElement.classList.remove(`m-toolcanvas-resizing-${ss.h.axis}`);
+    setActiveHandle(null);
+    const sizes = liveRef.current;
+    setLive(null);
+    if (sizes) commit(applySizes(layout, sizes));
+  };
+  const onResizeDown = (e: ReactPointerEvent<HTMLDivElement>, h: Handle) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const ss = session(h, h.axis === 'x' ? e.clientX : e.clientY);
+    if (!ss) return;
+    rsz.current = ss;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    document.documentElement.classList.add(`m-toolcanvas-resizing-${h.axis}`);
+    setActiveHandle(h.id);
+  };
+  const onResizeMove = (e: ReactPointerEvent<HTMLDivElement>, h: Handle) => {
+    const ss = rsz.current;
+    if (ss && ss.h.id === h.id) {
+      setLive(sizesAt(ss, (h.axis === 'x' ? e.clientX : e.clientY) - ss.start));
+      return;
+    }
+    if (h.axis !== 'x' || !rootRef.current) return;
+    // column edge: put the bar on the piece (header / component) the pointer is beside
+    const c = rootRef.current.getBoundingClientRect();
+    const y = e.clientY - c.top;
+    const segs = e.clientX - c.left < h.x + h.w / 2 ? h.segsA : h.segsB;
+    const seg = segs?.find(([t, b]) => y >= t && y <= b);
+    e.currentTarget.style.setProperty('--m-rsz-pos', `${(seg ? (seg[0] + seg[1]) / 2 : y) - h.y}px`);
+  };
+  const onResizeKey = (e: ReactKeyboardEvent<HTMLDivElement>, h: Handle) => {
+    const back = h.axis === 'x' ? 'ArrowLeft' : 'ArrowUp';
+    const fwd = h.axis === 'x' ? 'ArrowRight' : 'ArrowDown';
+    if (e.key !== back && e.key !== fwd) return;
+    e.preventDefault();
+    const ss = session(h, 0);
+    if (!ss) return;
+    const step = (e.shiftKey ? 4 : 1) * KEY_STEP * (e.key === back ? -1 : 1);
+    commit(applySizes(layout, sizesAt(ss, step)));
+  };
+
   const goTo = (key: string) => {
     const el = elements().get(key);
     if (!el) return;
@@ -470,12 +755,13 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
+      onScrollCapture={remeasure}
     >
       {layout.length === 0 ? (
         <div className={cx('m-toolcanvas__empty', target?.t === 'empty' && 'is-active')}>{emptyText}</div>
       ) : (
         layout.map((col) => (
-          <div key={col.key} className="m-toolcanvas__col" data-col={col.key}>
+          <div key={col.key} className="m-toolcanvas__col" data-col={col.key} style={{ flexGrow: sizeOf(col.key, col.size) }}>
             {col.containers.map((ctn) => {
               const boxDragged = ghost?.kind === 'box' && ghost.key === ctn.key;
               return (
@@ -485,6 +771,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                   fill
                   name={ctn.name}
                   selected={sel === ctn.key}
+                  style={{ flexGrow: sizeOf(ctn.key, ctn.size) }}
                   className={cx(boxDragged && 'is-dragging', locate === ctn.key && 'is-locate')}
                   onClose={() => closeBox(ctn)}
                   onClick={(e) => e.stopPropagation()}
@@ -533,6 +820,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                         link={linkOf(it, true)}
                         showName={it.showName ?? true}
                         state={stateOf(it, boxDragged)}
+                        style={{ flexGrow: sizeOf(it.key, it.size) }}
                         className={cx(locate === it.key && 'is-locate')}
                         draggable
                         onDragStart={(e) => startDrag(e, { kind: 'item', key: it.key }, e.currentTarget)}
@@ -552,6 +840,28 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
           </div>
         ))
       )}
+      {!preview &&
+        !ghost &&
+        !hit &&
+        handles.map((h) => (
+          <div
+            key={h.id}
+            className={cx('m-toolcanvas__rsz', `m-toolcanvas__rsz--${h.axis}`, activeHandle === h.id && 'is-active')}
+            style={{ left: h.x, top: h.y, width: h.w, height: h.h }}
+            role="separator"
+            aria-orientation={h.axis === 'x' ? 'vertical' : 'horizontal'}
+            aria-label={h.kind === 'col' ? '调整列宽' : h.kind === 'box' ? '调整容器高度' : '调整组件高度'}
+            tabIndex={0}
+            onPointerDown={(e) => onResizeDown(e, h)}
+            onPointerMove={(e) => onResizeMove(e, h)}
+            onPointerUp={endResize}
+            onPointerCancel={endResize}
+            onKeyDown={(e) => onResizeKey(e, h)}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="m-toolcanvas__rsz-bar" />
+          </div>
+        ))}
       {hit?.bar && (
         <div
           className={cx('m-toolcanvas__bar', hit.bar.out && 'm-toolcanvas__bar--out')}

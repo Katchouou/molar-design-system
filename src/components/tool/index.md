@@ -149,6 +149,20 @@ const [preview, setPreview] = useState(false);
 | 任何东西 | 列的左右两侧 16px 内 | 竖向绿条 | 在这里新建一列 |
 | 工具栏「容器」/ 拖容器头部 | 容器之间 | 绿条 | 新建空容器 / 移动整个容器 |
 
+**ToolCanvas 调整大小**(编辑模式)
+
+| 拖哪条边 | 改什么 | 最小 |
+|---|---|---|
+| 相邻两列之间 | 两列的宽度 | 每列 200 |
+| 同一列里上下两个容器之间 | 两个容器的高度 | 128,且里面每个组件不小于自己的最小高 |
+| 同一容器里上下两个组件之间 | 两个组件的高度 | 96,或组件内容(名字行 + 组件 + 联动标签)需要的高度 |
+
+- 鼠标移到边上:光标变成调整大小,边上出现一根小蓝条(#51A2FF,横边 32 × 4,竖边 4 × 32,竖边的蓝条跟着鼠标旁边的那一块居中);按住拖动即可,拖动中蓝条一直亮着。
+- 只改这条边两侧的两块,其他不动;总宽 / 总高不变。
+- 键盘:Tab 聚焦到边上,方向键每次 16px,按住 Shift 每次 64px。
+- 结果存在布局里(`size`,按比例),通过 `onChange` 传出。组件移到别的容器、容器移到别的列时,`size` 清掉,在新位置按默认份额;交换两个组件时位置的高度不变。
+- 拖放组件 / 容器时不显示调整边;预览模式不能调整,但沿用编辑里调好的比例。
+
 **ToolCanvas `mode`**
 
 | 模式 | 组件 | 拖放 | 尺寸 | 选中 |
@@ -215,8 +229,8 @@ const [preview, setPreview] = useState(false);
 数据结构(key 在整份布局里唯一):
 
 ```ts
-interface ToolCanvasColumn { key: string; containers: ToolCanvasContainer[] }
-interface ToolCanvasContainer { key: string; name: string; items: ToolCanvasItem[] }
+interface ToolCanvasColumn { key: string; containers: ToolCanvasContainer[]; size?: number }  // size:宽度份额,默认 1
+interface ToolCanvasContainer { key: string; name: string; items: ToolCanvasItem[]; size?: number }  // size:高度份额
 interface ToolCanvasItem {
   key: string;
   type: ToolType;
@@ -226,6 +240,7 @@ interface ToolCanvasItem {
   showName?: boolean; // 展示标题,预览里显示名字那一行,默认 true
   src?: string;       // 预览内容:图片 / 音频 / 视频 / PDF 地址
   content?: string;   // 预览内容:文本 / Markdown(按纯文本显示,保留换行)
+  size?: number;      // 在容器里的高度份额,默认 1(拖边调整后写入)
 }
 ```
 
@@ -292,6 +307,7 @@ interface ToolCanvasItem {
 - **容器**:宽 475,圆角 8,1px #323638(选中 #51A2FF);头部高 32,内边距 4 × 8,底 #242628;拖动图标位 32 × 32(图标 16)、名字 12 #AAAAAA、关闭 24 × 24(× 图标 24,叉 6 × 6 #5C5C63,悬停底 rgba(136,148,174,.1)、叉 #F2F2F2);内容区最小高 180,底 #0B0D0E。
 - **画布**:底 #17191A,内边距 8,列间距 4;每列 1px #323638、圆角 8,列里的容器平分高度,组件之间 1px #242628 分隔。
 - **落点**:蓝线 / 绿条都是 2px,横向占满整列宽;蓝 #51A2FF,绿 #44DAB9。
+- **调整边**:可拖区域 8px(列之间 10px)居中压在边上;小蓝条 #51A2FF 圆角 2,横边 32 × 4、竖边 4 × 32,悬停 / 拖动 / 键盘聚焦时出现。
 - **预览卡**:单独用时宽 550、圆角 4、1px #242628。名字行高 32,内边距 4 × 8,底 #17191A,下边 1px #242628;图标位 24(图标 12 #F2F2F2)+ 间距 4 + 名字 12 / 20 #F2F2F2。内容区底 #0B0D0E,最小高 64,内边距 16 × 8;文本 14 / 20 #F2F2F2;图片高 64、等比;PDF 高 360;音频内容区高 237。
 - **预览画布**:容器最小高 128,组件最小高 96,组件之间 1px #242628。
 - **编辑卡的名字行**:和预览名字行一样(高 32,#17191A,下边 1px #242628),贴在卡片顶部;卡片上内边距变 40,占位内容在剩余区域居中。
@@ -305,4 +321,5 @@ interface ToolCanvasItem {
 - 不要在布局里用重复的 key(组件、容器、列共用一个 key 空间),联动和拖放都按 key 找元素。
 - 不要在 `ToolCanvas` 外面再包一层自己的 `onDrop` 去改布局,改布局只走 `onChange`。
 - 不要给 `ToolComponent` 手动传 `ghost` / `swap` 来做拖动效果,画布会自己切换;这两个状态只用于静态展示。
-- 不要为了预览另存一份布局。编辑和预览用同一个 `value`,只切 `mode`,展示标题等设置才不会丢。
+- 不要为了预览另存一份布局。编辑和预览用同一个 `value`,只切 `mode`,展示标题、调整过的大小等设置才不会丢。
+- 不要自己给列 / 容器 / 组件写死宽高,大小用布局里的 `size`,画布按比例分配。

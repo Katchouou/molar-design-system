@@ -107,17 +107,23 @@ export interface ToolCanvasItem {
   src?: string;
   /** Preview content of a text / markdown component. */
   content?: string;
+  /** Share of the container height (flex weight). Default `1`. Set by dragging the edge between components. */
+  size?: number;
 }
 
 export interface ToolCanvasContainer {
   key: string;
   name: string;
   items: ToolCanvasItem[];
+  /** Share of the column height (flex weight). Default `1`. Set by dragging the edge between containers. */
+  size?: number;
 }
 
 export interface ToolCanvasColumn {
   key: string;
   containers: ToolCanvasContainer[];
+  /** Share of the canvas width (flex weight). Default `1`. Set by dragging the gap between columns. */
+  size?: number;
 }
 
 /** What a dragged Toolbar item creates on the canvas. `null` = the canvas refuses it. */

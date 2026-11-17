@@ -183,7 +183,7 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 }
 .m-toolcanvas__col {
   flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
-  box-sizing: border-box; border-radius: 8px; overflow: hidden;
+  box-sizing: border-box; border-radius: 8px; overflow: hidden auto; /* scrolls only if the minimums exceed the height */
   border: 1px solid var(--molar-system-neutral-stroke-2); /* #323638 */
 }
 /* drop position: blue = into a container (between components), green = new container / column */
@@ -192,10 +192,10 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 
 /* container filling a canvas column slot */
 .m-toolctn-box.m-toolctn-box--fill {
-  position: relative; width: auto; flex: 1 1 0; min-height: 0; border: 0; border-radius: 0;
+  position: relative; width: auto; flex: 1 1 0; min-height: min-content; border: 0; border-radius: 0;
 }
 .m-toolctn-box--fill .m-toolctn-box__body {
-  flex: 1 1 0; min-height: 0; padding: 0; gap: 0; align-items: stretch; justify-content: flex-start;
+  flex: 1 1 0; min-height: min-content; padding: 0; gap: 0; align-items: stretch; justify-content: flex-start;
 }
 .m-toolctn-box--fill.is-select::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border: 1px solid #51A2FF;
@@ -212,7 +212,8 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 
 /* component filling a container body; components are split by 1px #242628 */
 .m-toolctn.m-toolctn--fill {
-  position: relative; width: auto; min-height: 0; flex: 1 1 0; border: 0; overflow: hidden;
+  /* min-content: a slot never gets shorter than its own content (name row, tool, 联动 tag) */
+  position: relative; width: auto; min-height: min-content; flex: 1 1 0; border: 0; overflow: hidden;
 }
 .m-toolctn--fill + .m-toolctn--fill { border-top: 1px solid var(--molar-system-neutral-stroke-1); } /* #242628 */
 .m-toolctn--fill.m-toolctn--select::after,
@@ -260,6 +261,27 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 .m-toolctn__name-ic svg { width: 12px; height: 12px; display: block; }
 .m-toolctn__name-text { font-size: 12px; line-height: 20px; color: var(--molar-system-neutral-foreground-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-toolctn--ghost .m-toolctn__name { background: transparent; }
+
+/* ---------- Edge resize (edit mode): drag the edge between two columns, containers or components.
+   An 8px hit strip sits on the edge; on hover / drag / keyboard focus it shows a small #51A2FF bar
+   and the resize cursor. Sizes are flex weights saved on the layout (`size`). */
+.m-toolcanvas__rsz { position: absolute; z-index: 4; outline: none; touch-action: none; }
+.m-toolcanvas__rsz--y { cursor: row-resize; }
+.m-toolcanvas__rsz--x { cursor: col-resize; }
+.m-toolcanvas__rsz-bar {
+  position: absolute; border-radius: 2px; background: #51A2FF; pointer-events: none;
+  opacity: 0; transition: opacity .12s;
+}
+.m-toolcanvas__rsz--y .m-toolcanvas__rsz-bar { left: 50%; top: 50%; width: 32px; height: 4px; transform: translate(-50%, -50%); }
+.m-toolcanvas__rsz--x .m-toolcanvas__rsz-bar {
+  left: 50%; top: var(--m-rsz-pos, 50%); width: 4px; height: 32px; transform: translate(-50%, -50%);
+}
+.m-toolcanvas__rsz:hover .m-toolcanvas__rsz-bar,
+.m-toolcanvas__rsz.is-active .m-toolcanvas__rsz-bar,
+.m-toolcanvas__rsz:focus-visible .m-toolcanvas__rsz-bar { opacity: 1; }
+/* while dragging an edge the cursor stays the resize cursor everywhere and text is not selected */
+html.m-toolcanvas-resizing-y, html.m-toolcanvas-resizing-y * { cursor: row-resize !important; user-select: none; }
+html.m-toolcanvas-resizing-x, html.m-toolcanvas-resizing-x * { cursor: col-resize !important; user-select: none; }
 
 /* ============================================================
    Preview mode (Figma 预览-容器最小高度128，组件96 · Component Preview 2190:27530).
