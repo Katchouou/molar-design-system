@@ -37,6 +37,8 @@ export interface QuestionnaireProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'onSelect'> {
   /** Header text, e.g. `'questionnaire_1'`. */
   name: ReactNode;
+  /** 展示标题: show the name row (header). Default `true`. */
+  showName?: boolean;
   questions: Question[];
   /**
    * `'edit'` (default): type pill, every child shown without indent, click a card to select it.

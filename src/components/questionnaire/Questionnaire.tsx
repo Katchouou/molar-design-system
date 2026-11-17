@@ -39,6 +39,7 @@ function prune(questions: Question[], value: QuestionnaireValue): QuestionnaireV
 export const Questionnaire = forwardRef<HTMLDivElement, QuestionnaireProps>(function Questionnaire(
   {
     name,
+    showName = true,
     questions,
     mode = 'edit',
     selectedKey,
@@ -201,13 +202,20 @@ export const Questionnaire = forwardRef<HTMLDivElement, QuestionnaireProps>(func
   };
 
   return (
-    <div ref={ref} className={cx('m-toolq', `m-toolq--${mode}`, className)} {...rest}>
-      <div className="m-toolq__header">
-        <span className="m-toolq__hicon">
-          <ClipboardIcon />
-        </span>
-        <span className="m-toolq__hname">{name}</span>
-      </div>
+    <div
+      ref={ref}
+      className={cx('m-toolq', `m-toolq--${mode}`, !showName && 'm-toolq--noname', className)}
+      aria-label={!showName && typeof name === 'string' ? name : undefined}
+      {...rest}
+    >
+      {showName && (
+        <div className="m-toolq__header">
+          <span className="m-toolq__hicon">
+            <ClipboardIcon />
+          </span>
+          <span className="m-toolq__hname">{name}</span>
+        </div>
+      )}
       <div className="m-toolq__body">{questions.map((q, i) => renderQuestion(q, String(i + 1)))}</div>
     </div>
   );

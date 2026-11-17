@@ -29,6 +29,9 @@ const media = useRef<HTMLMediaElement>(null);
 <AVPlayer name="Audio_1" src={url} mediaRef={media} onTimeChange={(t) => console.log(t)} />
 media.current?.play();
 
+// 展示标题关掉:不要名字那一行(配合侧边「容器设置 · 展示标题」开关)
+<AVPlayer name="Audio_1" src={url} showName={false} />
+
 // 改时间文字(默认「3.25 / 12s」)
 <AVPlayer name="Audio_1" src={url} formatTime={(c, d) => `${c.toFixed(1)}s / ${d.toFixed(1)}s`} />
 ```
@@ -60,6 +63,7 @@ media.current?.play();
 |---|---|---|---|
 | `type` | `'audio' \| 'video'` | `'audio'` | 见上表 |
 | `name` | `ReactNode` | 必填 | 头部名字,如 `Audio_1` |
+| `showName` | `boolean` | `true` | 展示标题。`false` 时不渲染名字那一行,内容区自己补上边框和 4 圆角;名字仍作为 `aria-label` |
 | `src` | `string` | — | 媒体地址 |
 | `poster` | `string` | — | 视频封面 |
 | `speeds` | `number[]` | `[0.5, 0.75, 1, 1.25, 1.5, 2]` | 倍速菜单 |
@@ -78,6 +82,7 @@ media.current?.play();
 ## 5 · 尺寸规格
 
 - **整体**:宽 554,圆角 4。
+- **展示标题关闭**:没有头部,整体高 348(内容区最小高),内容区 1px #242628 四边、圆角 4。
 - **头部**:高 32,内边距 4 × 8,底 #17191A,1px #242628;图标位 24(图标 12,#F2F2F2)+ 间距 4 + 名字 12 / 20 #F2F2F2。
 - **内容区**:最小高 348,内边距 8,底 #0B0D0E,1px #242628(无上边);视频画面和控制条间距 8。
 - **控制条**:按钮行和进度条间距 8,底部留 10。

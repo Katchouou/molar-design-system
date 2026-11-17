@@ -46,6 +46,9 @@ const [answers, setAnswers] = useState<QuestionnaireValue>({});
 <Questionnaire name="questionnaire_1" mode="preview" questions={questions} value={answers} onChange={setAnswers} />
 // answers 形如 { clear: 'no', why: ['blur'], note: '…' }
 
+// 展示标题关掉:不要名字那一行(配合侧边「容器设置 · 展示标题」开关)
+<Questionnaire name="questionnaire_1" mode="preview" showName={false} questions={questions} />
+
 // Figma 里的子级问题块:标题 + 两格 160 高的区域
 { key: 'q1-1', title: '子级问题', trigger: 'o1', cells: ['Markdown源码', 'Markdown示例'] }
 ```
@@ -80,6 +83,7 @@ const [answers, setAnswers] = useState<QuestionnaireValue>({});
 | Prop | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `name` | `ReactNode` | 必填 | 头部名字,如 `questionnaire_1` |
+| `showName` | `boolean` | `true` | 展示标题。`false` 时不渲染头部,第一张问题卡上方留 8;名字仍作为 `aria-label` |
 | `questions` | `Question[]` | 必填 | 问题树 |
 | `mode` | `'edit' \| 'preview'` | `'edit'` | 见上表 |
 | `selectedKey` | `string \| null` | — | Edit 受控选中 |
@@ -109,6 +113,7 @@ type QuestionnaireValue = Record<string, string | string[] | undefined>; // 单�
 ## 5 · 尺寸规格
 
 - **整体**:宽 459,圆角 8,1px #242628,底部内边距 8,头部与内容间距 8。
+- **展示标题关闭**:没有头部,上下内边距都是 8。
 - **头部**:高 32,内边距 4 × 8,底 #17191A,下边 1px #242628;图标位 24(图标 12,#F2F2F2)+ 名字 12 / 20 #F2F2F2。
 - **内容**:左右内边距 8,卡片间距 8。
 - **问题卡**:内边距 8,间距 8,底 #101112,1px #242628,圆角 8;选中描边 #51A2FF。

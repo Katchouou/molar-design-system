@@ -7,6 +7,7 @@ import {
   Questionnaire,
   Select,
   SidePanel,
+  SidePanelToggle,
   ToolCanvas,
   ToolComponent,
   ToolContainer,
@@ -150,6 +151,7 @@ const SURVEY: Question[] = [
 function SurveyLive() {
   const [sel, setSel] = useState<string | null>('clear');
   const [answers, setAnswers] = useState<QuestionnaireValue>({});
+  const [showName, setShowName] = useState(true);
   return (
     <div className="row">
       <div className="col">
@@ -158,8 +160,45 @@ function SurveyLive() {
       </div>
       <div className="col">
         <div className="cl">Preview：单选 / 多选可勾选 · 填空可输入 · 选「不清晰」才出现 Q1.1</div>
-        <Questionnaire name="questionnaire_2" mode="preview" questions={SURVEY} value={answers} onChange={setAnswers} />
+        <Questionnaire
+          name="questionnaire_2"
+          mode="preview"
+          showName={showName}
+          questions={SURVEY}
+          value={answers}
+          onChange={setAnswers}
+        />
         <div className="cl" style={{ maxWidth: 459 }}>answers = {JSON.stringify(answers)}</div>
+      </div>
+      <div className="col">
+        <div className="cl">容器设置：关掉「展示标题」= 不要名字那一行</div>
+        <SidePanel kind="config" title="容器设置">
+          <SidePanelToggle label="展示标题" checked={showName} onChange={setShowName} />
+        </SidePanel>
+      </div>
+    </div>
+  );
+}
+
+function AVLive() {
+  const [showName, setShowName] = useState(true);
+  return (
+    <div className="row">
+      <div className="colstack">
+        <div className="col">
+          <div className="cl">Audio（音量 + 重置）</div>
+          <AVPlayer name="Audio_1" showName={showName} src="/media/sample-audio.m4a" />
+        </div>
+        <div className="col">
+          <div className="cl">Video（音量 + 循环 + 全屏 · 点画面也能播放 / 暂停）</div>
+          <AVPlayer type="video" name="Video_1" showName={showName} src="/media/sample-video.mp4" />
+        </div>
+      </div>
+      <div className="col">
+        <div className="cl">容器设置：关掉「展示标题」= 不要名字那一行</div>
+        <SidePanel kind="config" title="容器设置">
+          <SidePanelToggle label="展示标题" checked={showName} onChange={setShowName} />
+        </SidePanel>
       </div>
     </div>
   );
@@ -385,16 +424,7 @@ export function ToolDemo() {
           进度条（轨道 #17191A + 填充 #8894AE + 白游标 2×10）。按钮全部真实可用：播放 / 暂停、静音、重置（音频）、循环 / 全屏（视频）、
           倍速菜单、点击或拖动进度条跳转（聚焦后 ← → 每次 5 秒）
         </p>
-        <div className="colstack">
-          <div className="col">
-            <div className="cl">Audio（音量 + 重置）</div>
-            <AVPlayer name="Audio_1" src="/media/sample-audio.m4a" />
-          </div>
-          <div className="col">
-            <div className="cl">Video（音量 + 循环 + 全屏 · 点画面也能播放 / 暂停）</div>
-            <AVPlayer type="video" name="Video_1" src="/media/sample-video.mp4" />
-          </div>
-        </div>
+        <AVLive />
 
         <h2>Tool Header 工具栏（1400×52）</h2>
         <p className="sub">

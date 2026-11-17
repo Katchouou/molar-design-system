@@ -56,6 +56,8 @@
 .m-toolq__opt-text { font-size: 12px; line-height: 18px; color: var(--molar-system-neutral-foreground-3); } /* #AAAAAA */
 
 /* ---------- Additions (not in reference) ---------- */
+/* 展示标题 off: no header; keep the 8px inset above the first card */
+.m-toolq--noname { padding-top: 8px; }
 /* Edit: cards are click targets for selection. */
 .m-toolq--edit .m-toolq__card { cursor: pointer; }
 .m-toolq__card:focus-visible { outline: none; border-color: #51A2FF; }

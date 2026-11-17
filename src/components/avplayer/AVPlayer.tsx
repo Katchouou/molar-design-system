@@ -53,6 +53,7 @@ export const AVPlayer = forwardRef<HTMLDivElement, AVPlayerProps>(function AVPla
   {
     type = 'audio',
     name,
+    showName = true,
     src,
     poster,
     speeds = SPEEDS,
@@ -193,15 +194,18 @@ export const AVPlayer = forwardRef<HTMLDivElement, AVPlayerProps>(function AVPla
         rootRef.current = el;
         setRef(ref, el);
       }}
-      className={cx('m-avplayer', !src && 'is-disabled', className)}
+      className={cx('m-avplayer', !src && 'is-disabled', !showName && 'm-avplayer--noname', className)}
+      aria-label={!showName && typeof name === 'string' ? name : undefined}
       {...rest}
     >
-      <div className="m-avplayer__name">
-        <span className="m-avplayer__name-ic">
-          <NameIcon />
-        </span>
-        <span className="m-avplayer__name-text">{name}</span>
-      </div>
+      {showName && (
+        <div className="m-avplayer__name">
+          <span className="m-avplayer__name-ic">
+            <NameIcon />
+          </span>
+          <span className="m-avplayer__name-text">{name}</span>
+        </div>
+      )}
       <div className="m-avplayer__content">
         <Media
           {...mediaProps}

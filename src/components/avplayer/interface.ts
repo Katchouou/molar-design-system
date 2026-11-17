@@ -8,6 +8,8 @@ export interface AVPlayerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onE
   type?: AVPlayerType;
   /** Component name in the header, e.g. `Audio_1`. */
   name: ReactNode;
+  /** 展示标题: show the name row above the player. Default `true`. */
+  showName?: boolean;
   /** Media URL. */
   src?: string;
   /** Video still shown before playback. */
