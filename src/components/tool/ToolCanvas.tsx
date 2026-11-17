@@ -90,9 +90,6 @@ interface Handle {
   y: number;
   w: number;
   h: number;
-  /** Column edges: pieces (canvas y ranges) of the left / right column; the bar centers on the hovered one. */
-  segsA?: Array<[number, number]>;
-  segsB?: Array<[number, number]>;
 }
 
 interface ResizeSession {
@@ -513,25 +510,6 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     const els = elements();
     const R = (k: string) => els.get(k)?.getBoundingClientRect();
     const r1 = (v: number) => Math.round(v * 2) / 2;
-    const segsOf = (col: ToolCanvasColumn) => {
-      const segs: Array<[number, number]> = [];
-      for (const ctn of col.containers) {
-        const el = els.get(ctn.key);
-        if (!el) continue;
-        const head = (el.firstElementChild as HTMLElement).getBoundingClientRect();
-        segs.push([r1(head.top - c.top), r1(head.bottom - c.top)]);
-        if (ctn.items.length) {
-          for (const it of ctn.items) {
-            const r = R(it.key);
-            if (r) segs.push([r1(r.top - c.top), r1(r.bottom - c.top)]);
-          }
-        } else {
-          const body = (el.lastElementChild as HTMLElement).getBoundingClientRect();
-          segs.push([r1(body.top - c.top), r1(body.bottom - c.top)]);
-        }
-      }
-      return segs;
-    };
     const out: Handle[] = [];
     layout.forEach((col, ci) => {
       const cr = R(col.key);
@@ -543,7 +521,6 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
         out.push({
           id: `col:${col.key}`, kind: 'col', axis: 'x', a: col.key, b: nextCol.key,
           x: r1(mid - c.left - (STRIP + 2) / 2), y: r1(cr.top - c.top), w: STRIP + 2, h: r1(cr.height),
-          segsA: segsOf(col), segsB: segsOf(nextCol),
         });
       }
       // an edge scrolled out of its column gets no handle
@@ -693,17 +670,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   };
   const onResizeMove = (e: ReactPointerEvent<HTMLDivElement>, h: Handle) => {
     const ss = rsz.current;
-    if (ss && ss.h.id === h.id) {
-      setLive(sizesAt(ss, (h.axis === 'x' ? e.clientX : e.clientY) - ss.start));
-      return;
-    }
-    if (h.axis !== 'x' || !rootRef.current) return;
-    // column edge: put the bar on the piece (header / component) the pointer is beside
-    const c = rootRef.current.getBoundingClientRect();
-    const y = e.clientY - c.top;
-    const segs = e.clientX - c.left < h.x + h.w / 2 ? h.segsA : h.segsB;
-    const seg = segs?.find(([t, b]) => y >= t && y <= b);
-    e.currentTarget.style.setProperty('--m-rsz-pos', `${(seg ? (seg[0] + seg[1]) / 2 : y) - h.y}px`);
+    if (ss && ss.h.id === h.id) setLive(sizesAt(ss, (h.axis === 'x' ? e.clientX : e.clientY) - ss.start));
   };
   const onResizeKey = (e: ReactKeyboardEvent<HTMLDivElement>, h: Handle) => {
     const back = h.axis === 'x' ? 'ArrowLeft' : 'ArrowUp';
