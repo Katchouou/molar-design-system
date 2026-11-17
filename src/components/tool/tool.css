@@ -265,7 +265,8 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 /* ---------- Edge resize (edit mode): drag the edge between two columns, containers or components.
    An 8px hit strip sits on the edge; on hover / drag / keyboard focus it shows a small #51A2FF bar
    and the resize cursor. Sizes are flex weights saved on the layout (`size`). */
-.m-toolcanvas__rsz { position: absolute; z-index: 4; outline: none; touch-action: none; }
+.m-toolcanvas__rszlayer { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.m-toolcanvas__rsz { position: absolute; outline: none; touch-action: none; pointer-events: auto; }
 .m-toolcanvas__rsz--y { cursor: row-resize; }
 .m-toolcanvas__rsz--x { cursor: col-resize; }
 .m-toolcanvas__rsz-bar {

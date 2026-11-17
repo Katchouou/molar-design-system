@@ -571,7 +571,25 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     });
     return out;
   };
+  // Layout can flip-flop (e.g. a column scrollbar appearing changes widths, which changes heights):
+  // cap synchronous re-measures and let the next frame settle it.
+  const burst = useRef({ n: 0, raf: 0, capped: false });
   const remeasure = () => {
+    const b = burst.current;
+    if (!b.raf) {
+      b.raf = requestAnimationFrame(() => {
+        b.raf = 0;
+        b.n = 0;
+        if (b.capped) {
+          b.capped = false;
+          remeasureRef.current();
+        }
+      });
+    }
+    if (++b.n > 8) {
+      b.capped = true;
+      return;
+    }
     const next = measureHandles();
     const sig = JSON.stringify(next);
     if (sig === handlesSig.current) return;
@@ -584,10 +602,14 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   useLayoutEffect(remeasure);
   useEffect(() => {
     const root = rootRef.current;
+    const b = burst.current;
     if (!root || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => remeasureRef.current());
     ro.observe(root);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(b.raf);
+    };
   }, []);
 
   const storedSize = (kind: Handle['kind'], key: string) => {
@@ -840,10 +862,10 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
           </div>
         ))
       )}
-      {!preview &&
-        !ghost &&
-        !hit &&
-        handles.map((h) => (
+      {!preview && !ghost && !hit && handles.length > 0 && (
+        // clipped layer: handles can never change the canvas' scroll size (which would re-measure in a loop)
+        <div className="m-toolcanvas__rszlayer">
+        {handles.map((h) => (
           <div
             key={h.id}
             className={cx('m-toolcanvas__rsz', `m-toolcanvas__rsz--${h.axis}`, activeHandle === h.id && 'is-active')}
@@ -862,6 +884,8 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
             <span className="m-toolcanvas__rsz-bar" />
           </div>
         ))}
+        </div>
+      )}
       {hit?.bar && (
         <div
           className={cx('m-toolcanvas__bar', hit.bar.out && 'm-toolcanvas__bar--out')}
