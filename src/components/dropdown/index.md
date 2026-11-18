@@ -62,7 +62,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
     items: [
       { key: 'edit', label: '编辑' },
       { key: 'copy', label: '复制' },
-      { type: 'divider' },
+      { key: 'archive', label: '归档' },
       { key: 'delete', label: '删除', disabled: true },
     ],
     onItemClick: (key) => handle(key),
@@ -88,7 +88,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 |---|---|---|
 | 选项 | `{ key, label, icon?, indent?, disabled? }` | 高 32,静止 #AAAAAA,悬停底色 rgba(136,148,174,.1) + #F2F2F2,禁用 #5C5C63 |
 | 分组 | `{ type: 'group', key, label, children: [...] }` | 组标题高 24,#8894AE,点击折叠 / 展开 |
-| 分隔线 | `{ type: 'divider' }` | 1px #242628(Fill 面板 #323638),上下 4px |
+| 分隔线 | `{ type: 'divider' }` | 1px #242628(Fill 面板 #323638),上下 4px。只用在 Outline / Fill 面板里(如「+ 新建任务」和分组之间);Regular 操作菜单(Figma 2940:57995)是一列连续的选项,行距 2px,不加分隔线 |
 | 文字按钮 | `{ type: 'action', key, label, onClick }` | 高 28,#51A2FF,默认带加号图标,如"+ 新建任务";不参与选择 |
 
 `mode` 决定选中怎么显示:
@@ -99,7 +99,7 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | `single` | Single | 右侧对勾 | 关闭 |
 | `multiple` | Multi | 左侧复选框 | 不关闭 |
 
-`search`:`true` 或 `'outline'` 为 Outline 面板(容器底色与描边 #0B0D0E,搜索行 #0B0D0E,分隔线 #242628);`'fill'` 为 Fill 面板(容器 #242628,搜索行 #17191A,分隔线 #323638)。搜不到时显示"无匹配结果"。
+`search`:`true` 或 `'outline'` 为 Outline 面板(容器底色与描边 #0B0D0E,分隔线 #242628);`'fill'` 为 Fill 面板(容器 #242628,分隔线 #323638)。搜索行就是 `Search` 组件,状态和它一致:Outline 静止无边框,悬停边框 #51A2FF@50%,聚焦 / 输入时边框 #006AFF@80%、放大镜 #F2F2F2,有内容时出现清除按钮;Fill 面板里是 Search Fill(#17191A,无边框),悬停时图标和占位文字变 #F2F2F2。搜不到时显示"无匹配结果"。
 
 ### 选哪种底色:Regular 还是深色 Regular
 

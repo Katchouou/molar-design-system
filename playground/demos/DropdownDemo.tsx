@@ -138,7 +138,6 @@ function LiveExamples() {
             items: [
               { key: 'edit', label: '编辑' },
               { key: 'copy', label: '复制' },
-              { type: 'divider' },
               { key: 'archive', label: '归档' },
               { key: 'delete', label: '删除', disabled: true },
             ],

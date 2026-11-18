@@ -9,9 +9,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { CaretDownIcon, CheckIcon, MenuSearchIcon, PlusIcon } from '../../icons';
+import { CaretDownIcon, CheckIcon, PlusIcon } from '../../icons';
 import { cx } from '../../utils/cx';
 import { Checkbox } from '../checkbox';
+import { Search } from '../search';
 import type { MenuItem, MenuOptionItem, MenuProps } from './interface';
 import './dropdown.css';
 
@@ -235,18 +236,16 @@ export const Menu = forwardRef<HTMLDivElement, MenuInternalProps>(function Menu(
     >
       {searchVariant ? (
         <>
-          <label className={cx('m-dd-search', `m-dd-search--${searchVariant}`)}>
-            <span className="m-dd-search__ic">
-              <MenuSearchIcon />
-            </span>
-            <input
-              ref={searchRef}
-              className="m-dd-search__input"
-              placeholder={searchPlaceholder}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
+          {/* the real Search component (Figma: the row is a Search instance): Outline / Fill states,
+              clear button while typing */}
+          <Search
+            ref={searchRef}
+            variant={searchVariant}
+            className="m-menu__search"
+            placeholder={searchPlaceholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <div className={cx('m-menu__list', maxHeight != null && 'm-menu__scroll')} style={scrollStyle}>
             {body}
           </div>
