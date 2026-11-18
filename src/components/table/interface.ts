@@ -10,10 +10,12 @@ export interface TableSort {
 }
 
 /**
- * Cell style of a column:
+ * Cell style of a column. Alignment rule: header text is left aligned and its sort / filter icons
+ * sit at the right edge; cell content is left aligned. Only a column holding nothing but icon
+ * buttons (`actions`) is centered, header text included.
  *   text    → left aligned (default)
- *   number  → `.m-cell-num`, right aligned, Inter digits
- *   actions → `.m-cell-actions`, right aligned, no wrap (put IconButtons here)
+ *   number  → `.m-cell-num`, left aligned, Inter digits
+ *   actions → `.m-cell-actions`, header and buttons centered, no wrap (put IconButtons here)
  */
 export type TableColumnType = 'text' | 'number' | 'actions';
 

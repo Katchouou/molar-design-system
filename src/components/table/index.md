@@ -34,13 +34,15 @@ const columns: TableColumn<Task>[] = [
 
 筛选:表格只负责图标状态。在 `onFilterClick` 里打开你的筛选面板,应用后把列 key 放进 `filteredKeys`,图标会变成 #51A2FF。
 
-## 3 · 列的 type
+## 3 · 列的 type 和对齐
 
-| `type` | 对齐 | 用在哪里 |
-|---|---|---|
-| `text`(默认) | 左 | 普通文本、Label |
-| `number` | 右,数字用 Inter 字体 | 数量、金额 |
-| `actions` | 右,不换行 | 放 IconButton |
+对齐规则:**表头文字左对齐,排序 / 筛选图标靠右**;**单元格内容左对齐**(数字也一样)。只有整列都是图标按钮的「操作」列例外:表头文字和按钮都**居中**。
+
+| `type` | 表头 | 单元格 | 用在哪里 |
+|---|---|---|---|
+| `text`(默认) | 左,图标靠右 | 左 | 文字、标签 |
+| `number` | 左,图标靠右 | 左,数字用 Inter 字体 | 数量、金额 |
+| `actions` | 居中 | 居中,不换行 | 只放 IconButton 的操作列 |
 
 排序点击顺序:无 → 升序 → 降序 → 无。同一时间只有一列排序。图标没有悬停效果,只有排序中或已筛选时变 #51A2FF。
 
@@ -71,7 +73,7 @@ const columns: TableColumn<Task>[] = [
 | `title` | `ReactNode` | 必填 | 表头文字 |
 | `dataIndex` | `keyof T` | — | 显示哪个字段;设了 `render` 时忽略 |
 | `render` | `(record: T, index: number) => ReactNode` | — | 自定义单元格 |
-| `type` | `'text' \| 'number' \| 'actions'` | `'text'` | 见第 3 节 |
+| `type` | `'text' \| 'number' \| 'actions'` | `'text'` | 见第 3 节(决定对齐) |
 | `width` | `number \| string` | — | 列宽 |
 | `sorter` | `true \| (a: T, b: T) => number` | — | 显示排序图标。传函数时表格在本地排序(降序为反转) |
 | `filterable` | `boolean` | `false` | 显示筛选图标 |

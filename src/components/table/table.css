@@ -27,6 +27,12 @@
 .m-table .m-th__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .m-table .m-cell-num { text-align: right; font-family: "Inter","PingFang SC",sans-serif; }
 .m-table .m-cell-actions { text-align: right; white-space: nowrap; }
+/* Alignment rule (overrides the two lines above): header text left, sort / filter icons right;
+   cell content left, numbers included; a column of icon buttons only (actions) is centered, the
+   header text too. */
+.m-table .m-cell-num { text-align: left; }
+.m-table .m-cell-actions { text-align: center; }
+.m-table td.m-cell-actions > * { vertical-align: middle; }
 /* header filter / sort icon buttons — rest #8894AE, hover #F2F2F2, active(applied) primary */
 .m-th-icon {
   display: inline-flex; align-items: center; justify-content: center;
