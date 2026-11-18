@@ -39,10 +39,28 @@ const [open, setOpen] = useState(false);
 自定义底部按钮,或传 `footer={null}` 不要底部:
 
 ```tsx
-<Dialog open={open} onClose={close} size="large" title="分享此任务" footer={<Button variant="primary" onClick={copy}>复制链接</Button>}>
+<Dialog open={open} onClose={close} title="导出" footer={<Button variant="primary" onClick={exportAll}>导出全部</Button>}>
   …
 </Dialog>
 ```
+
+分享此任务(Figma `1710:64578`):Title small + 上下分隔线 + 小号主按钮:
+
+```tsx
+<Dialog
+  open={open}
+  onClose={close}
+  size="large"
+  titleSize="small"
+  showDividers
+  title="分享此任务"
+  footer={<Button variant="primary" size="small" onClick={copy}>复制链接</Button>}
+>
+  …说明文字 + 团队行 + 权限 Select
+</Dialog>
+```
+
+弹窗里的输入框、Select 等框类控件默认撑满内容区宽度(Figma 里是 FILL),不用写宽度;只有设计里固定宽度时才传 `style={{ width }}`。
 
 ## 3 · 选哪种
 
@@ -51,11 +69,13 @@ const [open, setOpen] = useState(false);
 | `small`(默认) | Dialog Small | 560 | 14px 文字,上下内边距 32 | 二次确认、提示 |
 | `large` | Dialog Large | 480 | #17191A 圆角面板,最小高 220 | 选择团队、成员列表等需要放内容的场景 |
 
+`titleSize` 对应 Figma 的标题组件(Component 21):`large`(默认)16/24 加粗 600,`small` 12/18 常规,用在「分享此任务」这类点按钮打开的面板上。
+
 `status` 在标题前加 20×20 状态图标(Figma Status 组件):`warning` #FFA314、`error` #D44D64、`success` #51A2FF。危险操作(删除、移出)用 `error`,离开未保存页面用 `warning`。
 
 **分隔线默认隐藏。** 在屏幕中间弹出的对话框,`small` 和 `large`(包括带内容面板的)都**不显示**标题下、按钮上的两条分隔线,不要因为内容是面板就加 `showDividers`。
 
-只有个别特殊情况才打开 `showDividers`:对话框尺寸改变、作为点按钮 / 下拉打开的面板使用时,例如"分享此任务"面板(Figma `2991:58405`)。分隔线 1px #323638,左右各缩进 20。
+只有个别特殊情况才打开 `showDividers`:对话框尺寸改变、作为点按钮 / 下拉打开的面板使用时,例如"分享此任务"面板(Figma `1710:64578` / `2991:58405`,配合 `titleSize="small"`)。分隔线 1px #323638,左右各缩进 20。
 
 **弹窗里的下拉自动用深色菜单。** 弹窗里放的 `Select` / `Dropdown`,弹出的菜单默认是深色 Regular(#0B0D0E,Figma `3143:6997`),和 #242628 的弹窗区分开,不用手动传 `dark`。详见 [Dropdown](../dropdown/index.md) 第 3 节。
 
@@ -76,7 +96,8 @@ const [open, setOpen] = useState(false);
 |---|---|---|---|
 | `open` | `boolean` | — | 是否显示 |
 | `onClose` | `() => void` | — | ✕ / 取消 / Esc 时触发,在这里把 `open` 设为 `false` |
-| `title` | `ReactNode` | — | 标题 16/600 |
+| `title` | `ReactNode` | — | 标题 |
+| `titleSize` | `'large' \| 'small'` | `'large'` | 标题大小:16/600 或 12/400 |
 | `subtitle` | `ReactNode` | — | 标题下方 12px 灰色说明 |
 | `status` | `'warning' \| 'error' \| 'success'` | — | 标题前的状态图标 |
 | `size` | `'small' \| 'large'` | `'small'` | 见第 3 节 |
@@ -93,7 +114,7 @@ const [open, setOpen] = useState(false);
 ## 6 · 尺寸规格
 
 卡片底色 #242628 · 圆角 8 · 阴影 0 8 8.3 rgba(16,17,18,.22) · 遮罩 rgba(0,0,0,.5)。
-标题区内边距 20/20/12/20,图标与标题间距 12,✕ 16×16 #F2F2F2。底部内边距 12/20/20,按钮右对齐,间距 12。Small 总高 204(标题 56 + 内容 84 + 底部 64)。
+标题区内边距:Small 20/20/12/20,Large 20/20/8/20(Figma 2161:24537);图标与标题间距 12,✕ 16×16 #F2F2F2。底部内边距 12/20/20,按钮右对齐,间距 12。Small 总高 204(标题 56 + 内容 84 + 底部 64);Large 总高 382(标题 74 + 内容 244 + 底部 64)。分享此任务 480 × 218 左右(标题 46 + 分隔线 + 内容 + 分隔线 + 底部 56)。
 
 ## 7 · 不要这样用
 

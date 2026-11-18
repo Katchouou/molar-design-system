@@ -99,6 +99,8 @@ import { Select, Dropdown, Menu, Button, type MenuItem } from '@molar/design-sys
 | `single` | Single | 右侧对勾 | 关闭 |
 | `multiple` | Multi | 左侧复选框 | 不关闭 |
 
+**宽度**:`Select` 是框类控件,默认撑满父容器(弹窗内容区、表单项、面板),和输入框一样;设计里是固定宽度时用 `style={{ width }}`。按钮触发的 `Dropdown` 菜单用自己的默认宽度。
+
 `search`:`true` 或 `'outline'` 为 Outline 面板(容器底色与描边 #0B0D0E,分隔线 #242628);`'fill'` 为 Fill 面板(容器 #242628,分隔线 #323638)。搜索行就是 `Search` 组件,状态和它一致:Outline 静止无边框,悬停边框 #51A2FF@50%,聚焦 / 输入时边框 #006AFF@80%、放大镜 #F2F2F2,有内容时出现清除按钮;Fill 面板里是 Search Fill(#17191A,无边框),悬停时图标和占位文字变 #F2F2F2。搜不到时显示"无匹配结果"。
 
 ### 选哪种底色:Regular 还是深色 Regular

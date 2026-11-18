@@ -9,13 +9,18 @@ export type DialogStatus = 'warning' | 'error' | 'success';
  */
 export type DialogSize = 'small' | 'large';
 
+/** Figma "Component 21" Type (2161:24449): `large` = 16/24 600 (default) · `small` = 12/18 400 (e.g. 分享此任务). */
+export type DialogTitleSize = 'large' | 'small';
+
 export interface DialogProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Whether the dialog is shown. */
   open: boolean;
   /** Called on ✕, Esc, and the default footer's cancel button. Set `open` to false here. */
   onClose?: () => void;
-  /** 16/600 title. */
+  /** Title. 16/600 by default; see `titleSize`. */
   title: ReactNode;
+  /** Title Large 16/600 (default) or Title small 12/400 (Figma Component 21). */
+  titleSize?: DialogTitleSize;
   /** 12px grey line under the title. */
   subtitle?: ReactNode;
   /** Status icon before the title. */

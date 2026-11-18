@@ -1,2 +1,2 @@
 export { Dialog } from './Dialog';
-export type { DialogProps, DialogStatus, DialogSize } from './interface';
+export type { DialogProps, DialogStatus, DialogSize, DialogTitleSize } from './interface';

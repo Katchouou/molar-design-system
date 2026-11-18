@@ -223,8 +223,8 @@ export function SidePanelDemo() {
         </p>
         <div className="row">
           <div className="col">
-            <div className="cl">标注(第 2 行固定为悬停态)</div>
-            <ToolPanel mode="标注" hoverIndex={2} />
+            <div className="cl">标注(鼠标移到行上看悬停态)</div>
+            <ToolPanel mode="标注" />
           </div>
           <div className="col">
             <div className="cl">修订</div>
@@ -310,8 +310,8 @@ function NodeGroup() {
 // Figma 2878:52982: row 1 标注完成, row 3 标注一半, the rest 未标注
 const FIGMA_STATUS: Record<number, SidePanelLabelStatus> = { 1: 'done', 3: 'partial' };
 
-// 标注 tab = frame-label list, 修订 tab = node group. `hoverIndex` pins one row in the hover state.
-function ToolPanel({ mode, hoverIndex }: { mode: '标注' | '修订'; hoverIndex?: number }) {
+// 标注 tab = frame-label list, 修订 tab = node group.
+function ToolPanel({ mode }: { mode: '标注' | '修订' }) {
   const noop = () => {};
   return (
     <SidePanel kind="tool" style={{ height: 860 }}>
@@ -325,7 +325,6 @@ function ToolPanel({ mode, hoverIndex }: { mode: '标注' | '修订'; hoverIndex
               name="标签名称"
               frame="第n帧"
               status={FIGMA_STATUS[n] ?? 'none'}
-              className={n === hoverIndex ? 'is-hover' : undefined}
               onLock={noop}
               onHide={noop}
               onDelete={noop}

@@ -1193,3 +1193,17 @@ export function ToolFitIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** Users group (Linear / Users Group Two Rounded), 14-unit viewBox, 1px stroke. 分享此任务 team row (Figma 1710:64637). */
+export function UsersGroupIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 14 14" fill="none" {...props}>
+      <circle cx="7.00008" cy="3.49996" r="2.33333" stroke="currentColor" />
+      <path d="M10.5 5.25004C11.4665 5.25004 12.25 4.59712 12.25 3.79171C12.25 2.98629 11.4665 2.33337 10.5 2.33337" strokeLinecap="round" stroke="currentColor" />
+      <path d="M3.5 5.25004C2.5335 5.25004 1.75 4.59712 1.75 3.79171C1.75 2.98629 2.5335 2.33337 3.5 2.33337" strokeLinecap="round" stroke="currentColor" />
+      <ellipse cx="7" cy="9.91671" rx="3.5" ry="2.33333" stroke="currentColor" />
+      <path d="M11.6667 11.0833C12.6901 10.8589 13.4167 10.2906 13.4167 9.62496C13.4167 8.95934 12.6901 8.39103 11.6667 8.16663" strokeLinecap="round" stroke="currentColor" />
+      <path d="M2.33325 11.0833C1.30994 10.8589 0.583252 10.2906 0.583252 9.62496C0.583252 8.95934 1.30994 8.39103 2.33325 8.16663" strokeLinecap="round" stroke="currentColor" />
+    </svg>
+  );
+}

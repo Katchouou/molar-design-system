@@ -28,7 +28,7 @@ export { Tooltip } from './components/tooltip';
 export type { TooltipProps, TooltipPlacement, TooltipAlign } from './components/tooltip';
 
 export { Dialog } from './components/dialog';
-export type { DialogProps, DialogStatus, DialogSize } from './components/dialog';
+export type { DialogProps, DialogStatus, DialogSize, DialogTitleSize } from './components/dialog';
 
 export { ActionBar } from './components/actionbar';
 export type { ActionBarProps, ActionBarAction } from './components/actionbar';

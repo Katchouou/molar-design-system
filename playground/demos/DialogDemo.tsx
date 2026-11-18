@@ -1,6 +1,11 @@
 import { useState } from 'react';
-import { Button, Dialog, Select, toast, type SelectOption } from '../../src';
+import { Button, Dialog, Select, UsersGroupIcon, toast, type SelectOption } from '../../src';
 import { DialogBox } from '../../src/components/dialog/Dialog';
+
+const PERMISSION: SelectOption[] = [
+  { value: 'view', label: '可查看' },
+  { value: 'edit', label: '可编辑' },
+];
 
 const STATUS: SelectOption[] = [
   { value: 'active', label: '进行中' },
@@ -12,6 +17,7 @@ const STATUS: SelectOption[] = [
 export function DialogDemo() {
   const [open, setOpen] = useState<null | 'leave' | 'remove' | 'team' | 'share' | 'status'>(null);
   const [status, setStatus] = useState<string | number | null>('active');
+  const [perm, setPerm] = useState<string | number | null>('view');
   const close = () => setOpen(null);
 
   return (
@@ -33,7 +39,7 @@ export function DialogDemo() {
           <Button onClick={() => setOpen('leave')}>Small · warning</Button>
           <Button onClick={() => setOpen('remove')}>Small · error</Button>
           <Button onClick={() => setOpen('team')}>Large · 内容面板</Button>
-          <Button onClick={() => setOpen('share')}>Large · 自定义 footer</Button>
+          <Button onClick={() => setOpen('share')}>分享此任务(Title small + 分隔线)</Button>
           <Button onClick={() => setOpen('status')}>Small · 内含 Select(深色菜单)</Button>
         </div>
       </div>
@@ -47,7 +53,8 @@ export function DialogDemo() {
           toast.success('状态已更新');
         }}
       >
-        <Select style={{ width: 240 }} options={STATUS} value={status} onChange={(v) => setStatus(v)} />
+        {/* a box control inside a dialog fills the body width */}
+        <Select options={STATUS} value={status} onChange={(v) => setStatus(v)} />
       </Dialog>
 
       <Dialog
@@ -87,18 +94,33 @@ export function DialogDemo() {
         <div style={{ padding: 12, color: 'var(--molar-system-neutral-foreground-3)' }}>面板内容(列表、表格等)</div>
       </Dialog>
 
+      {/* 分享此任务 (Figma 1710:64578): Title small, both dividers shown, body = note + team row with a
+          permission select, footer = one small primary button */}
       <Dialog
         open={open === 'share'}
         onClose={close}
         size="large"
+        titleSize="small"
+        showDividers
         title="分享此任务"
+        className="demo-share"
         footer={
-          <Button variant="primary" onClick={() => { close(); toast.success('链接已复制'); }}>
+          <Button variant="primary" size="small" onClick={() => { close(); toast.success('链接已复制'); }}>
             复制链接
           </Button>
         }
       >
-        <div style={{ padding: 12, color: 'var(--molar-system-neutral-foreground-3)' }}>People in this team</div>
+        <p className="demo-share__note">
+          People in this team with the link get the selected permission when they enter the task. This permission applies to new
+          members only; existing member permissions do not change.
+        </p>
+        <div className="demo-share__row">
+          <span className="demo-share__team">
+            <UsersGroupIcon />
+            图灵整数智能
+          </span>
+          <Select className="demo-share__perm" options={PERMISSION} value={perm} onChange={(v) => setPerm(v)} />
+        </div>
       </Dialog>
     </div>
   );

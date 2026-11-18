@@ -24,6 +24,7 @@ export const DialogBox = forwardRef<HTMLDivElement, DialogBoxProps>(function Dia
   {
     onClose,
     title,
+    titleSize = 'large',
     subtitle,
     status,
     size = 'small',
@@ -68,7 +69,7 @@ export const DialogBox = forwardRef<HTMLDivElement, DialogBoxProps>(function Dia
         <div className="m-dialog__header">
           {status && <span className="m-dialog__status">{STATUS_ICON[status]}</span>}
           <div className="m-dialog__htext">
-            <span id={titleId} className="m-dialog__title">
+            <span id={titleId} className={cx('m-dialog__title', titleSize === 'small' && 'm-dialog__title--small')}>
               {title}
             </span>
             {subtitle != null && <span className="m-dialog__subtitle">{subtitle}</span>}

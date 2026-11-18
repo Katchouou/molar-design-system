@@ -103,6 +103,11 @@
 .m-menu__scroll { overflow-y: auto; }
 /* Dropdown: wrapper around any trigger element */
 .m-dropdown-trigger { display: inline-flex; }
+/* A box trigger (Select) fills its container like an input (Figma: FILL); a fixed width set with
+   style={{ width }} still wins. Button triggers keep their own width. */
+.m-dropdown-trigger:has(> .m-select) { display: flex; min-width: 0; }
+.m-dropdown-trigger > .m-select { flex: 1 1 auto; min-width: 0; }
+.m-dropdown-trigger > .m-select[style*="width"] { flex: none; }
 /* Select trigger: value text left-aligned with ellipsis; disabled like the other controls */
 .m-select { font-family: inherit; text-align: left; }
 .m-select__value, .m-select__placeholder { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
