@@ -1063,17 +1063,17 @@ export function VolumeMuteIcon(props: IconProps) {
 export function PauseIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 10 10" fill="none" {...props}>
-      <rect width="2" height="8" fill="currentColor" />
-      <rect x="4" width="2" height="8" fill="currentColor" />
+      <rect x="2" y="1" width="2" height="8" fill="currentColor" />
+      <rect x="6" y="1" width="2" height="8" fill="currentColor" />
     </svg>
   );
 }
 
-/** Play triangle, 10-unit viewBox, 7×8 at the top-left to sit where PauseIcon sits (derived, not in Figma). AV player while paused. */
+/** Play triangle, 10-unit viewBox; vertically centered with a 0.5px optical offset to the right. AV player while paused. */
 export function PlayIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 10 10" fill="none" {...props}>
-      <path d="M0 0.75C0 0.17 0.62 -0.19 1.12 0.1L6.62 3.35C7.11 3.64 7.11 4.36 6.62 4.65L1.12 7.9C0.62 8.19 0 7.83 0 7.25V0.75Z" fill="currentColor" />
+      <path transform="translate(2 1)" d="M0 0.75C0 0.17 0.62 -0.19 1.12 0.1L6.62 3.35C7.11 3.64 7.11 4.36 6.62 4.65L1.12 7.9C0.62 8.19 0 7.83 0 7.25V0.75Z" fill="currentColor" />
     </svg>
   );
 }

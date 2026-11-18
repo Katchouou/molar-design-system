@@ -87,6 +87,8 @@ npm run build      # 输出 dist/index.js、dist/index.d.ts、dist/style.css
 
 ## 给大模型的约定
 
+从根目录 [SKILL.md](SKILL.md) 进入，按需读取组件文档、[Common Layout](references/common-layout/layouts.md) 和[错误展示规则](references/audit/input-state-rules.md)。`reference/HTML-SKILL.md` 是归档的 HTML 版本，不作为当前技能入口。
+
 1. 生成页面时只用本库导出的组件,props 取值以各组件 `index.md` 的 API 表为准。
 2. 不要硬编码颜色、尺寸、圆角;需要自定义布局时用 `tokens.css` 里的 CSS 变量。
 3. 每个组件的 `index.md` 里有"选哪个 variant"和"不要这样用",生成前先读。

@@ -25,14 +25,14 @@
 .m-input.is-disabled { opacity: .4; cursor: not-allowed; } /* whole-component 0.4 */
 .m-input.is-disabled .m-input__value { pointer-events: none; }
 
-/* Fill type: NO border in any state. Base bg #242628.
+/* Fill type: no border in normal states. Base bg #242628.
    Hover/Active/Typing overlay a highlight layer rgba(136,148,174,0.1) ON TOP of #242628
    (Figma stacks two fills). Rest/RestValue/Disable/Error = plain #242628.
-   Text color also shifts: placeholder #AAAAAA · value/Typing #F2F2F2 · Error #D44D64. */
+   Error uses a red border; value and placeholder retain their normal colors. */
 .m-input--fill { background: var(--molar-system-neutral-background-4); border-color: transparent; }
 .m-input--fill:hover, .m-input--fill.is-hover,
-.m-input--fill:focus-within, .m-input--fill.is-focus, .m-input--fill.is-active,
-.m-input--fill.is-error { border-color: transparent; } /* Fill never shows a border */
+.m-input--fill:focus-within, .m-input--fill.is-focus, .m-input--fill.is-active { border-color: transparent; }
+.m-input--fill.is-error { border-color: var(--molar-system-status-error); }
 /* highlight overlay on hover/active/typing: #242628 base + 10% cool-grey on top */
 .m-input--fill:hover, .m-input--fill.is-hover,
 .m-input--fill:focus-within, .m-input--fill.is-focus, .m-input--fill.is-active {
@@ -41,11 +41,7 @@
     var(--molar-system-neutral-background-4);
 }
 .m-input--fill .m-input__value::placeholder { color: var(--molar-system-neutral-foreground-3); } /* #AAAAAA (not #5C5C63) */
-/* Fill Error: text AND placeholder turn red #D44D64 */
-.m-input--fill.is-error .m-input__value { color: var(--molar-system-status-error); }
-.m-input--fill.is-error .m-input__value::placeholder { color: var(--molar-system-status-error); }
-/* Outline Error likewise reddens both (value + placeholder) when you want the errored content shown red */
-.m-input.is-error .m-input__value::placeholder { color: var(--molar-system-status-error); }
+/* Approved error presentation: only the stroke changes, never value/placeholder color. */
 
 /* Small size h24, font 12/18 (Large is 14/20) */
 .m-input--sm { height: 24px; font-size: 12px; line-height: 18px; }
@@ -53,7 +49,6 @@
 /* value / placeholder: placeholder #5C5C63, typed value #F2F2F2 */
 .m-input__value { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--molar-system-neutral-foreground-2); font: inherit; }
 .m-input__value::placeholder { color: var(--molar-system-neutral-foreground-5); } /* #5C5C63 */
-.m-input.is-error .m-input__value { color: var(--molar-system-status-error); }
 /* leading icon #AAAAAA (constant); trailing/expand icon #5C5C63, turns #F2F2F2 in Active */
 .m-input__icon { width: 14px; height: 14px; flex: none; display: inline-flex; color: var(--molar-system-neutral-foreground-3); } /* #AAAAAA lead */
 .m-input__icon--after { color: var(--molar-system-neutral-foreground-5); } /* #5C5C63 trailing (rest/hover/error/disable) */

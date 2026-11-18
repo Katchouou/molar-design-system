@@ -27,7 +27,7 @@ import { Input, Textarea } from '@molar/design-system';
 | variant | Figma Type | 外观 | 用在哪里 |
 |---|---|---|---|
 | `outline` | Outline | 底 #101112 + 1px 边框,状态靠边框颜色表现 | 默认,大多数表单 |
-| `fill` | Fill | 底 #242628,没有边框,hover/聚焦时底色叠一层 10% 高亮 | 登录页;深色卡片里的输入框 |
+| `fill` | Fill | 底 #242628,正常无边框,hover/聚焦时底色叠一层 10% 高亮；错误时红描边 | 登录页;深色卡片里的输入框 |
 
 放在 `<Field type="login">` 里时,不写 `variant` 会自动变成 `fill`。
 
@@ -38,7 +38,7 @@ import { Input, Textarea } from '@molar/design-system';
 | 默认 | — | 边框 #242628,占位字 #5C5C63 | 无边框,占位字 #AAAAAA |
 | 悬停 | `:hover` | 边框 #51A2FF@50% | 底色叠加高亮 |
 | 聚焦 / 输入中 | `:focus-within` | 边框 #006AFF@80%,后缀图标变亮 | 底色叠加高亮 |
-| 报错 | `status="error"` | 边框 + 文字 + 占位字 #D44D64 | 文字 + 占位字 #D44D64 |
+| 报错 | `status="error"` | 仅边框 #D44D64，文字/占位字保持原色 | 仅边框 #D44D64，文字/占位字保持原色 |
 | 禁用 | `disabled` | 整体透明度 0.4 | 同左 |
 
 `allowClear` 时,输入框有内容会显示圆形清除按钮并隐藏 `suffix`;点击后清空、重新聚焦,并依次触发 `onChange`(值为 `''`)和 `onClear`。
@@ -83,6 +83,6 @@ import { Input, Textarea } from '@molar/design-system';
 
 ## 7 · 不要这样用
 
-- 不要只靠 `status="error"` 提示错误,要配合 Field 的 `error` 文案告诉用户哪里错了。
+- 错误展示按 [已批准规则](../../../references/audit/input-state-rules.md)：常驻提示与错误相关则提示标红，无关则提示原色；无提示仅空缺值只红描边；无提示的内容错误用 Tooltip，不新增下方错误行。输入文字和占位文字均不染红。
 - 不要用 `style` 改颜色或边框,需要新样式先在 Figma 补变体。
 - 下拉选择不要用 Input 加箭头来假装,用 Select 组件(后续批次提供)。

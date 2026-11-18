@@ -15,7 +15,7 @@ import { Field, Input } from '@molar/design-system';
   <Input placeholder="请输入" />
 </Field>
 
-<Field label="节点名称" required tooltip="最多 20 个字" error="名称不能为空" description="用于在工作流中显示">
+<Field label="节点名称" required description={<span style={{color: 'var(--molar-system-status-error)'}}>最多20字，禁止空格</span>}>
   <Input placeholder="请输入" status="error" />
 </Field>
 
@@ -51,7 +51,7 @@ Field 可以包 Input、Textarea、Checkbox、Toggle 等任意控件。点击标
 | `label` | `ReactNode` | — | 标签文字,14px |
 | `required` | `boolean` | `false` | 标签后加红色 `*`(#D44D64) |
 | `tooltip` | `boolean \| string` | `false` | 标签后加提示图标;传字符串时作为鼠标悬停提示 |
-| `error` | `ReactNode` | — | 控件下方红色报错文字(10px)。不会自动把 Input 变红,需同时给 Input 写 `status="error"` |
+| `error` | `ReactNode` | — | 控件下方红色报错文字(10px)。不会自动把 Input 变红；历史下方错误行能力，新页面按下方规则选择；外观使用 `status="error"` |
 | `description` | `ReactNode` | — | 控件下方灰色说明文字(10px,#5C5C63) |
 | `layout` | `'vertical' \| 'horizontal'` | `'vertical'` | 标签在上 / 在左 |
 | `type` | `'regular' \| 'login'` | `'regular'` | 见第 3 节 |
@@ -63,4 +63,4 @@ Field 可以包 Input、Textarea、Checkbox、Toggle 等任意控件。点击标
 ## 6 · 不要这样用
 
 - 不要在 Field 外面再自己写一个标签,也不要把多个控件塞进同一个 Field;一个 Field 对应一个控件。
-- 报错时同时写 Field 的 `error` 和 Input 的 `status="error"`,只写一个会出现"文字红了框没红"或反过来。
+- 新页面不再要求同时写 Field.error 与 Input.status。按 [已批准错误展示](../../../references/audit/input-state-rules.md)：相关常驻提示原文标红，无关提示原色；无提示空缺值只红描边，内容错误用真实 Tooltip。均不新增下方错误行，输入文字/占位文字保持原色。
