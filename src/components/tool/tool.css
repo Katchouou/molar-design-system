@@ -30,6 +30,7 @@
 button.m-toolitem { text-align: start; font-family: inherit; }
 .m-toolitem__ic { width: 16px; height: 16px; flex: none; display: inline-flex; color: currentColor; }
 .m-toolitem__ic svg { width: 16px; height: 16px; display: block; }
+.m-toolitem--brand { color: #51A2FF; }
 .m-toolitem:hover, .m-toolitem.is-hover {
   background: var(--molar-system-neutral-background-4); /* #242628 */
   color: var(--molar-system-neutral-foreground-2); /* #F2F2F2 */
@@ -189,6 +190,7 @@ button.m-toolctn__link { border: 0; margin: 0; font-family: inherit; cursor: poi
 
 /* stage = columns row; 适应 scales it as one (CSS zoom keeps hit-testing exact) */
 .m-toolcanvas__stage { position: relative; flex: 0 0 auto; min-width: 0; display: flex; gap: 4px; }
+.m-toolcanvas > .m-reviewinput.m-toolcanvas__review { position: absolute; z-index: 3; }
 /* 填充: at least one screen; grows when the minimum heights need more (the canvas scrolls) */
 .m-toolcanvas--fill .m-toolcanvas__stage { min-height: 100%; }
 /* 瀑布: N screens high (1–3); containers keep that share, their content scrolls inside */

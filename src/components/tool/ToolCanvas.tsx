@@ -26,6 +26,7 @@ import type {
 import { TOOL_DRAG_TYPE, TYPE_NAME, getBlankDragImage, toolbarDrag } from './shared';
 import { ToolComponent, ToolContainer } from './ToolContainer';
 import { ToolPreview } from './ToolPreview';
+import { ReviewInput } from '../reviewinput/ReviewInput';
 import './tool.css';
 
 /** dataTransfer type of a drag that starts on the canvas (moving a component or a container). */
@@ -286,6 +287,8 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     resolveToolbarKey = defaultResolve,
     emptyText = '从左侧拖入组件，或拖到画布空白处新建容器',
     mode = 'edit',
+    reviews,
+    onReview,
     layoutMode = 'fill',
     heightScale = 1,
     screenHeight = 796,
@@ -303,7 +306,10 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   },
   ref,
 ) {
-  const preview = mode === 'preview';
+  const preview = mode !== 'edit';
+  const reviewing = mode === 'review';
+  const [reviewTarget, setReviewTarget] = useState<{ key: string; anchor: { clientX: number; clientY: number } } | null>(null);
+  useEffect(() => { if (!reviewing) setReviewTarget(null); }, [reviewing]);
   const waterfall = layoutMode === 'waterfall';
   // fill: always one screen; waterfall: 1–3 screens
   const scale = waterfall ? clamp(Math.round(heightScale * 10) / 10, 1, 3) : 1;
@@ -360,6 +366,7 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
     onChange?.(next);
   };
   const select = (key: string | null) => {
+    setReviewTarget(current => current?.key === key ? current : null);
     if (!isSelControlled) setInnerSel(key);
     onSelect?.(key);
   };
@@ -1046,6 +1053,11 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
   };
 
   const target = hit?.target;
+  const reviewItem = reviewing && reviewTarget && sel === reviewTarget.key ? findItem(layout, reviewTarget.key) : undefined;
+  const openReview = (item: ToolCanvasItem, clientX: number, clientY: number) => {
+    pick(item.key);
+    setReviewTarget({ key: item.key, anchor: { clientX, clientY } });
+  };
   const ghostItem = ghost?.kind === 'item' ? findItem(layout, ghost.key) : undefined;
   const ghostBox = ghost?.kind === 'box' ? findBox(layout, ghost.key) : undefined;
 
@@ -1125,7 +1137,19 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
                           selected={sel === it.key}
                           style={waterfall ? undefined : { flexGrow: sizeOf(it.key, it.size) }}
                           className={cx(locate === it.key && 'is-locate')}
-                          onClick={() => pick(it.key)}
+                          tabIndex={reviewing ? 0 : undefined}
+                          onKeyDown={reviewing ? event => {
+                            if (event.target !== event.currentTarget || !['Enter', ' '].includes(event.key)) return;
+                            event.preventDefault();
+                            const bounds = event.currentTarget.getBoundingClientRect();
+                            openReview(it, bounds.left, bounds.top);
+                          } : undefined}
+                          onClick={event => {
+                            if (!reviewing) { pick(it.key); return; }
+                            const origin = event.target as Element;
+                            if (!event.currentTarget.contains(origin) || origin.closest('button,input,select,textarea,a,video,object,[role="slider"],[role="menuitem"]')) return;
+                            openReview(it, event.clientX, event.clientY);
+                          }}
                         />
                       ))
                     ) : (
@@ -1213,6 +1237,10 @@ export const ToolCanvas = forwardRef<HTMLDivElement, ToolCanvasProps>(function T
           aria-hidden
         />
       )}
+      {reviewItem && reviewTarget && <ReviewInput key={reviewItem.key} className="m-toolcanvas__review" autoFocus
+        anchor={reviewTarget.anchor} defaultValue={reviews?.[reviewItem.key]?.reason}
+        onClick={event => event.stopPropagation()} onDismiss={() => select(null)}
+        onJudge={decision => { onReview?.(reviewItem, decision); select(null); }} />}
       {ghost &&
         createPortal(
           ghostItem ? (

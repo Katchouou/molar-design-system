@@ -60,6 +60,8 @@ export {
   ToolTypeIcon,
   ToolItem,
   Toolbar,
+  DefaultToolbar,
+  DEFAULT_TOOLBAR_ITEMS,
   TOOL_DRAG_TYPE,
   ToolLink,
   ToolComponent,
@@ -71,7 +73,9 @@ export {
 export type {
   ToolType,
   ToolTypeIconProps,
+  ToolItemTone,
   ToolItemProps,
+  DefaultToolbarProps,
   ToolbarProps,
   ToolbarItem,
   ToolbarOption,
@@ -190,6 +194,12 @@ export { AVPlayer } from './components/avplayer';
 export type { AVPlayerProps, AVPlayerType } from './components/avplayer';
 
 export { ToolHeader } from './components/toolheader';
+export { InToolHeader, InToolToolbar, InToolLayout, InToolReviewActions } from './components/intool/InTool';
+export type { InToolAction, InToolHeaderProps, InToolToolbarProps, InToolLayoutProps } from './components/intool/InTool';
+export { CollapsibleToolSidePanel } from './components/sidepanel';
+export type { CollapsibleToolSidePanelProps } from './components/sidepanel';
+export { ReviewInput } from './components/reviewinput/ReviewInput';
+export type { ReviewDecision, ReviewInputProps } from './components/reviewinput/ReviewInput';
 export type {
   ToolHeaderProps,
   ToolHeaderTab,

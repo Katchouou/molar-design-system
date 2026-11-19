@@ -13,7 +13,6 @@ import {
   PauseIcon,
   PlayIcon,
   RepeatIcon,
-  ResetIcon,
   VideocamIcon,
   VolumeIcon,
   VolumeMuteIcon,
@@ -22,6 +21,7 @@ import { cx } from '../../utils/cx';
 import { Dropdown } from '../dropdown';
 import type { AVPlayerProps } from './interface';
 import './avplayer.css';
+import replayIcon from './assets/replay.svg';
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const SEEK_STEP = 5;
@@ -303,7 +303,7 @@ export const AVPlayer = forwardRef<HTMLDivElement, AVPlayerProps>(function AVPla
                 </>
               ) : (
                 <button type="button" className="m-avplayer__ctrl" aria-label="重置" title="重置" onClick={() => seek(0)}>
-                  <ResetIcon />
+                  <img src={replayIcon} alt="" draggable={false} />
                 </button>
               )}
               <Dropdown

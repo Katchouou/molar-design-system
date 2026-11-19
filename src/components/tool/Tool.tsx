@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../../utils/cx';
-import type { ToolbarProps, ToolItemProps, ToolTypeIconProps } from './interface';
+import type { ToolbarProps, ToolItemProps, ToolItemTone, ToolTypeIconProps } from './interface';
 import { GLYPH, TOOL_DRAG_TYPE, getBlankDragImage, toolbarDrag } from './shared';
 import './tool.css';
 
@@ -28,9 +28,9 @@ export const ToolTypeIcon = forwardRef<HTMLSpanElement, ToolTypeIconProps>(funct
   );
 });
 
-/** Tool operating-panel item (Figma 2185:26771): h36, icon16 + label14. Rest / Hover / Select / dragging. */
+/** Tool operating-panel item (Figma 2185:26771): h36, icon16 + label14. Tone and state are independent. */
 export const ToolItem = forwardRef<HTMLButtonElement, ToolItemProps>(function ToolItem(
-  { icon, label, selected = false, dragging = false, className, ...rest },
+  { icon, label, tone = 'neutral', selected = false, dragging = false, className, ...rest },
   ref,
 ) {
   return (
@@ -38,7 +38,13 @@ export const ToolItem = forwardRef<HTMLButtonElement, ToolItemProps>(function To
       ref={ref}
       type="button"
       aria-pressed={selected || undefined}
-      className={cx('m-toolitem', selected && !dragging && 'is-select', dragging && 'is-dragging', className)}
+      className={cx(
+        'm-toolitem',
+        tone === 'brand' && 'm-toolitem--brand',
+        selected && !dragging && 'is-select',
+        dragging && 'is-dragging',
+        className,
+      )}
       {...rest}
     >
       <span className="m-toolitem__ic">{icon}</span>
@@ -51,6 +57,7 @@ interface DragState {
   key: Key;
   icon: ReactNode;
   label: ReactNode;
+  tone: ToolItemTone;
   width: number;
 }
 
@@ -101,11 +108,13 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
     <div ref={ref} className={cx('m-toolbar', className)} {...rest}>
       {items.map((it, i) => {
         if (it.type === 'divider') return <div key={it.key ?? `divider-${i}`} className="m-toolbar__divider" role="separator" />;
+        const tone = it.tone ?? (it.key === 'container' ? 'brand' : 'neutral');
         return (
           <ToolItem
             key={it.key}
             icon={it.icon}
             label={it.label}
+            tone={tone}
             selected={it.key === current}
             dragging={drag?.key === it.key}
             onClick={() => select(it.key)}
@@ -120,7 +129,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
                     e.dataTransfer.setDragImage(getBlankDragImage(), 0, 0);
                     dragging.current = true;
                     toolbarDrag.key = String(it.key);
-                    const next = { key: it.key, icon: it.icon, label: it.label, width: r.width };
+                    const next = { key: it.key, icon: it.icon, label: it.label, tone, width: r.width };
                     // Re-render on the next frame: Chrome can cancel a drag whose DOM changes inside dragstart.
                     requestAnimationFrame(() => {
                       if (dragging.current) setDrag(next);
@@ -144,7 +153,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
         createPortal(
           <div
             ref={ghostRef}
-            className="m-toolitem is-select m-toolitem--ghost"
+            className={cx('m-toolitem', 'is-select', 'm-toolitem--ghost', drag.tone === 'brand' && 'm-toolitem--brand')}
             style={{ width: drag.width }}
             aria-hidden
           >

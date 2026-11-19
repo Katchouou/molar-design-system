@@ -64,8 +64,8 @@
 .m-btn--subtle:active, .m-btn--subtle.is-pressed { background: rgba(100,107,120,0.2); color: var(--molar-system-neutral-foreground-2); }
 
 /* Icon fill: filled grey chip rgba(100,107,120,.2), icon #AAAAAA */
-.m-btn--iconfill { background: rgba(100,107,120,0.2); color: var(--molar-system-neutral-foreground-3); } /* icon #AAAAAA */
-.m-btn--iconfill:hover, .m-btn--iconfill.is-hover { color: var(--molar-system-neutral-foreground-2); }
+.m-btn--iconfill { --icon-fill: var(--molar-primitive-node-status-original-subtle); background: var(--icon-fill); color: var(--molar-system-neutral-foreground-3); }
+.m-btn--iconfill:not(:disabled):is(:hover,.is-hover) { background: linear-gradient(var(--icon-fill), var(--icon-fill)), var(--icon-fill); color: var(--molar-system-neutral-foreground-2); }
 
 /* icon-only square (width follows height per size) */
 .m-btn--icon { min-width: 0; width: 32px; padding: 0; }

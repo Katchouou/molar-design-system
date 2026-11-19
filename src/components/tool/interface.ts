@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, Key, ReactNode, Ref } from 'react';
+import type { ReviewDecision } from '../reviewinput/ReviewInput';
 
 /** Figma "Tool types" set (2178:26697). */
 export type ToolType = 'markdown' | 'image' | 'audio' | 'pdf' | 'video' | 'text';
@@ -7,10 +8,14 @@ export interface ToolTypeIconProps extends HTMLAttributes<HTMLSpanElement> {
   type: ToolType;
 }
 
+export type ToolItemTone = 'neutral' | 'brand';
+
 export interface ToolItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
   /** 16×16 icon, e.g. `<ToolTypeTextIcon />`. */
   icon: ReactNode;
   label: ReactNode;
+  /** Rest color tone. This is independent from the Select state. */
+  tone?: ToolItemTone;
   /** Figma State "Select": #242628 fill + #51A2FF 1px stroke + #51A2FF text / icon. */
   selected?: boolean;
   /** Look of the item left in place while it is dragged: Select without the stroke, 50% opacity. Toolbar sets it itself. */
@@ -22,6 +27,8 @@ export interface ToolbarOption {
   key: Key;
   icon: ReactNode;
   label: ReactNode;
+  /** Rest color tone. Use `brand` for the blue Container item without selecting it. */
+  tone?: ToolItemTone;
 }
 
 export interface ToolbarDivider {
@@ -153,7 +160,9 @@ export interface ToolCanvasProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
    * `'preview'` (Figma 预览-容器最小高度128，组件96): every component renders its real content with
    * `ToolPreview` (name row per `showName`); no drag and drop; containers min 128 high, components min 96.
    */
-  mode?: 'edit' | 'preview';
+  mode?: 'edit' | 'preview' | 'review';
+  reviews?: Readonly<Record<string, ReviewDecision>>;
+  onReview?: (item: ToolCanvasItem, decision: ReviewDecision) => void;
   /**
    * `'fill'` (default 填充): components fill their container and share its height by weight
    * (`size`); everything stays visible, containers never scroll; when even the minimum heights do

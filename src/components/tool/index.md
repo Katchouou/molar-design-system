@@ -6,7 +6,7 @@
 
 ```tsx
 import {
-  ToolTypeIcon, ToolItem, Toolbar, TOOL_DRAG_TYPE,
+  ToolTypeIcon, ToolItem, Toolbar, DefaultToolbar, DEFAULT_TOOLBAR_ITEMS, TOOL_DRAG_TYPE,
   ToolCanvas, ToolComponent, ToolContainer, ToolPlaced, ToolLink, ToolPreview,
 } from '@molar/design-system';
 // 图标
@@ -27,23 +27,11 @@ import {
 <ToolItem icon={<ToolTypeTextIcon />} label="文本" />
 <ToolItem icon={<ToolTypeTextIcon />} label="文本" selected />
 
-// 默认工具栏:左侧竖向菜单,当前项是 Select 状态,条目可拖动
-const [active, setActive] = useState<Key>('container');
-<Toolbar
+// 默认工具栏:使用规范内置的条目、顺序、分隔线和图标
+const [active, setActive] = useState<Key | null>(null);
+<DefaultToolbar
   activeKey={active}
   onChange={setActive}
-  items={[
-    { key: 'container', icon: <ToolContainerIcon />, label: '容器' },
-    { type: 'divider' },
-    { key: 'text', icon: <ToolTypeTextIcon />, label: '文本' },
-    { key: 'image', icon: <ToolTypeImageIcon />, label: '图像' },
-    { key: 'audio', icon: <ToolTypeAudioIcon />, label: '音频' },
-    { key: 'video', icon: <ToolTypeVideoIcon />, label: '视频' },
-    { key: 'markdown', icon: <ToolTypeMarkdownIcon />, label: 'Markdown' },
-    { key: 'pdf', icon: <ToolTypePdfIcon />, label: 'PDF' },
-    { type: 'divider' },
-    { key: 'questionnaire', icon: <ClipboardIcon />, label: '问卷' },
-  ]}
 />
 
 // 编辑页:工具栏 + 画布,画布接收工具栏拖进来的条目
@@ -113,13 +101,16 @@ const [preview, setPreview] = useState(false);
 | 状态 | 写法 | 效果 |
 |---|---|---|
 | Rest | 默认 | 透明底,#8894AE,圆角 16 |
+| 品牌色 Rest | `tone="brand"` 或 `key="container"` | 透明底,#51A2FF,圆角 16；不代表 Select |
 | Hover | 鼠标悬停(静态展示用 `className="is-hover"`) | 底 #242628,#F2F2F2,圆角 12 |
 | Select | `selected` | 底 #242628 + 1px #51A2FF 描边,#51A2FF,圆角 12 |
 | 拖动中(原地) | `dragging` | Select 去掉描边,整体 50% 可见度 |
 
 **默认工具栏**
 
+- 页面使用规范工具栏时优先用 `DefaultToolbar`;它内置条目、顺序、分隔线、图标和容器品牌色 Rest。
 - 当前项是 Select 状态(带描边)。不传 `activeKey` 时是非受控,初始值用 `defaultActiveKey`(默认不选)。
+- `Toolbar` 会把规范条目 `key: 'container'` 默认识别为 `tone: 'brand'`;即使不传 `tone`,它在没有 `activeKey` 时仍是 Rest,只显示蓝色文字和图标,不显示 Select 背景或描边。显式 `tone` 可以覆盖默认色调。
 - 条目可以拖动(原生 HTML 拖放)。拖动时原地的条目变成「拖动中」,跟着鼠标走的是一份 Select 状态的条目。
 - 拖动不改变当前选中项,只有点击才触发 `onChange`。
 - 放置区自己写:`onDragOver` 里判断 `TOOL_DRAG_TYPE` 后 `preventDefault()`,`onDrop` 里用 `getData(TOOL_DRAG_TYPE)` 取 key。
@@ -211,8 +202,9 @@ const canvas = useRef<ToolCanvasApi>(null);
 |---|---|---|---|---|
 | `edit`(默认) | 占位卡:类型图标 + 名字 + 联动标签 | 可以 | 列里的容器平分高度 | 2px #51A2FF |
 | `preview` | `ToolPreview`:名字那一行 + 真实内容(文本 / 图片 / 音视频播放器 / PDF) | 不可以,容器 × 隐藏 | 容器最小高 128,组件最小高 96,内容超出时这一列可滚动 | 2px #51A2FF |
+| `review` | 同预览；点击具体组件时，在鼠标点击处打开可拖动的 `ReviewInput` | 同预览 | 同预览 | 红叉判错、蓝勾判对；顶栏「打回」不触发组件审核 |
 
-- 两种模式都能点选组件。名字那一行(展示标题)由 item 的 `showName` 控制,默认显示:编辑模式画在占位卡顶部,预览画在内容上方,关掉后两边都去掉。
+- 三种模式都能点选组件。名字那一行(展示标题)由 item 的 `showName` 控制,默认显示:编辑模式画在占位卡顶部,预览和审核画在内容上方。
 - 预览里每个容器的最后一个组件撑满剩余高度(Figma 里最后一块是 grow)。
 - 没有内容(没传 `src` / `content`)时显示「暂无内容」。
 
@@ -238,6 +230,7 @@ const canvas = useRef<ToolCanvasApi>(null);
 |---|---|---|---|
 | `icon` | `ReactNode` | 必填 | 16×16 图标 |
 | `label` | `ReactNode` | 必填 | 文字 |
+| `tone` | `'neutral' \| 'brand'` | `key="container"` 时为 `'brand'`，其他为 `'neutral'` | Rest 色调；不代表 Select |
 | `selected` | `boolean` | `false` | Select 状态 |
 | `dragging` | `boolean` | `false` | 拖动中留在原地的样式;`Toolbar` 会自己设置 |
 | `onClick` / `disabled` 等 | `button` 属性 | | 渲染为 `<button type="button">` |
@@ -247,11 +240,21 @@ const canvas = useRef<ToolCanvasApi>(null);
 | Prop | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `items` | `ToolbarItem[]` | 必填 | `{ key, icon, label }` 或 `{ type: 'divider' }` |
+| 条目 `tone` | `'neutral' \| 'brand'` | `key="container"` 时为 `'brand'`，其他为 `'neutral'` | `brand` 只改变该条目的 Rest 颜色 |
 | `activeKey` | `Key \| null` | — | 受控当前项 |
 | `defaultActiveKey` | `Key \| null` | `null` | 非受控初始项 |
 | `onChange` | `(key) => void` | — | 点击条目时触发(拖动不触发) |
 | `draggable` | `boolean` | `true` | 条目是否可拖动 |
 | `className` / `style` | | | 作用在外层 `div` |
+
+### DefaultToolbar
+
+`DefaultToolbar` 是默认工具栏的组合组件,不需要传 `items`;它使用 `DEFAULT_TOOLBAR_ITEMS` 作为规范配置。需要其他条目或顺序时再使用 `Toolbar`。
+
+| 导出 | 说明 |
+|---|---|
+| `DefaultToolbar` | 规范默认工具栏组件 |
+| `DEFAULT_TOOLBAR_ITEMS` | 规范默认条目配置,用于需要读取同一份条目的场景 |
 
 ### ToolCanvas
 
@@ -265,7 +268,9 @@ const canvas = useRef<ToolCanvasApi>(null);
 | `onSelect` | `(key \| null) => void` | — | 点击或放下时触发,点空白处传 `null` |
 | `resolveToolbarKey` | `(key: string) => ToolType \| 'container' \| null` | 见说明 | 工具栏条目 key 对应放下什么。默认 `'container'` → 容器,6 种类型 key → 对应组件,其他(如 `questionnaire`,问卷要先有导入数据)不接收 |
 | `emptyText` | `ReactNode` | `'从左侧拖入组件，或拖到画布空白处新建容器'` | 空画布文案 |
-| `mode` | `'edit' \| 'preview'` | `'edit'` | 见「ToolCanvas `mode`」 |
+| `mode` | `'edit' \| 'preview' \| 'review'` | `'edit'` | 见「ToolCanvas `mode`」 |
+| `reviews` | `Readonly<Record<string, ReviewDecision>>` | — | 当前帧按组件 key 保存的判定；重新打开该组件时回显其原因 |
+| `onReview` | `(item, decision) => void` | — | 判对或判错时触发，Esc 仅关闭，不提交 |
 | `layoutMode` | `'fill' \| 'waterfall'` | `'fill'` | 见「布局模式」 |
 | `heightScale` | `number` | `1` | 瀑布画布高度(屏),1–3;填充始终 1 |
 | `screenHeight` | `number` | `796` | 一屏的高度(px) |

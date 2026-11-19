@@ -1,3 +1,5 @@
+export { CollapsibleToolSidePanel } from './CollapsibleToolSidePanel';
+export type { CollapsibleToolSidePanelProps } from './CollapsibleToolSidePanel';
 export {
   SidePanel,
   SidePanelTitleRow,

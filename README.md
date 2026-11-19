@@ -73,6 +73,7 @@ reference/                    # 迁移前的 HTML 版验收页,作为样式基�
 | Questionnaire | 问卷(Edit / Preview,单选 / 多选 / 填空,子问题联动) | [questionnaire/index.md](src/components/questionnaire/index.md) |
 | AVPlayer | 音视频播放器(Audio / Video,真实播放、倍速、拖动进度、循环、全屏) | [avplayer/index.md](src/components/avplayer/index.md) |
 | ToolHeader | 工具页顶部工具栏(返回 + 标题 + 填充/瀑布切换 + 图标操作 + 预览开关 + 应用布局) | [toolheader/index.md](src/components/toolheader/index.md) |
+| InToolLayout / InToolHeader / InToolToolbar / InToolReviewActions / CollapsibleToolSidePanel / ReviewInput | 工具内工作台、审核顶栏、可折叠侧栏与点击组件判定；本地示例 `/in-tool.html` | [intool/index.md](src/components/intool/index.md) |
 
 其余组件正在从 `reference/` 迁移。
 

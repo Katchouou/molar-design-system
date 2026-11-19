@@ -39,6 +39,7 @@ description: 使用 Molar React 组件库还原页面或组装可交互原型。
 | 工作流节点配置、团队配置 | `src/components/sidepanel/index.md` 与 `playground/demos/SidePanelDemo.tsx` |
 | 工具编辑页标题、布局操作、预览 | `src/components/toolheader/index.md` |
 | 工具项工具栏、工具内容排版画布 | `src/components/tool/index.md` |
+| 工具内标注或审核工作台（顶栏、可折叠侧栏、点击组件判定） | `src/components/intool/index.md` 与 `playground/demos/InToolReview.tsx` |
 | 表单和基础控件 | 对应 `src/components/<组件>/index.md`、`interface.ts` |
 
 对每个主要区域确定候选、选中组件、关键 props 和样例来源。选最接近的组件时，核对用途、结构、变体和交互能力。名称相似仅作为搜索入口。
