@@ -19,7 +19,9 @@
   background: var(--molar-system-neutral-background-2);       /* #101112 */
   border-bottom: 1px solid var(--molar-system-neutral-background-3); /* row separator #17191A (Table-cell 2808:39574) */
 }
-.m-table tbody tr:hover td, .m-table tbody tr.is-hover td { background: var(--system-neutral-overlay-hover); } /* subtle rgba(136,148,174,.1) */
+.m-table tbody tr:hover td, .m-table tbody tr.is-hover td {
+  background: var(--molar-table-row-background-hover);
+}
 .m-table tbody tr.is-selected td { background: rgba(81,162,255,0.08); }
 .m-table th.m-th--sortable { cursor: pointer; }
 /* header inner: label on the left, filter/sort icons pushed to the cell's right edge */
